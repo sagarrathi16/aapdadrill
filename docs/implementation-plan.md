@@ -48,7 +48,7 @@ Full blueprints: [PRD.md](product/PRD.md) · [architecture.md](engineering/archi
 3. **Unclaimed `BETA_FEEDBACK.md` Telemetry (`Beta Clipping & Cough Lab`):**
    - **`[COUGH]` Multi-Take Yield:** Documents real success vs silent-miss rates across `hi/en/ta/bn` `suspense` voices w/ unmodified `request_id`s & `warnings` (`[COUGH]` lives strictly in pre-audited built-in packs so countdowns NEVER stall `9.4s`!).
    - **`<shout>` Raw Clipping Headroom Matrix:** Runs `audio_dsp.py` inspecting raw `0.0 dBFS` consecutive clipped samples (`warnings: []` blind spot!) before normalizing drill playback safely to `-1.0 dBTP`.
-   - **Panic `Dictate` + Regional Suspense Parity:** Logs `transcript->text` backtrack precision under hurried speech + missing `mr/te/kn/pa/ml/od` `suspense` voice gaps.
+   - **Panic `Dictate` + Regional Suspense Parity:** Logs `transcript->text` backtrack precision under hurried speech + missing `gu/mr/te/kn/pa/ml/od` `suspense` voice gaps.
 
 ---
 

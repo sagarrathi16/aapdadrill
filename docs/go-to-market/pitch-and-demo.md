@@ -28,7 +28,7 @@
   - Open **Beta Lab** tab showing live empirical artifacts logged for Team Sarvam:
     1. Multi-take `[COUGH]` emergence table across `hi/en/ta/bn` `suspense` voices (with unmodified `request_id`s & `warnings: []`).
     2. Raw `<shout>` `0.0 dBFS` sample clipping chart comparing `suspense` vs `edtech` voices before & after `-1.0 dBTP` mastering.
-    3. Honest regional `suspense` parity disclosure (`mr/te/kn/pa/ml/od` `Flash` fallback).
+    3. Honest regional `suspense` parity disclosure (`gu/mr/te/kn/pa/ml/od` `Flash` fallback).
   - Click **Export `BETA_FEEDBACK.md`** -> open clean markdown preview.
 - **`2:00–2:25` | Scene 4: 11-Language Debrief, `pytest` / NDA CI & Clean Close**
   - Switch language selector (`Hindi -> Tamil -> Bengali`), show passing adversarial `pytest` + `nda_guard.py` (`0` confidential leaks!), and close cleanly:

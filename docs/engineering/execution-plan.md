@@ -36,7 +36,7 @@
 - **Day 2 Update (`Dec 27` Night):** Submit `#update` (`building` stage w/ live deploy URL) + Social Post #2 (`15s` video contrasting `Flash` monotone fire warning vs `<fear><shout> [COUGH]` + `Dictate` panic correction!).
 
 ### Phase 3: Cross-Voice Telemetry Sweep, Tally Feedback & CI Polish (`Dec 28`, Hours 34–57)
-- Run systematic telemetry sweep across `suspense` + `edtech` voices (`hi/en/ta/bn` + regional `Flash` fallback logs for `mr/te/kn/pa/ml/od`) -> populate **`BETA_FEEDBACK.md`** with exact clipping counts, `[COUGH]` yield matrix, `Dictate` panic speech accuracy, and unmodified `request_id`s.
+- Run systematic telemetry sweep across `suspense` + `edtech` voices (`hi/en/ta/bn` + regional `Flash` fallback logs for `gu/mr/te/kn/pa/ml/od`) -> populate **`BETA_FEEDBACK.md`** with exact clipping counts, `[COUGH]` yield matrix, `Dictate` panic speech accuracy, and unmodified `request_id`s.
 - Verify live deployed site in incognito browser (`0` console errors, zero mic-echo loops, `360px` clean, `11`-lang debrief switch).
 - Submit **Sarvam Feedback Form (`https://tally.so/r/EqK2bo`, `+10` pts)** with concrete Beta findings (`COUGH` yield + raw `<shout>` sample clipping + `Dictate` panic recovery).
 - **Day 3 Update (`Dec 28`):** Push GitHub Actions CI (`pytest + nda_guard` badge) + polish commits -> submit `#update` + Social Post #3 (clipping telemetry chart!).
