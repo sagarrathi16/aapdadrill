@@ -6,7 +6,7 @@
 
 **Turn any office, hostel, or kitchen safety poster into a 60-second voice emergency drill with realistic shouted panic and smoke coughs — so you practice making the right call before the clock runs out.**
 
-- **Live demo:** _Day-2 deploy placeholder — run locally in two commands below; the keyless offline demo boots with pre-audited drills._
+- **Live demo:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) — keyless offline demo boots with pre-audited drills; add `SARVAM_API_KEY`, `SARVAM_TTS_MODEL`, and `SARVAM_PREVIEW_DOCS_HOST` in Vercel project settings to switch to live Sarvam APIs.
 - **Demo video:** _Day-2 recording placeholder (≤ 2:30, 1080p, zero confidential preview identifiers)._
 - **Beta feedback for Team Sarvam:** [BETA_FEEDBACK.md](BETA_FEEDBACK.md) · **Hour 0–4 spike report:** [docs/spike-results.md](docs/spike-results.md)
 - **Training simulation only** — follow certified local emergency protocols & dial `112` in any real emergency.
@@ -132,6 +132,22 @@ cd ..
 
 Open `http://127.0.0.1:8000`. For SPA hot reload during development, run `npm run dev` in `frontend/` (Vite proxies `/api` to `127.0.0.1:8000`).
 
+### Printable test posters
+
+Upload either of these on the landing page to test the full Extract → human verify gate → custom drill flow:
+
+- [Kitchen grease fire poster](docs/assets/test-poster-kitchen-fire.png)
+- [Electrical panel short-circuit poster](docs/assets/test-poster-electrical-safety.png)
+
+### Deploy on Vercel
+
+The repo is configured for Vercel's FastAPI runtime (`pyproject.toml` + `vercel.json`):
+
+- `[tool.vercel] entrypoint = "backend.main:app"` runs the FastAPI app as one function.
+- `[tool.vercel.scripts] build = "cd frontend && npm ci && npm run build"` builds the Vite SPA; `app.frontend("/", directory="frontend/dist")` serves it from the CDN.
+- On Vercel, SQLite, uploads, and custom audio cache live in `/tmp/aapdadrill` (ephemeral per function instance); local runs use `data/`.
+- Add `SARVAM_API_KEY`, `SARVAM_TTS_MODEL`, and `SARVAM_PREVIEW_DOCS_HOST` in **Vercel → Project → Settings → Environment Variables** (Production + Preview) and redeploy to switch from `OFFLINE_FALLBACK` to `LIVE`. Optionally set `COORDINATOR_PIN`.
+
 ### Regenerate fixtures / beta feedback
 
 ```bash
@@ -165,8 +181,9 @@ Open `http://127.0.0.1:8000`. For SPA hot reload during development, run `npm ru
 
 ## Verification
 
-- **Backend:** `59 passed` in `pytest -q` covering audio DSP, SOP blocklist, Dictate diff/fallback, Prism override/threshold, NDA guard, API safety (`409` unverified/stale/duplicate, `403` PIN, `413` > 30 s), offline flow, Extract, TTS, and feedback.
+- **Backend:** `60 passed` in `pytest -q` covering audio DSP, SOP blocklist, Dictate diff/fallback, Prism override/threshold, NDA guard, API safety (`409` unverified/stale/duplicate, `403` PIN, `413` > 30 s), offline flow, Extract, TTS, feedback, and Vercel frontend serving.
 - **Frontend:** `npm run build` succeeds (TypeScript strict + Vite production bundle); a headless Chrome smoke test passed `32/32` checks across landing, drill start, Flash Mode, panic playback, verdict, Beta Lab tabs, live poster upload → verify gate → poster drill, and 360 px mobile overflow checks.
+- **Live deployment:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) tested end-to-end (drill start → respond → duplicate `409`, poster upload → verify → start → respond, audio, telemetry) in keyless `OFFLINE_FALLBACK` mode.
 - **NDA guard:** `scripts/nda_guard.py` passes with 0 leaks across source, docs, fixtures, compiled `frontend/dist/`, and git history.
 - **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `pytest` + `nda_guard.py` on the backend and builds the SPA + re-runs the guard on `frontend/dist/`.
 
