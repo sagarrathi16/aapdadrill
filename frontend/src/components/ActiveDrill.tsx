@@ -10,6 +10,7 @@ import {
   FlaskIcon,
   InfoIcon,
   ListChecksIcon,
+  LockIcon,
   MessageIcon,
   MicIcon,
   PauseIcon,
@@ -1186,72 +1187,110 @@ export function ActiveDrill({
         </div>
 
         <div className="stack">
-          <section className="card">
-            <div className="card-head">
-              <div className="card-title">
-                <ListChecksIcon size={17} />
-                {sop.verifiedLabel}
+          {result ? (
+            <section className="card">
+              <div className="card-head">
+                <div className="card-title">
+                  <ListChecksIcon size={17} />
+                  {sop.verifiedLabel}
+                </div>
+                <span className="verified-badge">
+                  <ShieldCheckIcon size={12} /> Unlocked
+                </span>
               </div>
-              <span className="verified-badge">
-                <ShieldCheckIcon size={12} /> Verified
-              </span>
-            </div>
 
-            {sop.hazards.length ? (
-              <div className="hazard-list">
-                {sop.hazards.map((hazard, index) => (
-                  <span className="hazard-chip" key={`${index}-${hazard}`}>
-                    <AlertTriangleIcon size={12} />
-                    {hazard}
-                  </span>
-                ))}
-              </div>
-            ) : null}
+              {sop.hazards.length ? (
+                <div className="hazard-list">
+                  {sop.hazards.map((hazard, index) => (
+                    <span className="hazard-chip" key={`${index}-${hazard}`}>
+                      <AlertTriangleIcon size={12} />
+                      {hazard}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
 
-            <div className="sop-section">
-              <div className="sop-section-title do">
-                <CheckIcon size={13} /> Do this
-              </div>
-              <ul className="sop-list">
-                {sop.dos.map((item, index) => (
-                  <li className="sop-item do" key={`${index}-${item}`}>
-                    <CheckIcon size={14} className="sop-icon" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {sop.secondary.length ? (
               <div className="sop-section">
-                <div className="sop-section-title">
-                  <SparklesIcon size={13} /> Also good
+                <div className="sop-section-title do">
+                  <CheckIcon size={13} /> Do this
                 </div>
                 <ul className="sop-list">
-                  {sop.secondary.map((item, index) => (
-                    <li className="sop-item secondary" key={`${index}-${item}`}>
-                      <CheckIcon size={13} className="sop-icon" />
+                  {sop.dos.map((item, index) => (
+                    <li className="sop-item do" key={`${index}-${item}`}>
+                      <CheckIcon size={14} className="sop-icon" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-            ) : null}
 
-            <div className="sop-section">
-              <div className="sop-section-title dont">
-                <XCircleIcon size={13} /> Never do this
+              {sop.secondary.length ? (
+                <div className="sop-section">
+                  <div className="sop-section-title">
+                    <SparklesIcon size={13} /> Also good
+                  </div>
+                  <ul className="sop-list">
+                    {sop.secondary.map((item, index) => (
+                      <li className="sop-item secondary" key={`${index}-${item}`}>
+                        <CheckIcon size={13} className="sop-icon" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              <div className="sop-section">
+                <div className="sop-section-title dont">
+                  <XCircleIcon size={13} /> Never do this
+                </div>
+                <ul className="sop-list">
+                  {sop.donts.map((item, index) => (
+                    <li className="sop-item dont" key={`${index}-${item}`}>
+                      <XCircleIcon size={14} className="sop-icon" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="sop-list">
-                {sop.donts.map((item, index) => (
-                  <li className="sop-item dont" key={`${index}-${item}`}>
-                    <XCircleIcon size={14} className="sop-icon" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
+            </section>
+          ) : (
+            <section className="card">
+              <div className="card-head">
+                <div className="card-title">
+                  <LockIcon size={17} />
+                  Verified SOP
+                </div>
+                <span className="pill amber">
+                  <LockIcon size={11} /> Locked
+                </span>
+              </div>
+
+              {sop.hazards.length ? (
+                <>
+                  <div className="sop-section-title" style={{ marginBottom: 7 }}>
+                    Situation
+                  </div>
+                  <div className="hazard-list">
+                    {sop.hazards.map((hazard, index) => (
+                      <span className="hazard-chip" key={`${index}-${hazard}`}>
+                        <AlertTriangleIcon size={12} />
+                        {hazard}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              ) : null}
+
+              <div className="sim-note" style={{ marginTop: 0, paddingTop: 0, borderTop: 0 }}>
+                <LockIcon size={14} />
+                <span>
+                  The Do&apos;s and Don&apos;ts stay hidden while the clock runs. Make your call first — the
+                  verified SOP unlocks with your verdict.
+                </span>
+              </div>
+            </section>
+          )}
 
           <section className="card session-card">
             <div className="card-head">
