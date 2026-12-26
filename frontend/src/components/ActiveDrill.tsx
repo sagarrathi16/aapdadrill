@@ -339,7 +339,9 @@ export function ActiveDrill({
 
   const submitJson = useCallback(
     async (text: string, mode: string) => {
-      if (submittedRef.current || phaseRef.current !== "running") return;
+      if (submittedRef.current) return;
+      if (phaseRef.current === "ready") beginClockRef.current();
+      if (phaseRef.current !== "running") return;
       submittedRef.current = true;
       setPhase("submitting");
       setError(null);
@@ -858,6 +860,7 @@ export function ActiveDrill({
   };
 
   const handleAction = (text: string) => {
+    if (phaseRef.current === "ready") beginClockRef.current();
     pauseAllAudio();
     void submitJson(text, "one_tap");
   };
@@ -865,6 +868,7 @@ export function ActiveDrill({
   const handleTypedSubmit = () => {
     const text = typed.trim();
     if (!text) return;
+    if (phaseRef.current === "ready") beginClockRef.current();
     pauseAllAudio();
     setTyped("");
     void submitJson(text, "typed");
