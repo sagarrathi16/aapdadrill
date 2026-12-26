@@ -7,7 +7,7 @@ to clients, logs, fixtures, or public reports.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
@@ -15,6 +15,8 @@ from dotenv import load_dotenv
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT_DIR / ".env", override=False)
+
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
 
 PUBLIC_MODEL_LABEL = "Sarvam's latest TTS model"
 FLASH_MODEL_LABEL = "Bulbul v4 Flash"
@@ -85,9 +87,9 @@ def _env_bool(name: str, default: bool) -> bool:
 
 @dataclass(frozen=True)
 class Settings:
-    sarvam_api_key: str
-    sarvam_tts_model: str
-    sarvam_preview_docs_host: str
+    sarvam_api_key: str = field(repr=False)
+    sarvam_tts_model: str = field(repr=False)
+    sarvam_preview_docs_host: str = field(repr=False)
     sarvam_base_url: str
     offline_fallback: bool
     force_offline: bool
@@ -100,6 +102,7 @@ class Settings:
     extract_poll_interval_s: float
     tts_timeout_s: float
     tts_concurrency: int
+    is_vercel: bool = False
 
     @property
     def live_enabled(self) -> bool:
@@ -138,6 +141,15 @@ class Settings:
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     root = ROOT_DIR
+    if IS_VERCEL:
+        runtime_dir = Path("/tmp/aapdadrill")
+        default_db = runtime_dir / "aapdadrill.db"
+        default_cache = runtime_dir / "cache"
+        default_uploads = runtime_dir / "uploads"
+    else:
+        default_db = root / "data" / "aapdadrill.db"
+        default_cache = root / "data" / "cache"
+        default_uploads = root / "data" / "uploads"
     return Settings(
         sarvam_api_key=os.environ.get("SARVAM_API_KEY", "").strip(),
         sarvam_tts_model=os.environ.get("SARVAM_TTS_MODEL", "").strip(),
@@ -146,12 +158,13 @@ def get_settings() -> Settings:
         offline_fallback=_env_bool("AAPDA_OFFLINE_FALLBACK", True),
         force_offline=_env_bool("AAPDA_FORCE_OFFLINE", False),
         coordinator_pin=os.environ.get("COORDINATOR_PIN", "demo-pin-2026"),
-        db_path=Path(os.environ.get("AAPDA_DB_PATH", str(root / "data" / "aapdadrill.db"))),
+        db_path=Path(os.environ.get("AAPDA_DB_PATH", str(default_db))),
         fixtures_dir=Path(os.environ.get("AAPDA_FIXTURES_DIR", str(root / "data" / "fixtures"))),
-        cache_dir=Path(os.environ.get("AAPDA_CACHE_DIR", str(root / "data" / "cache"))),
-        uploads_dir=Path(os.environ.get("AAPDA_UPLOADS_DIR", str(root / "data" / "uploads"))),
+        cache_dir=Path(os.environ.get("AAPDA_CACHE_DIR", str(default_cache))),
+        uploads_dir=Path(os.environ.get("AAPDA_UPLOADS_DIR", str(default_uploads))),
         frontend_dist=Path(os.environ.get("AAPDA_FRONTEND_DIST", str(root / "frontend" / "dist"))),
         extract_poll_interval_s=float(os.environ.get("AAPDA_EXTRACT_POLL_S", "5")),
         tts_timeout_s=float(os.environ.get("AAPDA_TTS_TIMEOUT_S", "90")),
         tts_concurrency=int(os.environ.get("AAPDA_TTS_CONCURRENCY", "2")),
+        is_vercel=IS_VERCEL,
     )

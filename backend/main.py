@@ -986,7 +986,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="Audio not found")
         return FileResponse(candidate, media_type="audio/wav")
 
-    if settings.frontend_dist.is_dir():
+    if settings.is_vercel and settings.frontend_dist.is_dir():
+        app.frontend("/", directory=str(settings.frontend_dist), fallback="index.html", check_dir=False)
+    elif settings.frontend_dist.is_dir():
         assets_dir = settings.frontend_dist / "assets"
         if assets_dir.is_dir():
             app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
