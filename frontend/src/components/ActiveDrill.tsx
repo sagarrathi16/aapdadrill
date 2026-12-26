@@ -571,6 +571,9 @@ export function ActiveDrill({
       });
       if (!pressedRef.current || phaseRef.current !== "running") {
         stream.getTracks().forEach((track) => track.stop());
+        if (!pressedRef.current) {
+          setMicError("Microphone is ready — hold the button again to record.");
+        }
         return;
       }
       streamRef.current = stream;
@@ -644,7 +647,11 @@ export function ActiveDrill({
   const handlePointerDown = useCallback(
     (event: React.PointerEvent<HTMLButtonElement>) => {
       event.preventDefault();
-      if (phaseRef.current !== "running" || submittedRef.current) return;
+      if (submittedRef.current) return;
+      if (phaseRef.current === "ready") {
+        beginClockRef.current();
+      }
+      if (phaseRef.current !== "running") return;
       try {
         event.currentTarget.setPointerCapture(event.pointerId);
       } catch {
@@ -666,6 +673,23 @@ export function ActiveDrill({
     },
     [stopCapture],
   );
+
+  useEffect(() => {
+    if (!recording) return;
+    const endHold = () => {
+      if (!pressedRef.current) return;
+      pressedRef.current = false;
+      stopCapture(false);
+    };
+    window.addEventListener("pointerup", endHold);
+    window.addEventListener("pointercancel", endHold);
+    window.addEventListener("blur", endHold);
+    return () => {
+      window.removeEventListener("pointerup", endHold);
+      window.removeEventListener("pointercancel", endHold);
+      window.removeEventListener("blur", endHold);
+    };
+  }, [recording, stopCapture]);
 
   const handleTimeout = useCallback(async () => {
     if (submittedRef.current || phaseRef.current !== "running") return;
@@ -863,7 +887,7 @@ export function ActiveDrill({
   const timerClass = phase === "result" || remainingMs <= 0 ? "timer-ring done" : remainingMs <= 10_000 ? "timer-ring warn" : "timer-ring";
   const waveMode = recording ? "recording" : playing === "flash" ? "flash" : "panic";
   const waveActive = playing !== null && !recording;
-  const canCall = phase === "running" && !submittedRef.current;
+  const canCall = (phase === "running" || phase === "ready") && !submittedRef.current;
   const isSubmitting = phase === "submitting";
   const modeLabel = config?.mode === "LIVE" ? "Live Sarvam APIs" : "Offline demo";
   const langLabel = labels[drillLang] ?? drillLang;
@@ -1044,7 +1068,7 @@ export function ActiveDrill({
                   onPointerDown={handlePointerDown}
                   onPointerUp={handlePointerUp}
                   onPointerCancel={handlePointerUp}
-                  onPointerLeave={(event) => {
+                  onLostPointerCapture={(event) => {
                     if (pressedRef.current) handlePointerUp(event);
                   }}
                   onContextMenu={(event) => event.preventDefault()}
