@@ -1,0 +1,52 @@
+event_name: "Sarvam Year-End Hackathon"
+official_url: "https://www.sarvam.ai/year-end-hackathon"
+luma_url: "https://luma.com/b6qvpfh5"
+edition_year: 2026
+organizer: "Sarvam AI (Axonwise Private Limited · @SarvamAI / @SarvamForDevs)"
+hosts_luma:
+  - "Aditya Chaudhary"
+  - "Vinayak Gavariya"
+sponsors:
+  - "Sarvam AI (Indus API & Token Factory + Track 09 Exclusive Early-Preview TTS Access)"
+region: "Online (India / Global IST schedule)"
+format: "5-day async online build sprint (Dec 25 00:00 IST – Dec 30 00:00 IST)"
+hack_duration_hours: 96
+remaining_hours_at_intake: 80.0
+team_size_current: 1
+registered_participant_verified:
+  name: "Sagar Rathi"
+  masked_email: "saga•••808@gmail.com"
+  leaderboard_slug: "OFXDpemtKntx"
+  current_stage: "none"
+  current_total: 0
+  beta_testers_access_verified: true
+  beta_access_source: "Official Team Sarvam Beta Testers early-preview email screenshot (access valid until Dec 30)"
+team_size_limit: "Solo or team up to 4"
+team_skills:
+  - "Full-stack TypeScript / Python / FastAPI / React"
+  - "Voice AI, Document Extraction, Deterministic SOP Engines, Acoustic Clipping DSP"
+tracks_of_interest:
+  - "Beta Testers (Special Track · Early Exclusive Access)"
+track_locked: "Track 09: Beta Testers"
+selected_concept: "AapdaDrill"
+backup_concept: "Sukhan"
+second_backup_concept: "SahajBoli (SwarSetu renamed)"
+prior_pivot_note: "Track 02 (SahiLoad) retired on Dec 26 13:30 IST after Track 02 surged to 27 repos; earlier Track 09 game concept (Sannata) explicitly rejected by owner for lack of adult credibility; fresh 10-concept re-run selected B05 AapdaDrill (9/12 pts) with B10 Sukhan (7/12 pts) as Hour-4 fallback."
+nda_policy:
+  strict: true
+  public_name: "Sarvam's latest TTS model"
+  env_var: "SARVAM_TTS_MODEL"
+  prohibited_in_repo_and_video:
+    - "Confidential unreleased model identifier string"
+    - "Confidential preview documentation host/URL"
+known_constraints:
+  - "Hackathon ends 2026-12-30T00:00:00+05:30 (~80 hours left as of 2026-12-26 14:45 IST); remaining build streak days = 4 of 5 (Dec 26, 27, 28, 29)."
+  - "Luma registration sold out; Sagar Rathi is verified on official /api/board (slug OFXDpemtKntx) and has verified Track 09 Beta Testers access."
+  - "Leaderboard updates reviewed 8:00 AM – 12:00 AM IST (~3h turnaround); final score = 10% leaderboard + 90% judge review."
+  - "9 equal track winners (1 winner per track, mystery reward; no 1st/2nd/3rd)."
+  - "Hard Anti-Loss Rules (HACKATHON_LOSS_MEMORY.md §5): zero placement claims, 15s plain-English adult test, deterministic SOP rule math, mandatory Human Verify Gate on custom SOPs, keyless live fallback, clean audio/video retake gate."
+pipeline_mode: lean_principal
+repo_path: null
+run_status: gate_e_beta_ready
+created_at: 2026-12-26T09:28:00+00:00
+notes: "Re-ran Track 09 ideation & 4-agent vote cleanly after rejecting Sannata; locked B05 AapdaDrill (9/12) backed by B10 Sukhan (7/12) after full 469-repo collision check."
