@@ -124,6 +124,7 @@ export function ActiveDrill({
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const phaseRef = useRef<Phase>("ready");
+  const beginClockRef = useRef<() => void>(() => undefined);
   const startedAtRef = useRef<number>(0);
   const timerRef = useRef<number | null>(null);
   const submittedRef = useRef(false);
@@ -244,6 +245,7 @@ export function ActiveDrill({
 
   const playClip = useCallback(
     (url: string | null, kind: PlayingKind, fallbackText?: string, fallbackLang?: string) => {
+      if (phaseRef.current === "ready") beginClockRef.current();
       if (playing === kind) {
         pauseAllAudio();
         return;
@@ -743,7 +745,7 @@ export function ActiveDrill({
   }, [config?.disclaimer, config?.mode, finishWithResult, pauseAllAudio, ruleHash, runId, stopCapture]);
 
   const beginClock = useCallback(() => {
-    if (phaseRef.current === "running" || phaseRef.current === "result") return;
+    if (phaseRef.current !== "ready") return;
     startedAtRef.current = performance.now();
     setPhase("running");
     phaseRef.current = "running";
@@ -766,6 +768,8 @@ export function ActiveDrill({
     }, 100);
   }, [handleTimeout]);
 
+  beginClockRef.current = beginClock;
+
   const attemptStart = useCallback(() => {
     pauseAllAudio();
     setError(null);
@@ -784,7 +788,7 @@ export function ActiveDrill({
         .catch(() => {
           if (!mountedRef.current) return;
           setPlaying(null);
-          setNeedsStart(true);
+          if (phaseRef.current === "ready") setNeedsStart(true);
         });
       return;
     }
