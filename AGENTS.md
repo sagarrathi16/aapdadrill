@@ -36,5 +36,9 @@ From Team Sarvam's official Beta Testers access notice:
 6. **Git, Hour-4 Pivot & Submission Discipline (`Dec 26–29`):**
    - Run Phase 0 parallel spike (`Spike A: AapdaDrill` vs `Spike B: Sukhan`) FIRST. **Pivot cleanly to `#2 Sukhan` at Hour 4** if `[COUGH]` achieves `<50%` multi-take yield or raw `<shout>` severely distorts across verified `suspense` voices.
    - Ship atomic feature/fix/test commits daily (`Dec 26–29`), capture real reproducible `request_id`s in `BETA_FEEDBACK.md`, verify clean `<=2:30` `1080p` demo video against the retake gate, and submit `shipped` update before `Dec 29 20:00 IST`.
-7. **Agent Tooling Discipline (Long-Running Commands):**
+7. **Agent Tooling Discipline (Long-Running Commands & Verification Loop):**
    - **Never call `wait` on a foreground `bash` command that auto-yielded after 60s.** The operation can finish while the wait stays parked on a stale handle (and its timeout may not fire), leaving the thread stuck in `waiting`. Run long jobs with `execution: "background"` or split them into commands that finish under 60s; if a foreground command yields, inspect it with `operation.get` instead of calling `wait`.
+   - **Before any check expected to take >30s, send a one-line `message_user` status** (what is running and the expected time) so silence is never mistaken for a hang.
+   - **On failure, reproduce the single failing request/step first** (focused curl, Playwright snippet, or unit test) before rerunning the full end-to-end suite. The cross-instance Vercel 404 took a 5s focused repro to find after a 75s full-suite rerun had only shown a timeout.
+   - **Time-box checks:** if a command runs >2 minutes without output, stop it, report partial status, and split it. Never let a verification loop run unattended.
+   - **Use `python scripts/verify.py fast`** (nda_guard + pytest + frontend build, <60s) before every push, and **`python scripts/verify.py live`** (HTTP smoke, <30s) after every deploy. Run the full Playwright UI check only when the UI changed, in the background.
