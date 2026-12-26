@@ -124,6 +124,8 @@ export function ActiveDrill({
   const [resultElapsed, setResultElapsed] = useState(0);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playTokenRef = useRef(0);
+  const audioTokenRef = useRef(0);
   const phaseRef = useRef<Phase>("ready");
   const beginClockRef = useRef<() => void>(() => undefined);
   const startedAtRef = useRef<number>(0);
@@ -213,6 +215,7 @@ export function ActiveDrill({
   }, [drill, poster]);
 
   const pauseAllAudio = useCallback(() => {
+    playTokenRef.current += 1;
     const audio = audioRef.current;
     if (audio) {
       audio.pause();
@@ -234,11 +237,16 @@ export function ActiveDrill({
       return false;
     }
     window.speechSynthesis.cancel();
+    const token = ++playTokenRef.current;
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang;
     utterance.rate = 0.98;
-    utterance.onend = () => setPlaying(null);
-    utterance.onerror = () => setPlaying(null);
+    utterance.onend = () => {
+      if (playTokenRef.current === token) setPlaying(null);
+    };
+    utterance.onerror = () => {
+      if (playTokenRef.current === token) setPlaying(null);
+    };
     window.speechSynthesis.speak(utterance);
     setPlaying(kind);
     return true;
@@ -262,22 +270,23 @@ export function ActiveDrill({
       }
       const audio = audioRef.current;
       if (!audio) return;
+      const token = ++playTokenRef.current;
+      audioTokenRef.current = token;
       audio.src = url;
       audio.currentTime = 0;
       setPlaying(kind);
       audio
         .play()
         .then(() => {
-          if (mountedRef.current) setPlaying(kind);
+          if (mountedRef.current && playTokenRef.current === token) setPlaying(kind);
         })
         .catch(() => {
-          if (mountedRef.current) {
-            setPlaying(null);
-            if (fallbackText) {
-              speakText(fallbackText, fallbackLang ?? drillLang, kind);
-            } else {
-              onToast("Audio could not play — tap again or check the clip.");
-            }
+          if (!mountedRef.current || playTokenRef.current !== token) return;
+          setPlaying(null);
+          if (fallbackText) {
+            speakText(fallbackText, fallbackLang ?? drillLang, kind);
+          } else {
+            onToast("Audio could not play — tap again or check the clip.");
           }
         });
     },
@@ -803,17 +812,19 @@ export function ActiveDrill({
     setMicError(null);
     const audio = audioRef.current;
     if (clips.panic && audio) {
+      const token = ++playTokenRef.current;
+      audioTokenRef.current = token;
       audio.src = clips.panic;
       audio.currentTime = 0;
       setPlaying("panic");
       audio
         .play()
         .then(() => {
-          if (!mountedRef.current) return;
+          if (!mountedRef.current || playTokenRef.current !== token) return;
           beginClock();
         })
         .catch(() => {
-          if (!mountedRef.current) return;
+          if (!mountedRef.current || playTokenRef.current !== token) return;
           setPlaying(null);
           if (phaseRef.current === "ready") setNeedsStart(true);
         });
@@ -829,8 +840,12 @@ export function ActiveDrill({
     mountedRef.current = true;
     const audio = new Audio();
     audio.preload = "auto";
-    audio.onended = () => setPlaying(null);
-    audio.onerror = () => setPlaying(null);
+    audio.onended = () => {
+      if (audioTokenRef.current === playTokenRef.current) setPlaying(null);
+    };
+    audio.onerror = () => {
+      if (audioTokenRef.current === playTokenRef.current) setPlaying(null);
+    };
     audioRef.current = audio;
     return () => {
       mountedRef.current = false;
