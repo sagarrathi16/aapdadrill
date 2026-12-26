@@ -13,6 +13,31 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      (function () {
+        function recover() {
+          try {
+            if (sessionStorage.getItem("aapda_boot_reload") === "1") return;
+            sessionStorage.setItem("aapda_boot_reload", "1");
+          } catch (e) {}
+          window.location.reload();
+        }
+        window.addEventListener(
+          "error",
+          function (event) {
+            var target = event.target;
+            if (target && target.tagName === "SCRIPT") recover();
+          },
+          true
+        );
+        window.setTimeout(function () {
+          if (window.__AAPDA_BOOTED__) return;
+          var root = document.getElementById("root");
+          if (root && root.childElementCount > 0) return;
+          recover();
+        }, 8000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

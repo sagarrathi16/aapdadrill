@@ -8,3 +8,9 @@ if (!container) {
 }
 
 createRoot(container).render(<App />);
+(window as Window & { __AAPDA_BOOTED__?: boolean }).__AAPDA_BOOTED__ = true;
+try {
+  window.sessionStorage.removeItem("aapda_boot_reload");
+} catch {
+  // storage may be blocked
+}
