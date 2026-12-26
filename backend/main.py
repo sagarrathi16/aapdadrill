@@ -1,0 +1,1025 @@
+"""FastAPI backend for AapdaDrill (<= 2 runtime units: this server + static SPA)."""
+from __future__ import annotations
+
+import asyncio
+import json
+import uuid
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any
+
+import httpx
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from backend import __version__, db, feedback
+from backend.config import (
+    DISCLAIMER,
+    FLASH_MODEL_LABEL,
+    MAYURA_LANGUAGES,
+    PUBLIC_MODEL_LABEL,
+    SUSPENSE_VOICES,
+    Settings,
+    get_settings,
+)
+from backend.drills import DRILLS, get_drill
+from backend.sarvam_debrief import DEFAULT_FLASH_SPEAKERS, SarvamDebrief
+from backend.sarvam_dictate import ClipTooLongError, compute_backtrack_diff, dictate_audio
+from backend.sarvam_extract import (
+    ExtractUnavailableError,
+    SarvamExtract,
+    build_negation_warnings,
+    pick_fixture_poster,
+)
+from backend.sarvam_prism import SarvamPrism, evaluate_action
+from backend.sarvam_tts import SarvamTTS
+from backend.sop_engine import compute_rule_hash, infer_hazard_tags
+
+DICTATE_VOCAB = [
+    {"word": "metal lid", "sounds_like": ["metal lead", "metal lid", "metal leed"]},
+    {"word": "stove", "sounds_like": ["stov", "gas stove"]},
+    {"word": "112", "sounds_like": ["one one two", "one twelve"]},
+]
+
+
+class VerifyBody(BaseModel):
+    hazards: list[str] = []
+    critical_dos: list[str] = []
+    critical_donts: list[str] = []
+    verified_by: str = "trainee"
+    coordinator_pin: str | None = None
+    confirmed: bool = False
+    language_code: str | None = None
+
+
+class RulesBody(BaseModel):
+    hazards: list[str] = []
+    critical_dos: list[str] = []
+    critical_donts: list[str] = []
+    coordinator_pin: str | None = None
+
+
+class StartBody(BaseModel):
+    session_id: str | None = None
+    language_code: str | None = None
+
+
+class TimeoutBody(BaseModel):
+    rule_hash: str
+
+
+def _resolve_session(conn, request: Request, body_sid: str | None = None) -> str:
+    sid = body_sid or request.headers.get("x-session-id")
+    if sid:
+        row = conn.execute("SELECT id FROM sessions WHERE id = ?", (sid,)).fetchone()
+        if row:
+            return sid
+    return db.create_session(conn)
+
+
+def _poster_public(poster: dict[str, Any]) -> dict[str, Any]:
+    data = dict(poster)
+    data["image_url"] = f"/api/posters/{poster['id']}/image" if poster.get("source_image_url") else None
+    data["negation_warnings"] = poster.get("negation_warnings") or []
+    data["audio"] = poster.get("audio") or {}
+    return data
+
+
+def _drill_audio(settings: Settings, drill_id: str) -> dict[str, Any]:
+    fixtures = feedback.load_drill_fixtures(settings.fixtures_dir)
+    drills = fixtures.get("drills") or {}
+    entry = drills.get(drill_id) or {}
+    return entry.get("audio") or {}
+
+
+def _public_drill(drill, settings: Settings) -> dict[str, Any]:
+    data = drill.to_public_dict()
+    data["audio"] = _drill_audio(settings, drill.id)
+    data["disclaimer"] = DISCLAIMER
+    return data
+
+
+def _custom_panic_text(poster: dict[str, Any]) -> str:
+    hazard = (poster.get("hazards") or [poster.get("title") or "Emergency"])[0]
+    first_do = (poster.get("critical_dos") or ["Follow the safety poster"])[0]
+    text = f"<shout>Help! {hazard}!</shout> [COUGH] <fear>What do I do?!</fear> {first_do}."
+    return text[:360]
+
+
+def _custom_dispatcher_text(poster: dict[str, Any]) -> str:
+    first_do = (poster.get("critical_dos") or ["Follow the safety poster"])[0]
+    first_dont = (poster.get("critical_donts") or [""])[0]
+    text = f"Stay calm. {first_do}."
+    if first_dont:
+        text += f" {first_dont}."
+    return text[:360]
+
+
+def _custom_debrief_text(verdict: str, poster: dict[str, Any], block_hits: list[dict[str, Any]]) -> str:
+    first_do = (poster.get("critical_dos") or ["Follow the safety poster"])[0]
+    if verdict == "SAFE_CORRECT":
+        return f"Safe call. You followed the poster: {first_do}. In a real emergency, call 112."
+    if verdict == "CRITICAL_HAZARD":
+        explanation = block_hits[0]["explanation"] if block_hits else "That action is forbidden by the poster."
+        return f"Critical hazard. {explanation} Follow the poster: {first_do}. In a real emergency, call 112."
+    if verdict == "TIMED_OUT":
+        return f"Time ran out. Follow the poster: {first_do}. In a real emergency, call 112."
+    return f"Almost. You missed a critical step. Follow the poster: {first_do}. In a real emergency, call 112."
+
+
+def _seed_telemetry_from_fixtures(conn, settings: Settings) -> None:
+    if db.count_rows(conn, "beta_telemetry") > 0:
+        return
+    fixtures = feedback.load_drill_fixtures(settings.fixtures_dir)
+    if not fixtures:
+        return
+    for take in (fixtures.get("spike_a") or {}).get("takes", []):
+        db.insert_telemetry(
+            conn,
+            model_slot="latest_tts",
+            speaker_id=take.get("speaker"),
+            language_code=take.get("language_code"),
+            prompt_text=take.get("prompt_text"),
+            tags_used=",".join(take.get("tags_used") or []),
+            attempt_num=int(str(take.get("tag", "")).split("take")[-1]) if "take" in str(take.get("tag", "")) else None,
+            cough_audible_detected=1 if take.get("cough_detected") else 0,
+            raw_peak_dbfs=take.get("raw_peak_dbfs"),
+            raw_clipped_samples=take.get("raw_clipped_samples"),
+            mastered_lufs=take.get("mastered_lufs"),
+            mastered_peak_dbtp=take.get("mastered_peak_dbtp"),
+            ttfa_ms=take.get("latency_ms"),
+            request_id=take.get("request_id"),
+            warnings_json=take.get("warnings") or [],
+            extra_json={
+                "cough_evidence": take.get("cough_evidence"),
+                "duration_delta_s": take.get("duration_delta_s"),
+                "max_clipped_run": take.get("max_clipped_run"),
+                "true_peak_dbtp": take.get("true_peak_dbtp"),
+            },
+        )
+    for rec in (fixtures.get("fixture_synthesis") or {}).get("flash", []):
+        db.insert_telemetry(
+            conn,
+            model_slot="bulbul_v4_flash",
+            speaker_id=rec.get("speaker"),
+            language_code=rec.get("language_code"),
+            prompt_text=rec.get("prompt_text"),
+            tags_used="",
+            raw_peak_dbfs=rec.get("raw_peak_dbfs"),
+            raw_clipped_samples=rec.get("raw_clipped_samples"),
+            mastered_lufs=rec.get("mastered_lufs"),
+            mastered_peak_dbtp=rec.get("mastered_peak_dbtp"),
+            ttfa_ms=rec.get("latency_ms"),
+            request_id=rec.get("request_id"),
+            warnings_json=rec.get("warnings") or [],
+            extra_json={"tag": rec.get("tag")},
+        )
+    for rec in fixtures.get("dictate") or []:
+        db.insert_telemetry(
+            conn,
+            model_slot="dictate",
+            language_code=rec.get("language_code"),
+            prompt_text=rec.get("transcript"),
+            tags_used="",
+            dictate_degraded=str(rec.get("degraded")) if rec.get("degraded") is not None else None,
+            request_id=rec.get("request_id"),
+            extra_json={
+                "tag": rec.get("tag"),
+                "cleaned_text": rec.get("text"),
+                "backtrack_summary": (rec.get("backtrack_diff") or {}).get("summary"),
+                "latency_ms": rec.get("latency_ms"),
+            },
+        )
+    for rec in fixtures.get("prism") or []:
+        db.insert_telemetry(
+            conn,
+            model_slot="sarvam_prism",
+            prompt_text=rec.get("tag"),
+            tags_used="",
+            ttfa_ms=rec.get("latency_ms"),
+            request_id=rec.get("request_id"),
+            extra_json={"choice": rec.get("choice"), "probabilities": rec.get("probabilities")},
+        )
+    for rec in fixtures.get("extract") or []:
+        db.insert_telemetry(
+            conn,
+            model_slot="document_ai_extract",
+            prompt_text=rec.get("slug"),
+            tags_used="",
+            ttfa_ms=(rec.get("elapsed_s") or 0) * 1000.0,
+            request_id=rec.get("job_id"),
+            extra_json={"status": rec.get("status"), "regions": len(rec.get("parsed_regions") or [])},
+        )
+
+
+async def _synthesize_custom_audio(app: FastAPI, poster: dict[str, Any]) -> dict[str, Any]:
+    settings: Settings = app.state.settings
+    panic_text = _custom_panic_text(poster)
+    dispatcher_text = _custom_dispatcher_text(poster)
+    result: dict[str, Any] = {
+        "panic_text": panic_text,
+        "dispatcher_text": dispatcher_text,
+        "panic_url": None,
+        "dispatcher_url": None,
+        "source": "browser_speech_fallback",
+    }
+    if not settings.use_live:
+        return result
+    lang = poster.get("language_code") or "en-IN"
+    suspense_speaker = SUSPENSE_VOICES.get(lang, "varun_en_suspense")
+    dispatcher_speaker = DEFAULT_FLASH_SPEAKERS.get(lang, "aparna_en_edtech")
+    try:
+        panic_res, dispatcher_res = await asyncio.gather(
+            app.state.tts.synthesize(
+                text=panic_text,
+                language_code=lang,
+                speaker=suspense_speaker,
+                model_slot="latest_tts",
+            ),
+            app.state.tts.synthesize(
+                text=dispatcher_text,
+                language_code=lang,
+                speaker=dispatcher_speaker,
+                model_slot="latest_tts",
+            ),
+        )
+        cache_dir = settings.cache_dir / "custom"
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        if panic_res.get("ok"):
+            path = cache_dir / f"{poster['id']}_panic.wav"
+            path.write_bytes(panic_res["mastered_wav"])
+            result["panic_url"] = f"/api/audio/cache/custom/{path.name}"
+            result["panic_request_id"] = panic_res.get("request_id")
+            result["panic_warnings"] = panic_res.get("warnings") or []
+            result["panic_telemetry"] = {
+                "raw_clipped_samples": (panic_res.get("analysis") or {}).get("raw_clipped_samples"),
+                "raw_peak_dbfs": (panic_res.get("analysis") or {}).get("raw_peak_dbfs"),
+                "mastered_peak_dbtp": (panic_res.get("master_info") or {}).get("mastered_peak_dbtp"),
+                "cough_detected": (panic_res.get("analysis") or {}).get("cough_detected"),
+            }
+        if dispatcher_res.get("ok"):
+            path = cache_dir / f"{poster['id']}_dispatcher.wav"
+            path.write_bytes(dispatcher_res["mastered_wav"])
+            result["dispatcher_url"] = f"/api/audio/cache/custom/{path.name}"
+            result["dispatcher_request_id"] = dispatcher_res.get("request_id")
+        if result["panic_url"] or result["dispatcher_url"]:
+            result["source"] = "latest_tts"
+    except Exception as exc:  # noqa: BLE001
+        result["error"] = settings.sanitize(str(exc))
+    return result
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        db.init_db(settings.db_path)
+        settings.cache_dir.mkdir(parents=True, exist_ok=True)
+        settings.uploads_dir.mkdir(parents=True, exist_ok=True)
+        shared_client: httpx.AsyncClient | None = None
+        if settings.use_live:
+            shared_client = httpx.AsyncClient(
+                base_url=settings.sarvam_base_url,
+                headers={"api-subscription-key": settings.sarvam_api_key},
+                timeout=httpx.Timeout(settings.tts_timeout_s, connect=20.0),
+            )
+        app.state.settings = settings
+        app.state.shared_client = shared_client
+        app.state.tts = SarvamTTS(settings=settings, client=shared_client)
+        app.state.prism = SarvamPrism(settings=settings, client=shared_client)
+        app.state.extract = SarvamExtract(settings=settings, client=shared_client)
+        app.state.debrief = SarvamDebrief(settings=settings, client=shared_client)
+        conn = db.connect(settings.db_path)
+        try:
+            _seed_telemetry_from_fixtures(conn, settings)
+        finally:
+            conn.close()
+        try:
+            yield
+        finally:
+            for service in (app.state.tts, app.state.prism, app.state.extract, app.state.debrief):
+                try:
+                    await service.aclose()
+                except Exception:  # noqa: BLE001
+                    pass
+            if shared_client is not None:
+                await shared_client.aclose()
+
+    app = FastAPI(title="AapdaDrill", version=__version__, lifespan=lifespan)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @app.get("/api/health")
+    def health() -> dict[str, Any]:
+        return {"status": "ok", "version": __version__, **settings.public_config()}
+
+    @app.get("/api/config")
+    def config() -> dict[str, Any]:
+        return settings.public_config()
+
+    @app.get("/api/drills")
+    def list_drills() -> dict[str, Any]:
+        return {
+            "drills": [_public_drill(d, settings) for d in DRILLS],
+            "model_label": PUBLIC_MODEL_LABEL,
+            "flash_model_label": FLASH_MODEL_LABEL,
+            "disclaimer": DISCLAIMER,
+        }
+
+    @app.get("/api/drills/{drill_id}")
+    def get_drill_endpoint(drill_id: str) -> dict[str, Any]:
+        drill = get_drill(drill_id)
+        if drill is None:
+            raise HTTPException(status_code=404, detail="Drill not found")
+        return _public_drill(drill, settings)
+
+    @app.post("/api/sessions/new")
+    async def new_session(request: Request) -> dict[str, Any]:
+        body: dict[str, Any] = {}
+        try:
+            body = await request.json()
+        except Exception:  # noqa: BLE001
+            body = {}
+        previous = body.get("previous_session_id") or request.headers.get("x-session-id")
+        conn = db.connect(settings.db_path)
+        try:
+            sid = db.create_session(conn, rotated_from=previous)
+            db.insert_audit(
+                conn,
+                session_id=sid,
+                actor_role="trainee",
+                event_type="SESSION_ROTATED",
+                prev_state=previous,
+                new_state=sid,
+                detail={"rotated_from": previous},
+            )
+            return {
+                "session_id": sid,
+                "rotated_from": previous,
+                "audit_count": db.count_rows(conn, "drill_audit"),
+                "telemetry_count": db.count_rows(conn, "beta_telemetry"),
+            }
+        finally:
+            conn.close()
+
+    @app.post("/api/posters/upload")
+    async def upload_poster(
+        request: Request,
+        file: UploadFile = File(...),
+        language_code: str = Form("en-IN"),
+        session_id: str | None = Form(None),
+    ) -> dict[str, Any]:
+        data = await file.read()
+        if not data:
+            raise HTTPException(status_code=400, detail="Empty file")
+        if len(data) > 10 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="File too large (max 10 MB)")
+        filename = file.filename or "poster.png"
+        conn = db.connect(settings.db_path)
+        try:
+            sid = _resolve_session(conn, request, session_id)
+            poster_id = uuid.uuid4().hex
+            extract_result: dict[str, Any] | None = None
+            extract_error: str | None = None
+            if settings.use_live:
+                try:
+                    extract_result = await app.state.extract.extract(data, filename, language_code)
+                except Exception as exc:  # noqa: BLE001
+                    extract_error = settings.sanitize(str(exc))
+            if extract_result is None:
+                fixture = pick_fixture_poster(settings.fixtures_dir, filename)
+                fixture_image = settings.fixtures_dir / str(fixture.get("image") or "")
+                if fixture_image.is_file():
+                    image_bytes = fixture_image.read_bytes()
+                    ext = fixture_image.suffix or ".png"
+                else:
+                    image_bytes = data
+                    ext = Path(filename).suffix or ".png"
+                hazards = list(fixture.get("hazards") or [])
+                dos = list(fixture.get("critical_dos") or [])
+                donts = list(fixture.get("critical_donts") or [])
+                extract_result = {
+                    "title": fixture.get("title") or "Uploaded Safety Poster",
+                    "hazards": hazards,
+                    "critical_dos": dos,
+                    "critical_donts": donts,
+                    "bbox_regions": fixture.get("bbox_regions") or [],
+                    "negation_warnings": build_negation_warnings(hazards, dos, donts),
+                    "extract_meta": {
+                        "source": "offline_fixture",
+                        "fixture_slug": fixture.get("slug"),
+                        "live_error": extract_error,
+                    },
+                }
+            else:
+                image_bytes = data
+                ext = Path(filename).suffix or ".png"
+            settings.uploads_dir.mkdir(parents=True, exist_ok=True)
+            image_path = settings.uploads_dir / f"{poster_id}{ext}"
+            image_path.write_bytes(image_bytes)
+            poster = db.insert_poster(
+                conn,
+                {
+                    "id": poster_id,
+                    "session_id": sid,
+                    "title": extract_result.get("title") or "Uploaded Safety Poster",
+                    "language_code": language_code,
+                    "source_image_url": f"/api/posters/{poster_id}/image",
+                    "source_filename": filename,
+                    "status": "UNVERIFIED",
+                    "hazards": extract_result.get("hazards") or [],
+                    "critical_dos": extract_result.get("critical_dos") or [],
+                    "critical_donts": extract_result.get("critical_donts") or [],
+                    "bbox_regions": extract_result.get("bbox_regions") or [],
+                    "negation_warnings": extract_result.get("negation_warnings") or [],
+                    "rule_hash": None,
+                    "verified_by": None,
+                    "extract_meta": extract_result.get("extract_meta") or {},
+                    "audio": {},
+                },
+            )
+            db.insert_audit(
+                conn,
+                poster_id=poster_id,
+                session_id=sid,
+                actor_role="trainee",
+                event_type="POSTER_UPLOADED",
+                prev_state=None,
+                new_state="UNVERIFIED",
+                detail={"source": (extract_result.get("extract_meta") or {}).get("source")},
+            )
+            return {"poster": _poster_public(poster), "session_id": sid}
+        finally:
+            conn.close()
+
+    @app.get("/api/posters/{poster_id}")
+    def get_poster(poster_id: str) -> dict[str, Any]:
+        conn = db.connect(settings.db_path)
+        try:
+            poster = db.get_poster(conn, poster_id)
+            if poster is None:
+                raise HTTPException(status_code=404, detail="Poster not found")
+            return {"poster": _poster_public(poster)}
+        finally:
+            conn.close()
+
+    @app.get("/api/posters/{poster_id}/image")
+    def get_poster_image(poster_id: str) -> FileResponse:
+        for candidate in settings.uploads_dir.glob(f"{poster_id}.*"):
+            if candidate.is_file():
+                return FileResponse(candidate)
+        raise HTTPException(status_code=404, detail="Poster image not found")
+
+    @app.post("/api/posters/{poster_id}/verify")
+    async def verify_poster(poster_id: str, body: VerifyBody) -> dict[str, Any]:
+        if not body.confirmed:
+            raise HTTPException(status_code=422, detail="Explicit confirmation of verified SOP rules is required")
+        if body.verified_by == "coordinator":
+            if not body.coordinator_pin or body.coordinator_pin != settings.coordinator_pin:
+                raise HTTPException(status_code=403, detail="Coordinator PIN required to verify as coordinator")
+        hazards = [h.strip() for h in body.hazards if h.strip()]
+        dos = [d.strip() for d in body.critical_dos if d.strip()]
+        donts = [d.strip() for d in body.critical_donts if d.strip()]
+        if not dos or not donts:
+            raise HTTPException(status_code=422, detail="At least one critical DO and one critical DON'T are required")
+        conn = db.connect(settings.db_path)
+        try:
+            poster = db.get_poster(conn, poster_id)
+            if poster is None:
+                raise HTTPException(status_code=404, detail="Poster not found")
+            rule_hash = compute_rule_hash({"hazards": hazards, "critical_dos": dos, "critical_donts": donts})
+            warnings = build_negation_warnings(hazards, dos, donts)
+            updated = db.update_poster(
+                conn,
+                poster_id,
+                hazards=hazards,
+                critical_dos=dos,
+                critical_donts=donts,
+                negation_warnings=warnings,
+                status="VERIFIED",
+                rule_hash=rule_hash,
+                verified_by=body.verified_by,
+                language_code=body.language_code or poster.get("language_code") or "en-IN",
+            )
+            db.insert_audit(
+                conn,
+                poster_id=poster_id,
+                session_id=poster.get("session_id"),
+                actor_role=body.verified_by,
+                event_type="POSTER_VERIFIED",
+                rule_hash_checked=rule_hash,
+                prev_state=poster.get("status"),
+                new_state="VERIFIED",
+                detail={"verified_by": body.verified_by, "negation_warnings": len(warnings)},
+            )
+            audio = await _synthesize_custom_audio(app, updated)
+            updated = db.update_poster(conn, poster_id, audio=audio)
+            return {"poster": _poster_public(updated), "audio": audio, "rule_hash": rule_hash}
+        finally:
+            conn.close()
+
+    @app.post("/api/posters/{poster_id}/rules")
+    async def update_poster_rules(poster_id: str, body: RulesBody) -> dict[str, Any]:
+        if not body.coordinator_pin or body.coordinator_pin != settings.coordinator_pin:
+            raise HTTPException(status_code=403, detail="Coordinator PIN required to edit SOP rules")
+        hazards = [h.strip() for h in body.hazards if h.strip()]
+        dos = [d.strip() for d in body.critical_dos if d.strip()]
+        donts = [d.strip() for d in body.critical_donts if d.strip()]
+        if not dos or not donts:
+            raise HTTPException(status_code=422, detail="At least one critical DO and one critical DON'T are required")
+        conn = db.connect(settings.db_path)
+        try:
+            poster = db.get_poster(conn, poster_id)
+            if poster is None:
+                raise HTTPException(status_code=404, detail="Poster not found")
+            new_hash = compute_rule_hash({"hazards": hazards, "critical_dos": dos, "critical_donts": donts})
+            warnings = build_negation_warnings(hazards, dos, donts)
+            updated = db.update_poster(
+                conn,
+                poster_id,
+                hazards=hazards,
+                critical_dos=dos,
+                critical_donts=donts,
+                negation_warnings=warnings,
+                status="VERIFIED",
+                rule_hash=new_hash,
+                verified_by="coordinator",
+            )
+            db.insert_audit(
+                conn,
+                poster_id=poster_id,
+                session_id=poster.get("session_id"),
+                actor_role="coordinator",
+                event_type="COORDINATOR_RULES_UPDATED",
+                rule_hash_checked=new_hash,
+                prev_state=poster.get("rule_hash"),
+                new_state=new_hash,
+                detail={"prev_rule_hash": poster.get("rule_hash"), "new_rule_hash": new_hash},
+            )
+            return {"poster": _poster_public(updated), "rule_hash": new_hash}
+        finally:
+            conn.close()
+
+    @app.post("/api/drills/{drill_id}/start")
+    async def start_drill(drill_id: str, request: Request, body: StartBody | None = None) -> dict[str, Any]:
+        body = body or StartBody()
+        drill = get_drill(drill_id)
+        if drill is None:
+            raise HTTPException(status_code=404, detail="Drill not found")
+        conn = db.connect(settings.db_path)
+        try:
+            sid = _resolve_session(conn, request, body.session_id)
+            rule_hash = drill.rule_hash
+            run = db.create_run(conn, session_id=sid, drill_id=drill.id, rule_hash_at_start=rule_hash)
+            db.insert_audit(
+                conn,
+                run_id=run["id"],
+                session_id=sid,
+                actor_role="trainee",
+                event_type="DRILL_STARTED",
+                rule_hash_checked=rule_hash,
+                prev_state=None,
+                new_state="IN_PROGRESS",
+                detail={"drill_id": drill.id},
+            )
+            return {
+                "run_id": run["id"],
+                "rule_hash": rule_hash,
+                "session_id": sid,
+                "drill": _public_drill(drill, settings),
+                "disclaimer": DISCLAIMER,
+            }
+        finally:
+            conn.close()
+
+    @app.post("/api/posters/{poster_id}/start")
+    async def start_poster_drill(poster_id: str, request: Request, body: StartBody | None = None) -> dict[str, Any]:
+        body = body or StartBody()
+        conn = db.connect(settings.db_path)
+        try:
+            poster = db.get_poster(conn, poster_id)
+            if poster is None:
+                raise HTTPException(status_code=404, detail="Poster not found")
+            if poster.get("status") != "VERIFIED" or not poster.get("rule_hash"):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Poster SOP is UNVERIFIED. Confirm safety rules before starting a drill.",
+                )
+            current_hash = compute_rule_hash(
+                {
+                    "hazards": poster.get("hazards") or [],
+                    "critical_dos": poster.get("critical_dos") or [],
+                    "critical_donts": poster.get("critical_donts") or [],
+                }
+            )
+            if current_hash != poster["rule_hash"]:
+                raise HTTPException(status_code=409, detail="Poster SOP rule_hash is stale. Re-verify the rules.")
+            sid = _resolve_session(conn, request, body.session_id)
+            run = db.create_run(
+                conn,
+                session_id=sid,
+                poster_id=poster_id,
+                rule_hash_at_start=poster["rule_hash"],
+            )
+            db.insert_audit(
+                conn,
+                run_id=run["id"],
+                poster_id=poster_id,
+                session_id=sid,
+                actor_role="trainee",
+                event_type="DRILL_STARTED",
+                rule_hash_checked=poster["rule_hash"],
+                prev_state="VERIFIED",
+                new_state="IN_PROGRESS",
+                detail={"poster_id": poster_id},
+            )
+            audio = poster.get("audio") or {}
+            return {
+                "run_id": run["id"],
+                "rule_hash": poster["rule_hash"],
+                "session_id": sid,
+                "poster": _poster_public(poster),
+                "audio": audio,
+                "panic_text": audio.get("panic_text") or _custom_panic_text(poster),
+                "dispatcher_text": audio.get("dispatcher_text") or _custom_dispatcher_text(poster),
+                "disclaimer": DISCLAIMER,
+            }
+        finally:
+            conn.close()
+
+    async def _parse_respond_request(request: Request) -> dict[str, Any]:
+        content_type = request.headers.get("content-type", "")
+        if content_type.startswith("multipart/form-data"):
+            form = await request.form()
+            audio_file = form.get("audio")
+            audio_bytes = None
+            filename = "clip.webm"
+            if audio_file is not None and hasattr(audio_file, "read"):
+                audio_bytes = await audio_file.read()
+                filename = getattr(audio_file, "filename", None) or "clip.webm"
+            duration_raw = form.get("duration_ms")
+            return {
+                "rule_hash": str(form.get("rule_hash") or ""),
+                "action_text": str(form.get("action_text") or ""),
+                "raw_transcript": str(form.get("raw_transcript") or ""),
+                "response_time_ms": int(form.get("response_time_ms") or 0),
+                "mode": str(form.get("mode") or ""),
+                "language_code": str(form.get("language_code") or "hi-IN"),
+                "audio_bytes": audio_bytes,
+                "filename": filename,
+                "duration_ms": int(duration_raw) if duration_raw else None,
+            }
+        body = await request.json()
+        return {
+            "rule_hash": str(body.get("rule_hash") or ""),
+            "action_text": str(body.get("action_text") or ""),
+            "raw_transcript": str(body.get("raw_transcript") or ""),
+            "response_time_ms": int(body.get("response_time_ms") or 0),
+            "mode": str(body.get("mode") or ""),
+            "language_code": str(body.get("language_code") or "hi-IN"),
+            "audio_bytes": None,
+            "filename": "clip.wav",
+            "duration_ms": body.get("duration_ms"),
+        }
+
+    @app.post("/api/drills/{run_id}/respond")
+    async def respond(run_id: str, request: Request) -> dict[str, Any]:
+        payload = await _parse_respond_request(request)
+        conn = db.connect(settings.db_path)
+        try:
+            run = db.get_run(conn, run_id)
+            if run is None:
+                raise HTTPException(status_code=404, detail="Run not found")
+            if run.get("submitted_at"):
+                raise HTTPException(status_code=409, detail="This drill turn was already submitted")
+            poster: dict[str, Any] | None = None
+            drill = None
+            if run.get("poster_id"):
+                poster = db.get_poster(conn, run["poster_id"])
+                if poster is None:
+                    raise HTTPException(status_code=404, detail="Poster not found")
+                if poster.get("status") != "VERIFIED" or not poster.get("rule_hash"):
+                    raise HTTPException(status_code=409, detail="Poster SOP is UNVERIFIED")
+                rules = {
+                    "hazards": poster.get("hazards") or [],
+                    "critical_dos": poster.get("critical_dos") or [],
+                    "critical_donts": poster.get("critical_donts") or [],
+                }
+                current_hash = compute_rule_hash(rules)
+                hazard_tags = infer_hazard_tags(
+                    *(list(rules["hazards"]) + [poster.get("title") or ""] + list(rules["critical_dos"]) + list(rules["critical_donts"]))
+                )
+            else:
+                drill = get_drill(run.get("drill_id") or "")
+                if drill is None:
+                    raise HTTPException(status_code=404, detail="Drill not found")
+                rules = drill.rules
+                current_hash = drill.rule_hash
+                hazard_tags = list(drill.hazard_tags)
+            if payload["rule_hash"] != run["rule_hash_at_start"] or current_hash != run["rule_hash_at_start"]:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Stale SOP rule_hash (TOCTOU). Restart the drill with the verified rules.",
+                )
+            raw = payload["raw_transcript"] or payload["action_text"]
+            cleaned = payload["action_text"] or payload["raw_transcript"]
+            diff = compute_backtrack_diff(raw, cleaned)
+            dictate_meta: dict[str, Any] | None = None
+            if payload["audio_bytes"] and settings.use_live:
+                try:
+                    dict_res = await dictate_audio(
+                        payload["audio_bytes"],
+                        payload["filename"],
+                        payload["language_code"],
+                        mode="codemix",
+                        vocabulary=DICTATE_VOCAB,
+                        duration_ms=payload["duration_ms"],
+                        client=app.state.shared_client,
+                        api_key=settings.sarvam_api_key,
+                    )
+                    raw = dict_res["transcript"]
+                    cleaned = dict_res["text"]
+                    diff = dict_res["backtrack_diff"]
+                    dictate_meta = {
+                        "degraded": dict_res.get("degraded"),
+                        "fallback_used": dict_res.get("fallback_used"),
+                        "request_id": dict_res.get("request_id"),
+                        "corrections": dict_res.get("corrections"),
+                        "language_code": dict_res.get("language_code"),
+                    }
+                except ClipTooLongError as exc:
+                    raise HTTPException(status_code=413, detail=str(exc)) from exc
+                except Exception as exc:  # noqa: BLE001
+                    if not settings.offline_fallback:
+                        raise HTTPException(status_code=502, detail=f"Dictate failed: {settings.sanitize(str(exc))}") from exc
+                    dictate_meta = {"error": settings.sanitize(str(exc)), "fallback": "client_transcript"}
+            if not cleaned.strip():
+                raise HTTPException(status_code=422, detail="No action captured. Hold Push-to-Call or tap a SOP action card.")
+            eval_result = await evaluate_action(
+                rules=rules,
+                action_text=cleaned,
+                raw_transcript=raw,
+                hazard_tags=hazard_tags,
+                prism=app.state.prism if settings.use_live else None,
+                settings=settings,
+            )
+            verdict = eval_result["verdict"]
+            if drill is not None:
+                debrief_text = drill.debrief_text(verdict, payload["language_code"])
+            else:
+                assert poster is not None
+                debrief_text = _custom_debrief_text(verdict, poster, eval_result.get("block_hits") or [])
+            update_fields = {
+                "response_time_ms": payload["response_time_ms"],
+                "raw_transcript": raw,
+                "cleaned_text": cleaned,
+                "backtrack_diff": diff,
+                "action_chosen": eval_result.get("final_action_text") or cleaned,
+                "deterministic_block_hit": 1 if eval_result.get("deterministic_block_hit") else 0,
+                "prism_choice": eval_result.get("prism_choice") or eval_result.get("choice"),
+                "prism_prob": eval_result.get("prism_prob") if eval_result.get("prism_prob") is not None else eval_result.get("prob"),
+                "verdict": verdict,
+                "mode_used": "LIVE" if settings.use_live else "OFFLINE_FALLBACK",
+                "debrief_text": debrief_text,
+            }
+            try:
+                db.submit_run_atomic(
+                    conn,
+                    run_id=run_id,
+                    expected_rule_hash=payload["rule_hash"],
+                    current_rule_hash=current_hash,
+                    update_fields=update_fields,
+                    audit={
+                        "poster_id": run.get("poster_id"),
+                        "session_id": run.get("session_id"),
+                        "actor_role": "trainee",
+                        "event_type": "DRILL_SUBMITTED",
+                        "prev_state": "IN_PROGRESS",
+                        "new_state": verdict,
+                        "detail": {
+                            "source": eval_result.get("source"),
+                            "deterministic_block_hit": bool(eval_result.get("deterministic_block_hit")),
+                            "prism_choice": eval_result.get("prism_choice"),
+                            "overridden_prism_choice": eval_result.get("overridden_prism_choice"),
+                        },
+                    },
+                )
+            except db.ConflictError as exc:
+                raise HTTPException(status_code=409, detail=str(exc)) from exc
+            if dictate_meta:
+                db.insert_telemetry(
+                    conn,
+                    model_slot="dictate",
+                    language_code=payload["language_code"],
+                    prompt_text=raw,
+                    tags_used="",
+                    dictate_degraded=str(dictate_meta.get("degraded")) if dictate_meta.get("degraded") is not None else None,
+                    request_id=dictate_meta.get("request_id"),
+                    extra_json=dictate_meta,
+                )
+            debrief: dict[str, Any] = {
+                "text": debrief_text,
+                "audio_url": None,
+                "translated": False,
+                "ttfa_ms": None,
+            }
+            try:
+                if drill is not None:
+                    english_text = drill.debrief_text(verdict, "en-IN")
+                    voice_set = drill.voices.get(payload["language_code"]) or drill.voices.get("en-IN")
+                    speaker = voice_set.debrief if voice_set else None
+                else:
+                    assert poster is not None
+                    english_text = _custom_debrief_text(verdict, poster, eval_result.get("block_hits") or [])
+                    speaker = None
+                debrief = await app.state.debrief.generate_debrief(
+                    english_text=english_text,
+                    language_code=payload["language_code"],
+                    speaker=speaker,
+                    cache_dir=settings.cache_dir,
+                    local_text=debrief_text,
+                )
+                if debrief.get("audio_url") or debrief.get("text"):
+                    conn.execute(
+                        "UPDATE drill_runs SET debrief_text = ?, debrief_audio_url = ? WHERE id = ?",
+                        (debrief.get("text") or debrief_text, debrief.get("audio_url"), run_id),
+                    )
+            except Exception as exc:  # noqa: BLE001
+                debrief["error"] = settings.sanitize(str(exc))
+            return {
+                "run_id": run_id,
+                "verdict": verdict,
+                "choice": eval_result.get("choice"),
+                "prob": eval_result.get("prob"),
+                "source": eval_result.get("source"),
+                "deterministic_block_hit": bool(eval_result.get("deterministic_block_hit")),
+                "block_hits": eval_result.get("block_hits") or [],
+                "raw_transcript": raw,
+                "cleaned_text": cleaned,
+                "final_action_text": eval_result.get("final_action_text") or cleaned,
+                "backtrack_diff": diff,
+                "debrief": debrief,
+                "prism": {
+                    "choice": eval_result.get("prism_choice"),
+                    "prob": eval_result.get("prism_prob"),
+                    "latency_ms": eval_result.get("prism_latency_ms"),
+                    "request_id": eval_result.get("prism_request_id"),
+                    "overridden_choice": eval_result.get("overridden_prism_choice"),
+                    "error": eval_result.get("prism_error"),
+                },
+                "dictate": dictate_meta,
+                "rule_hash": current_hash,
+                "mode_used": "LIVE" if settings.use_live else "OFFLINE_FALLBACK",
+                "disclaimer": DISCLAIMER,
+            }
+        finally:
+            conn.close()
+
+    @app.post("/api/drills/{run_id}/timeout")
+    async def timeout_drill(run_id: str, body: TimeoutBody) -> dict[str, Any]:
+        conn = db.connect(settings.db_path)
+        try:
+            run = db.get_run(conn, run_id)
+            if run is None:
+                raise HTTPException(status_code=404, detail="Run not found")
+            if run.get("submitted_at"):
+                raise HTTPException(status_code=409, detail="This drill turn was already submitted")
+            drill = None
+            poster = None
+            if run.get("poster_id"):
+                poster = db.get_poster(conn, run["poster_id"])
+                if poster is None:
+                    raise HTTPException(status_code=404, detail="Poster not found")
+                current_hash = compute_rule_hash(
+                    {
+                        "hazards": poster.get("hazards") or [],
+                        "critical_dos": poster.get("critical_dos") or [],
+                        "critical_donts": poster.get("critical_donts") or [],
+                    }
+                )
+                debrief_text = _custom_debrief_text("TIMED_OUT", poster, [])
+            else:
+                drill = get_drill(run.get("drill_id") or "")
+                if drill is None:
+                    raise HTTPException(status_code=404, detail="Drill not found")
+                current_hash = drill.rule_hash
+                debrief_text = drill.debrief_text("TIMED_OUT", "en-IN")
+            try:
+                updated = db.mark_timeout_atomic(
+                    conn,
+                    run_id=run_id,
+                    expected_rule_hash=body.rule_hash,
+                    current_rule_hash=current_hash,
+                    debrief_text=debrief_text,
+                )
+            except db.ConflictError as exc:
+                raise HTTPException(status_code=409, detail=str(exc)) from exc
+            return {
+                "run_id": run_id,
+                "verdict": "TIMED_OUT",
+                "debrief": {"text": debrief_text, "audio_url": None},
+                "rule_hash": current_hash,
+                "run": updated,
+            }
+        finally:
+            conn.close()
+
+    @app.get("/api/telemetry")
+    def telemetry() -> dict[str, Any]:
+        conn = db.connect(settings.db_path)
+        try:
+            return feedback.build_telemetry_payload(conn, settings)
+        finally:
+            conn.close()
+
+    @app.get("/api/beta-feedback.md")
+    def beta_feedback_md() -> PlainTextResponse:
+        conn = db.connect(settings.db_path)
+        try:
+            return PlainTextResponse(
+                feedback.generate_beta_feedback_md(conn, settings),
+                media_type="text/markdown; charset=utf-8",
+            )
+        finally:
+            conn.close()
+
+    @app.get("/api/audit")
+    def audit() -> dict[str, Any]:
+        conn = db.connect(settings.db_path)
+        try:
+            return {"rows": db.list_audit(conn, limit=200)}
+        finally:
+            conn.close()
+
+    @app.get("/api/runs")
+    def runs() -> dict[str, Any]:
+        conn = db.connect(settings.db_path)
+        try:
+            return {"rows": db.list_runs(conn, limit=100)}
+        finally:
+            conn.close()
+
+    @app.get("/api/audio/{path:path}")
+    def audio_file(path: str) -> FileResponse:
+        if path.startswith("fixtures/"):
+            base = settings.fixtures_dir.resolve()
+            candidate = (settings.fixtures_dir / path[len("fixtures/") :]).resolve()
+        elif path.startswith("cache/"):
+            base = settings.cache_dir.resolve()
+            candidate = (settings.cache_dir / path[len("cache/") :]).resolve()
+        else:
+            raise HTTPException(status_code=404, detail="Audio not found")
+        try:
+            candidate.relative_to(base)
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail="Audio not found") from exc
+        if not candidate.is_file():
+            raise HTTPException(status_code=404, detail="Audio not found")
+        return FileResponse(candidate, media_type="audio/wav")
+
+    if settings.frontend_dist.is_dir():
+        assets_dir = settings.frontend_dist / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+        @app.get("/{full_path:path}")
+        async def spa(full_path: str):
+            if full_path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="Not found")
+            candidate = (settings.frontend_dist / full_path).resolve()
+            try:
+                candidate.relative_to(settings.frontend_dist.resolve())
+            except ValueError:
+                candidate = settings.frontend_dist / "index.html"
+            if full_path and candidate.is_file():
+                return FileResponse(candidate)
+            index = settings.frontend_dist / "index.html"
+            if index.is_file():
+                return FileResponse(index)
+            raise HTTPException(status_code=404, detail="Frontend not built")
+    else:
+
+        @app.get("/")
+        async def root_placeholder() -> JSONResponse:
+            return JSONResponse(
+                {
+                    "name": "AapdaDrill",
+                    "status": "frontend not built yet",
+                    "api": "/api/health",
+                    "model_label": PUBLIC_MODEL_LABEL,
+                }
+            )
+
+    return app
+
+
+app = create_app()

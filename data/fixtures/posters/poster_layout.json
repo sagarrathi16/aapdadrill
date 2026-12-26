@@ -1,0 +1,434 @@
+[
+  {
+    "slug": "grease_fire_poster",
+    "title": "KITCHEN SAFETY: GREASE FIRE",
+    "subtitle": "Hostel & Office Kitchen — Emergency Poster",
+    "image": "posters/grease_fire_poster.png",
+    "hazards": [
+      "Burning oil in pan",
+      "Heavy kitchen smoke",
+      "Open flame near stove"
+    ],
+    "critical_dos": [
+      "Turn off the stove and gas knob immediately",
+      "Cover the pan with a metal lid or metal tray",
+      "Switch off the kitchen exhaust fan if safe",
+      "Evacuate everyone and call 112 if fire spreads"
+    ],
+    "critical_donts": [
+      "Do NOT pour water on a grease or oil fire",
+      "Do NOT carry the burning pan outside",
+      "Do NOT use a glass lid or cloth to cover the pan"
+    ],
+    "bbox_regions": [
+      {
+        "field": "hazards",
+        "index": 0,
+        "text": "Burning oil in pan",
+        "bbox_norm": [
+          0.0711,
+          0.215,
+          0.3044,
+          0.2383
+        ],
+        "confidence": 0.96
+      },
+      {
+        "field": "hazards",
+        "index": 1,
+        "text": "Heavy kitchen smoke",
+        "bbox_norm": [
+          0.0711,
+          0.25,
+          0.3556,
+          0.2733
+        ],
+        "confidence": 0.96
+      },
+      {
+        "field": "hazards",
+        "index": 2,
+        "text": "Open flame near stove",
+        "bbox_norm": [
+          0.0711,
+          0.285,
+          0.37,
+          0.3083
+        ],
+        "confidence": 0.96
+      },
+      {
+        "field": "critical_dos",
+        "index": 0,
+        "text": "Turn off the stove and gas knob immediately",
+        "bbox_norm": [
+          0.0711,
+          0.3833,
+          0.6722,
+          0.4067
+        ],
+        "confidence": 0.95
+      },
+      {
+        "field": "critical_dos",
+        "index": 1,
+        "text": "Cover the pan with a metal lid or metal tray",
+        "bbox_norm": [
+          0.0711,
+          0.4183,
+          0.6522,
+          0.4417
+        ],
+        "confidence": 0.95
+      },
+      {
+        "field": "critical_dos",
+        "index": 2,
+        "text": "Switch off the kitchen exhaust fan if safe",
+        "bbox_norm": [
+          0.0711,
+          0.4533,
+          0.6222,
+          0.4725
+        ],
+        "confidence": 0.95
+      },
+      {
+        "field": "critical_dos",
+        "index": 3,
+        "text": "Evacuate everyone and call 112 if fire spreads",
+        "bbox_norm": [
+          0.0711,
+          0.4842,
+          0.6967,
+          0.5075
+        ],
+        "confidence": 0.95
+      },
+      {
+        "field": "critical_donts",
+        "index": 0,
+        "text": "Do NOT pour water on a grease or oil fire",
+        "bbox_norm": [
+          0.0711,
+          0.5825,
+          0.6089,
+          0.6058
+        ],
+        "confidence": 0.97
+      },
+      {
+        "field": "critical_donts",
+        "index": 1,
+        "text": "Do NOT carry the burning pan outside",
+        "bbox_norm": [
+          0.0711,
+          0.6175,
+          0.57,
+          0.6408
+        ],
+        "confidence": 0.97
+      },
+      {
+        "field": "critical_donts",
+        "index": 2,
+        "text": "Do NOT use a glass lid or cloth to cover the pan",
+        "bbox_norm": [
+          0.0711,
+          0.6525,
+          0.6956,
+          0.6758
+        ],
+        "confidence": 0.97
+      }
+    ]
+  },
+  {
+    "slug": "choking_poster",
+    "title": "FIRST AID: CHOKING",
+    "subtitle": "Office / Hostel Dining Area — Emergency Poster",
+    "image": "posters/choking_poster.png",
+    "hazards": [
+      "Person choking",
+      "Unable to breathe or speak",
+      "Airway blocked"
+    ],
+    "critical_dos": [
+      "Ask them to cough forcefully if they can",
+      "Give five firm back blows between the shoulder blades",
+      "Give five abdominal thrusts if back blows fail",
+      "Call 112 immediately if they cannot breathe"
+    ],
+    "critical_donts": [
+      "Do NOT give water or food to a choking person",
+      "Do NOT put your fingers blindly into their mouth",
+      "Do NOT leave them alone"
+    ],
+    "bbox_regions": [
+      {
+        "field": "hazards",
+        "index": 0,
+        "text": "Person choking",
+        "bbox_norm": [
+          0.0711,
+          0.215,
+          0.2811,
+          0.2383
+        ],
+        "confidence": 0.96
+      },
+      {
+        "field": "hazards",
+        "index": 1,
+        "text": "Unable to breathe or speak",
+        "bbox_norm": [
+          0.0711,
+          0.25,
+          0.4244,
+          0.2733
+        ],
+        "confidence": 0.96
+      },
+      {
+        "field": "hazards",
+        "index": 2,
+        "text": "Airway blocked",
+        "bbox_norm": [
+          0.0711,
+          0.285,
+          0.2767,
+          0.3083
+        ],
+        "confidence": 0.96
+      },
+      {
+        "field": "critical_dos",
+        "index": 0,
+        "text": "Ask them to cough forcefully if they can",
+        "bbox_norm": [
+          0.0711,
+          0.3833,
+          0.61,
+          0.4067
+        ],
+        "confidence": 0.95
+      },
+      {
+        "field": "critical_dos",
+        "index": 1,
+        "text": "Give five firm back blows between the shoulder blades",
+        "bbox_norm": [
+          0.0711,
+          0.4183,
+          0.7978,
+          0.4375
+        ],
+        "confidence": 0.95
+      },
+      {
+        "field": "critical_dos",
+        "index": 2,
+        "text": "Give five abdominal thrusts if back blows fail",
+        "bbox_norm": [
+          0.0711,
+          0.4492,
+          0.6733,
+          0.4683
+        ],
+        "confidence": 0.95
+      },
+      {
+        "field": "critical_dos",
+        "index": 3,
+        "text": "Call 112 immediately if they cannot breathe",
+        "bbox_norm": [
+          0.0711,
+          0.48,
+          0.6589,
+          0.5033
+        ],
+        "confidence": 0.95
+      },
+      {
+        "field": "critical_donts",
+        "index": 0,
+        "text": "Do NOT give water or food to a choking person",
+        "bbox_norm": [
+          0.0711,
+          0.5783,
+          0.6822,
+          0.6017
+        ],
+        "confidence": 0.97
+      },
+      {
+        "field": "critical_donts",
+        "index": 1,
+        "text": "Do NOT put your fingers blindly into their mouth",
+        "bbox_norm": [
+          0.0711,
+          0.6133,
+          0.69,
+          0.6367
+        ],
+        "confidence": 0.97
+      },
+      {
+        "field": "critical_donts",
+        "index": 2,
+        "text": "Do NOT leave them alone",
+        "bbox_norm": [
+          0.0711,
+          0.6483,
+          0.4211,
+          0.6675
+        ],
+        "confidence": 0.97
+      }
+    ]
+  },
+  {
+    "slug": "electrical_panel_poster",
+    "title": "ELECTRICAL SAFETY: SHORT CIRCUIT",
+    "subtitle": "Corridor / Office Panel — Emergency Poster",
+    "image": "posters/electrical_panel_poster.png",
+    "hazards": [
+      "Sparking electrical panel",
+      "Burning wire insulation",
+      "Risk of electric shock"
+    ],
+    "critical_dos": [
+      "Switch off the main circuit breaker from a dry, safe distance",
+      "Use a CO2 or dry powder fire extinguisher if safe",
+      "Evacuate the area and call 112",
+      "Keep everyone away from the panel"
+    ],
+    "critical_donts": [
+      "Do NOT pour water on an electrical fire",
+      "Do NOT touch the panel or bare wires with wet hands",
+      "Do NOT use a metal object on the panel"
+    ],
+    "bbox_regions": [
+      {
+        "field": "hazards",
+        "index": 0,
+        "text": "Sparking electrical panel",
+        "bbox_norm": [
+          0.0711,
+          0.215,
+          0.3944,
+          0.2383
+        ],
+        "confidence": 0.96
+      },
+      {
+        "field": "hazards",
+        "index": 1,
+        "text": "Burning wire insulation",
+        "bbox_norm": [
+          0.0711,
+          0.25,
+          0.37,
+          0.2733
+        ],
+        "confidence": 0.96
+      },
+      {
+        "field": "hazards",
+        "index": 2,
+        "text": "Risk of electric shock",
+        "bbox_norm": [
+          0.0711,
+          0.285,
+          0.3533,
+          0.3042
+        ],
+        "confidence": 0.96
+      },
+      {
+        "field": "critical_dos",
+        "index": 0,
+        "text": "Switch off the main circuit breaker from a dry, safe distance",
+        "bbox_norm": [
+          0.0711,
+          0.3792,
+          0.8567,
+          0.4025
+        ],
+        "confidence": 0.95
+      },
+      {
+        "field": "critical_dos",
+        "index": 1,
+        "text": "Use a CO2 or dry powder fire extinguisher if safe",
+        "bbox_norm": [
+          0.0711,
+          0.4142,
+          0.7244,
+          0.4375
+        ],
+        "confidence": 0.95
+      },
+      {
+        "field": "critical_dos",
+        "index": 2,
+        "text": "Evacuate the area and call 112",
+        "bbox_norm": [
+          0.0711,
+          0.4492,
+          0.5067,
+          0.4683
+        ],
+        "confidence": 0.95
+      },
+      {
+        "field": "critical_dos",
+        "index": 3,
+        "text": "Keep everyone away from the panel",
+        "bbox_norm": [
+          0.0711,
+          0.48,
+          0.5678,
+          0.5033
+        ],
+        "confidence": 0.95
+      },
+      {
+        "field": "critical_donts",
+        "index": 0,
+        "text": "Do NOT pour water on an electrical fire",
+        "bbox_norm": [
+          0.0711,
+          0.5783,
+          0.5822,
+          0.6017
+        ],
+        "confidence": 0.97
+      },
+      {
+        "field": "critical_donts",
+        "index": 1,
+        "text": "Do NOT touch the panel or bare wires with wet hands",
+        "bbox_norm": [
+          0.0711,
+          0.6133,
+          0.7611,
+          0.6367
+        ],
+        "confidence": 0.97
+      },
+      {
+        "field": "critical_donts",
+        "index": 2,
+        "text": "Do NOT use a metal object on the panel",
+        "bbox_norm": [
+          0.0711,
+          0.6483,
+          0.5978,
+          0.6717
+        ],
+        "confidence": 0.97
+      }
+    ]
+  }
+]
