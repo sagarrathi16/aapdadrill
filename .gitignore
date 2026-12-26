@@ -1,0 +1,24 @@
+# Environment & Secrets (NEVER commit .env!)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.db
+*.db-wal
+*.db-shm
+
+# Node / Frontend
+node_modules/
+dist/
+.vite/
+
+# Temporary media / spike scratch (bundle verified demo fixtures explicitly in data/fixtures/)
+tmp/
+*.tmp
+!data/fixtures/**/*.wav
