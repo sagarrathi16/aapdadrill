@@ -203,8 +203,9 @@ export function ActiveDrill({
     const dos = poster.critical_dos ?? [];
     const donts = poster.critical_donts ?? [];
     const list: string[] = [];
-    if (dos.length > 1) list.push(dos.slice(0, 2).join(" and "));
-    if (dos[0]) list.push(dos[0]);
+    if (dos.length > 1) list.push(dos.join(" and "));
+    if (dos.length > 2) list.push(dos.slice(0, 2).join(" and "));
+    else if (dos[0]) list.push(dos[0]);
     donts.slice(0, 2).forEach((d) => list.push(stripNegation(d)));
     return list;
   }, [drill, poster]);
