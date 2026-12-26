@@ -45,7 +45,7 @@ The product is built around one contrast: **Sarvam's latest TTS model** shouts, 
 - **Panic self-correction:** `POST /v2/dictate` (exact path, no trailing slash) with a ≤ 30 s / 10 MB clip cap, `degraded !== null` → Saaras v4 fallback, and a word-level diff computed strictly between `transcript` (raw) and `text` (cleaned) — not `corrections[]`.
 - **Deterministic safety:** Sarvam Prism classifies the cleaned action against the verified SOP, then a Python `critical_donts` blocklist (`water_on_grease_fire`, `water_on_electrical`, `touch_live_wire`, `give_water_choking`, `carry_burning_pan`) always overrides the LLM.
 - **Human SOP verify gate:** custom posters start `UNVERIFIED`; `POST /api/posters/{id}/verify` requires explicit confirmation and a non-empty Do/Don't list, hashes the final rules with SHA-256, and locks the run to that `rule_hash`. Unverified, stale, or duplicate submissions return `409`; coordinator edits require a PIN (`403` otherwise).
-- **Multilingual debrief:** Mayura translates the debrief across the 11-language allowlist (`ur-IN` explicitly rejected), with Bulbul v4 Flash / browser speech fallback.
+- **Multilingual drills + debrief:** Mayura translates the debrief across the 11-language allowlist (`ur-IN` explicitly rejected). The 4 `suspense` languages (`hi/en/ta/bn`) use Sarvam's latest TTS model; the other 7 (`te/gu/kn/ml/mr/pa/od`) ship pre-audited Bulbul v4 Flash fallback audio (panic, Flash Mode, dispatcher) and a visible fallback notice in the drill UI.
 - **Beta Feedback Lab:** in-app drawer with `[COUGH]` multi-take yield, raw clipping matrix, Dictate recovery cards, Prism/Extract/Mayura probes, regional parity table, append-only audit rows, and one-click `BETA_FEEDBACK.md` export.
 - **Keyless offline boot:** `AAPDA_OFFLINE_FALLBACK=true` serves pre-audited drills, captured Extract crops, Flash Mode comparison, and browser speech / 1-tap actions with no API key.
 
@@ -181,7 +181,7 @@ The repo is configured for Vercel's FastAPI runtime (`pyproject.toml` + `vercel.
 
 ## Verification
 
-- **Backend:** `60 passed` in `pytest -q` covering audio DSP, SOP blocklist, Dictate diff/fallback, Prism override/threshold, NDA guard, API safety (`409` unverified/stale/duplicate, `403` PIN, `413` > 30 s), offline flow, Extract, TTS, feedback, and Vercel frontend serving.
+- **Backend:** `63 passed` in `pytest -q` covering audio DSP, SOP blocklist, Dictate diff/fallback, Prism override/threshold, NDA guard, API safety (`409` unverified/stale/duplicate, `403` PIN, `413` > 30 s), offline flow, Extract, TTS, feedback, 11-language fallback packs, and Vercel frontend serving.
 - **Frontend:** `npm run build` succeeds (TypeScript strict + Vite production bundle); a headless Chrome smoke test passed `32/32` checks across landing, drill start, Flash Mode, panic playback, verdict, Beta Lab tabs, live poster upload → verify gate → poster drill, and 360 px mobile overflow checks.
 - **Live deployment:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) tested end-to-end (drill start → respond → duplicate `409`, poster upload → verify → start → respond, audio, telemetry) in keyless `OFFLINE_FALLBACK` mode.
 - **NDA guard:** `scripts/nda_guard.py` passes with 0 leaks across source, docs, fixtures, compiled `frontend/dist/`, and git history.
@@ -207,7 +207,7 @@ From the Hour 0–4 live spike (`LOCK_AAPDADRILL`, all gates true) and the shipp
 
 ### Regional suspense parity
 
-Beta `suspense` voices cover **4** languages (`hi-IN`, `en-IN`, `ta-IN`, `bn-IN`). The other **7** Mayura languages — `gu-IN`, `mr-IN`, `te-IN`, `kn-IN`, `pa-IN`, `ml-IN`, `od-IN` — have no `suspense` voice and use Bulbul v4 Flash regional voices for the calm dispatcher/debrief counterfactual. This gap is disclosed in the app, the Beta Lab, and `BETA_FEEDBACK.md`.
+Beta `suspense` voices cover **4** languages (`hi-IN`, `en-IN`, `ta-IN`, `bn-IN`). The other **7** Mayura languages — `gu-IN`, `mr-IN`, `te-IN`, `kn-IN`, `pa-IN`, `ml-IN`, `od-IN` — have no `suspense` voice. They ship pre-audited **Bulbul v4 Flash** fallback audio (panic, Flash Mode, dispatcher) plus Mayura-translated debriefs, and the drill screen shows a clear fallback notice instead of pretending suspense parity. Drill coverage is 11 languages for grease-fire, 10 for choking, and 9 for electrical-panel. This gap is disclosed in the app, the Beta Lab, and `BETA_FEEDBACK.md`.
 
 ## Project structure
 
@@ -216,7 +216,7 @@ backend/            FastAPI app, config, SQLite WAL, NumPy DSP, SOP engine, Sarv
 frontend/           React 19 + TypeScript + Vite SPA (served from frontend/dist)
 scripts/            NDA guard, poster generator, live spike, fixture builder, feedback exporter
 data/fixtures/      Mastered WAVs, drill metadata, poster images + Extract bbox fixtures
-tests/              pytest suite (59 tests)
+tests/              pytest suite (63 tests)
 docs/               PRD, architecture, execution plan, red-team review, spike results, screenshots
 BETA_FEEDBACK.md    Reproducible beta telemetry for Team Sarvam
 ```

@@ -16,14 +16,12 @@ from backend.config import (
     get_settings,
 )
 from backend import db
+from backend.sarvam_debrief import DEFAULT_FLASH_SPEAKERS
 
 REGIONAL_FALLBACK_VOICES = {
-    "mr-IN": "ishita_mr_conversational",
-    "te-IN": "kavitha_te_conversation",
-    "kn-IN": "chaitra_kn_conversation",
-    "pa-IN": "anand_pa_conversation",
-    "ml-IN": "shubh_enhi_ads",
-    "od-IN": "shubh_enhi_ads",
+    code: DEFAULT_FLASH_SPEAKERS[code]
+    for code in REGIONAL_SUSPENSE_GAPS
+    if code in DEFAULT_FLASH_SPEAKERS
 }
 
 
@@ -53,7 +51,7 @@ def regional_parity_rows() -> list[dict[str, Any]]:
                 "note": (
                     "Verified suspense voice"
                     if has_suspense
-                    else "No suspense voice in the preview catalog; uses Bulbul v4 Flash regional voice + calm debrief"
+                    else "No suspense voice in the preview catalog; pre-audited Bulbul v4 Flash fallback audio + calm debrief"
                 ),
             }
         )

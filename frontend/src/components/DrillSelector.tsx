@@ -173,11 +173,14 @@ export function DrillSelector({
                 <div className="hi-title">{drill.title_hi}</div>
                 <p>{drill.subtitle}</p>
                 <div className="lang-chips">
-                  {drill.languages.map((code) => (
+                  {drill.languages.slice(0, 4).map((code) => (
                     <span className="lang-chip" key={code}>
                       {labels[code] ?? code}
                     </span>
                   ))}
+                  {drill.languages.length > 4 ? (
+                    <span className="lang-chip">+{drill.languages.length - 4} more</span>
+                  ) : null}
                 </div>
                 <div className="drill-card-foot">
                   <button className="btn btn-primary btn-sm" onClick={() => onStartDrill(drill)}>

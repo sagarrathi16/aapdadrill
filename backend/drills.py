@@ -6,7 +6,9 @@ so countdowns never wait on a 9.4s synthesis tail.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+from dataclasses import dataclass, replace
+from pathlib import Path
 from typing import Any
 
 from backend.sop_engine import compute_rule_hash
@@ -299,6 +301,60 @@ DRILLS: tuple[Drill, ...] = (
         },
     ),
 )
+
+def _augment_drills(drills: tuple[Drill, ...]) -> tuple[Drill, ...]:
+    """Merge Bulbul v4 Flash language packs for languages without a suspense voice."""
+    packs_path = Path(__file__).resolve().parent.parent / "data" / "fixtures" / "language_packs.json"
+    if not packs_path.is_file():
+        return drills
+    try:
+        packs = json.loads(packs_path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return drills
+    augmented: list[Drill] = []
+    for drill in drills:
+        pack = packs.get(drill.id) or {}
+        if not pack:
+            augmented.append(drill)
+            continue
+        languages = tuple(dict.fromkeys([*drill.languages, *pack.keys()]))
+        voices = dict(drill.voices)
+        panic_prompts = dict(drill.panic_prompts)
+        flash_prompts = dict(drill.flash_prompts)
+        dispatcher_cues = dict(drill.dispatcher_cues)
+        debriefs = {verdict: dict(texts) for verdict, texts in drill.debriefs.items()}
+        for lang, entry in pack.items():
+            voice = entry.get("voice") or {}
+            if voice:
+                voices[lang] = VoiceSet(
+                    voice.get("suspense", ""),
+                    voice.get("dispatcher", ""),
+                    voice.get("flash", ""),
+                    voice.get("debrief", ""),
+                )
+            if entry.get("panic_prompt"):
+                panic_prompts[lang] = entry["panic_prompt"]
+            if entry.get("flash_prompt"):
+                flash_prompts[lang] = entry["flash_prompt"]
+            if entry.get("dispatcher_cue"):
+                dispatcher_cues[lang] = entry["dispatcher_cue"]
+            for verdict, text in (entry.get("debriefs") or {}).items():
+                debriefs.setdefault(verdict, {})[lang] = text
+        augmented.append(
+            replace(
+                drill,
+                languages=languages,
+                voices=voices,
+                panic_prompts=panic_prompts,
+                flash_prompts=flash_prompts,
+                dispatcher_cues=dispatcher_cues,
+                debriefs=debriefs,
+            )
+        )
+    return tuple(augmented)
+
+
+DRILLS = _augment_drills(DRILLS)
 
 DRILLS_BY_ID: dict[str, Drill] = {d.id: d for d in DRILLS}
 

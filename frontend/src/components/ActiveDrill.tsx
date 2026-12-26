@@ -112,7 +112,9 @@ export function ActiveDrill({
 }: Props) {
   const isCustom = Boolean(poster);
   const languages = drill?.languages ?? (poster ? [poster.language_code] : ["en-IN"]);
-  const [drillLang, setDrillLang] = useState<string>(languages[0] ?? "en-IN");
+  const [drillLang, setDrillLang] = useState<string>(() =>
+    languages.includes(debriefLanguage) ? debriefLanguage : languages[0] ?? "en-IN",
+  );
   const [phase, setPhase] = useState<Phase>("ready");
   const [needsStart, setNeedsStart] = useState(false);
   const [remainingMs, setRemainingMs] = useState(DRILL_SECONDS * 1000);
@@ -165,14 +167,20 @@ export function ActiveDrill({
         panic: entry.panic?.url ?? null,
         flash: entry.flash?.url ?? null,
         dispatcher: entry.dispatcher?.url ?? null,
+        panicSource: entry.panic?.source ?? null,
+        flashSource: entry.flash?.source ?? null,
       };
     }
     return {
       panic: posterAudio?.panic_url ?? null,
       flash: null,
       dispatcher: posterAudio?.dispatcher_url ?? null,
+      panicSource: posterAudio?.source ?? null,
+      flashSource: null,
     };
   }, [drill, drillLang, posterAudio]);
+
+  const flashFallback = Boolean(drill && clips.panicSource === "bulbul_v4_flash");
 
   const currentPanicText = useMemo(() => {
     if (drill) return drill.panic_prompts?.[drillLang] ?? "";
@@ -928,7 +936,7 @@ export function ActiveDrill({
     if (result.debrief?.audio_url) {
       playClip(result.debrief.audio_url, "debrief");
     } else if (result.debrief?.text) {
-      speakText(result.debrief.text, debriefLanguage, "debrief");
+      speakText(result.debrief.text, isCustom ? debriefLanguage : drillLang, "debrief");
     }
   };
 
@@ -1085,6 +1093,15 @@ export function ActiveDrill({
                 </button>
               </div>
             </div>
+            {flashFallback ? (
+              <div className="info-banner" style={{ marginTop: 10 }}>
+                <InfoIcon size={14} />
+                <span>
+                  No suspense voice for {langLabel} yet — this drill uses Bulbul v4 Flash as a calm
+                  fallback voice.
+                </span>
+              </div>
+            ) : null}
           </section>
 
           {result ? (

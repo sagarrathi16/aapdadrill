@@ -1,6 +1,6 @@
 # AapdaDrill (`आपदा ड्रिल`) — Beta Feedback for Team Sarvam
 
-> **Track 09: Beta Testers** · Generated `2026-12-26T12:31:42.697102+00:00`  
+> **Track 09: Beta Testers** · Generated `2026-12-26T18:12:39.205906+00:00`  
 > Public model label: **"Sarvam's latest TTS model"** · Flash baseline: **Bulbul v4 Flash**  
 > Confidential preview identifiers are never written here; only unmodified `request_id`s, `warnings`, and measured telemetry are published.
 
@@ -127,9 +127,9 @@
 | हिन्दी | `hi-IN` | `mukul_hi_suspense` | True | — (—) |
 | বাংলা | `bn-IN` | `bimal_bn_suspense` | True | — (—) |
 | தமிழ் | `ta-IN` | `aravind_ta_suspense` | True | — (—) |
-| తెలుగు | `te-IN` | `—` | False | kavitha_te_conversation (Bulbul v4 Flash) |
-| ગુજરાતી | `gu-IN` | `—` | False | shubh_enhi_ads (Bulbul v4 Flash) |
-| ಕನ್ನಡ | `kn-IN` | `—` | False | chaitra_kn_conversation (Bulbul v4 Flash) |
+| తెలుగు | `te-IN` | `—` | False | kavitha_te_narration (Bulbul v4 Flash) |
+| ગુજરાતી | `gu-IN` | `—` | False | bhavik_gu_conversation (Bulbul v4 Flash) |
+| ಕನ್ನಡ | `kn-IN` | `—` | False | chaitra_kn_narration (Bulbul v4 Flash) |
 | മലയാളം | `ml-IN` | `—` | False | shubh_enhi_ads (Bulbul v4 Flash) |
 | मराठी | `mr-IN` | `—` | False | ishita_mr_conversational (Bulbul v4 Flash) |
 | ਪੰਜਾਬੀ | `pa-IN` | `—` | False | anand_pa_conversation (Bulbul v4 Flash) |
