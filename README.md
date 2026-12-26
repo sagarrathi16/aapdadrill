@@ -183,7 +183,7 @@ The repo is configured for Vercel's FastAPI runtime (`pyproject.toml` + `vercel.
 
 - **Backend:** `63 passed` in `pytest -q` covering audio DSP, SOP blocklist, Dictate diff/fallback, Prism override/threshold, NDA guard, API safety (`409` unverified/stale/duplicate, `403` PIN, `413` > 30 s), offline flow, Extract, TTS, feedback, 11-language fallback packs, and Vercel frontend serving.
 - **Frontend:** `npm run build` succeeds (TypeScript strict + Vite production bundle); a headless Chrome smoke test passed `32/32` checks across landing, drill start, Flash Mode, panic playback, verdict, Beta Lab tabs, live poster upload → verify gate → poster drill, and 360 px mobile overflow checks.
-- **Live deployment:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) tested end-to-end (drill start → respond → duplicate `409`, poster upload → verify → start → respond, audio, telemetry) in keyless `OFFLINE_FALLBACK` mode.
+- **Live deployment:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) tested end-to-end (drill start → respond → duplicate `409`, poster upload → verify → start → respond, audio, telemetry) in `LIVE` mode with Sarvam APIs; the keyless `OFFLINE_FALLBACK` path is covered by `pytest`. The 11-language fallback flow (Gujarati fallback notice, Gujarati panic clip, safe verdict + Mayura debrief, 360 px mobile) passed `15/15` headless Chrome checks on the live URL.
 - **NDA guard:** `scripts/nda_guard.py` passes with 0 leaks across source, docs, fixtures, compiled `frontend/dist/`, and git history.
 - **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `pytest` + `nda_guard.py` on the backend and builds the SPA + re-runs the guard on `frontend/dist/`.
 

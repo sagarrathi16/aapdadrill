@@ -36,3 +36,5 @@ From Team Sarvam's official Beta Testers access notice:
 6. **Git, Hour-4 Pivot & Submission Discipline (`Dec 26–29`):**
    - Run Phase 0 parallel spike (`Spike A: AapdaDrill` vs `Spike B: Sukhan`) FIRST. **Pivot cleanly to `#2 Sukhan` at Hour 4** if `[COUGH]` achieves `<50%` multi-take yield or raw `<shout>` severely distorts across verified `suspense` voices.
    - Ship atomic feature/fix/test commits daily (`Dec 26–29`), capture real reproducible `request_id`s in `BETA_FEEDBACK.md`, verify clean `<=2:30` `1080p` demo video against the retake gate, and submit `shipped` update before `Dec 29 20:00 IST`.
+7. **Agent Tooling Discipline (Long-Running Commands):**
+   - **Never call `wait` on a foreground `bash` command that auto-yielded after 60s.** The operation can finish while the wait stays parked on a stale handle (and its timeout may not fire), leaving the thread stuck in `waiting`. Run long jobs with `execution: "background"` or split them into commands that finish under 60s; if a foreground command yields, inspect it with `operation.get` instead of calling `wait`.
