@@ -284,6 +284,15 @@ def get_poster(conn: sqlite3.Connection, poster_id: str) -> dict[str, Any] | Non
     return _decode_row(row, POSTER_JSON_FIELDS)
 
 
+def import_poster(conn: sqlite3.Connection, poster: dict[str, Any]) -> dict[str, Any] | None:
+    existing = get_poster(conn, poster["id"])
+    if existing is not None:
+        return existing
+    if not poster.get("id") or not poster.get("session_id") or not poster.get("title"):
+        return None
+    return insert_poster(conn, poster)
+
+
 def update_poster(conn: sqlite3.Connection, poster_id: str, **fields: Any) -> dict[str, Any]:
     mapping = {
         "title": "title",
@@ -351,6 +360,31 @@ def create_run(
 def get_run(conn: sqlite3.Connection, run_id: str) -> dict[str, Any] | None:
     row = conn.execute("SELECT * FROM drill_runs WHERE id = ?", (run_id,)).fetchone()
     return _decode_row(row, RUN_JSON_FIELDS)
+
+
+def import_run(conn: sqlite3.Connection, run: dict[str, Any]) -> dict[str, Any] | None:
+    existing = get_run(conn, run["id"])
+    if existing is not None:
+        return existing
+    if not run.get("id") or not run.get("session_id") or not run.get("rule_hash_at_start"):
+        return None
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO drill_runs
+          (id, session_id, poster_id, drill_id, rule_hash_at_start, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (
+            run["id"],
+            run["session_id"],
+            run.get("poster_id"),
+            run.get("drill_id"),
+            run["rule_hash_at_start"],
+            run.get("created_at") or utc_now(),
+        ),
+    )
+    conn.commit()
+    return get_run(conn, run["id"])
 
 
 def submit_run_atomic(

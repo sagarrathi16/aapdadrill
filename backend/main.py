@@ -37,6 +37,7 @@ from backend.sarvam_extract import (
 from backend.sarvam_prism import SarvamPrism, evaluate_action
 from backend.sarvam_tts import SarvamTTS
 from backend.sop_engine import compute_rule_hash, infer_hazard_tags
+from backend.tokens import sign_state, verify_state
 
 DICTATE_VOCAB = [
     {"word": "metal lid", "sounds_like": ["metal lead", "metal lid", "metal leed"]},
@@ -53,6 +54,7 @@ class VerifyBody(BaseModel):
     coordinator_pin: str | None = None
     confirmed: bool = False
     language_code: str | None = None
+    poster_token: str | None = None
 
 
 class RulesBody(BaseModel):
@@ -60,15 +62,19 @@ class RulesBody(BaseModel):
     critical_dos: list[str] = []
     critical_donts: list[str] = []
     coordinator_pin: str | None = None
+    poster_token: str | None = None
 
 
 class StartBody(BaseModel):
     session_id: str | None = None
     language_code: str | None = None
+    poster_token: str | None = None
 
 
 class TimeoutBody(BaseModel):
     rule_hash: str
+    run_token: str | None = None
+    poster_token: str | None = None
 
 
 def _resolve_session(conn, request: Request, body_sid: str | None = None) -> str:
@@ -86,6 +92,56 @@ def _poster_public(poster: dict[str, Any]) -> dict[str, Any]:
     data["negation_warnings"] = poster.get("negation_warnings") or []
     data["audio"] = poster.get("audio") or {}
     return data
+
+
+def _poster_token(settings: Settings, poster: dict[str, Any]) -> str:
+    return sign_state(settings, "poster", poster)
+
+
+def _run_token(settings: Settings, run: dict[str, Any]) -> str:
+    return sign_state(settings, "run", run)
+
+
+def _recover_poster(
+    conn, settings: Settings, poster_id: str, token: str | None
+) -> dict[str, Any] | None:
+    poster = db.get_poster(conn, poster_id)
+    payload = verify_state(settings, "poster", token)
+    if payload and payload.get("id") == poster_id:
+        if poster is None:
+            return db.import_poster(conn, payload)
+        if (payload.get("updated_at") or "") > (poster.get("updated_at") or ""):
+            fields = {
+                key: payload[key]
+                for key in (
+                    "title",
+                    "language_code",
+                    "status",
+                    "hazards",
+                    "critical_dos",
+                    "critical_donts",
+                    "bbox_regions",
+                    "negation_warnings",
+                    "rule_hash",
+                    "verified_by",
+                    "extract_meta",
+                    "audio",
+                    "source_image_url",
+                )
+                if key in payload
+            }
+            return db.update_poster(conn, poster_id, **fields)
+    return poster
+
+
+def _recover_run(conn, settings: Settings, run_id: str, token: str | None) -> dict[str, Any] | None:
+    run = db.get_run(conn, run_id)
+    if run is not None:
+        return run
+    payload = verify_state(settings, "run", token)
+    if not payload or payload.get("id") != run_id:
+        return None
+    return db.import_run(conn, payload)
 
 
 def _drill_audio(settings: Settings, drill_id: str) -> dict[str, Any]:
@@ -457,18 +513,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 new_state="UNVERIFIED",
                 detail={"source": (extract_result.get("extract_meta") or {}).get("source")},
             )
-            return {"poster": _poster_public(poster), "session_id": sid}
+            return {
+                "poster": _poster_public(poster),
+                "session_id": sid,
+                "poster_token": _poster_token(settings, poster),
+            }
         finally:
             conn.close()
 
     @app.get("/api/posters/{poster_id}")
-    def get_poster(poster_id: str) -> dict[str, Any]:
+    def get_poster(poster_id: str, token: str | None = None) -> dict[str, Any]:
         conn = db.connect(settings.db_path)
         try:
-            poster = db.get_poster(conn, poster_id)
+            poster = _recover_poster(conn, settings, poster_id, token)
             if poster is None:
                 raise HTTPException(status_code=404, detail="Poster not found")
-            return {"poster": _poster_public(poster)}
+            return {"poster": _poster_public(poster), "poster_token": _poster_token(settings, poster)}
         finally:
             conn.close()
 
@@ -493,7 +553,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status_code=422, detail="At least one critical DO and one critical DON'T are required")
         conn = db.connect(settings.db_path)
         try:
-            poster = db.get_poster(conn, poster_id)
+            poster = _recover_poster(conn, settings, poster_id, body.poster_token)
             if poster is None:
                 raise HTTPException(status_code=404, detail="Poster not found")
             rule_hash = compute_rule_hash({"hazards": hazards, "critical_dos": dos, "critical_donts": donts})
@@ -523,7 +583,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
             audio = await _synthesize_custom_audio(app, updated)
             updated = db.update_poster(conn, poster_id, audio=audio)
-            return {"poster": _poster_public(updated), "audio": audio, "rule_hash": rule_hash}
+            return {
+                "poster": _poster_public(updated),
+                "audio": audio,
+                "rule_hash": rule_hash,
+                "poster_token": _poster_token(settings, updated),
+            }
         finally:
             conn.close()
 
@@ -538,7 +603,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status_code=422, detail="At least one critical DO and one critical DON'T are required")
         conn = db.connect(settings.db_path)
         try:
-            poster = db.get_poster(conn, poster_id)
+            poster = _recover_poster(conn, settings, poster_id, body.poster_token)
             if poster is None:
                 raise HTTPException(status_code=404, detail="Poster not found")
             new_hash = compute_rule_hash({"hazards": hazards, "critical_dos": dos, "critical_donts": donts})
@@ -565,7 +630,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 new_state=new_hash,
                 detail={"prev_rule_hash": poster.get("rule_hash"), "new_rule_hash": new_hash},
             )
-            return {"poster": _poster_public(updated), "rule_hash": new_hash}
+            return {
+                "poster": _poster_public(updated),
+                "rule_hash": new_hash,
+                "poster_token": _poster_token(settings, updated),
+            }
         finally:
             conn.close()
 
@@ -596,6 +665,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "rule_hash": rule_hash,
                 "session_id": sid,
                 "drill": _public_drill(drill, settings),
+                "run_token": _run_token(settings, run),
                 "disclaimer": DISCLAIMER,
             }
         finally:
@@ -606,7 +676,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         body = body or StartBody()
         conn = db.connect(settings.db_path)
         try:
-            poster = db.get_poster(conn, poster_id)
+            poster = _recover_poster(conn, settings, poster_id, body.poster_token)
             if poster is None:
                 raise HTTPException(status_code=404, detail="Poster not found")
             if poster.get("status") != "VERIFIED" or not poster.get("rule_hash"):
@@ -651,6 +721,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "audio": audio,
                 "panic_text": audio.get("panic_text") or _custom_panic_text(poster),
                 "dispatcher_text": audio.get("dispatcher_text") or _custom_dispatcher_text(poster),
+                "run_token": _run_token(settings, run),
+                "poster_token": _poster_token(settings, poster),
                 "disclaimer": DISCLAIMER,
             }
         finally:
@@ -677,6 +749,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "audio_bytes": audio_bytes,
                 "filename": filename,
                 "duration_ms": int(duration_raw) if duration_raw else None,
+                "run_token": str(form.get("run_token") or "") or None,
+                "poster_token": str(form.get("poster_token") or "") or None,
             }
         body = await request.json()
         return {
@@ -689,6 +763,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "audio_bytes": None,
             "filename": "clip.wav",
             "duration_ms": body.get("duration_ms"),
+            "run_token": body.get("run_token"),
+            "poster_token": body.get("poster_token"),
         }
 
     @app.post("/api/drills/{run_id}/respond")
@@ -696,7 +772,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         payload = await _parse_respond_request(request)
         conn = db.connect(settings.db_path)
         try:
-            run = db.get_run(conn, run_id)
+            run = _recover_run(conn, settings, run_id, payload.get("run_token"))
             if run is None:
                 raise HTTPException(status_code=404, detail="Run not found")
             if run.get("submitted_at"):
@@ -704,7 +780,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             poster: dict[str, Any] | None = None
             drill = None
             if run.get("poster_id"):
-                poster = db.get_poster(conn, run["poster_id"])
+                poster = _recover_poster(conn, settings, run["poster_id"], payload.get("poster_token"))
                 if poster is None:
                     raise HTTPException(status_code=404, detail="Poster not found")
                 if poster.get("status") != "VERIFIED" or not poster.get("rule_hash"):
@@ -888,7 +964,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def timeout_drill(run_id: str, body: TimeoutBody) -> dict[str, Any]:
         conn = db.connect(settings.db_path)
         try:
-            run = db.get_run(conn, run_id)
+            run = _recover_run(conn, settings, run_id, body.run_token)
             if run is None:
                 raise HTTPException(status_code=404, detail="Run not found")
             if run.get("submitted_at"):
@@ -896,7 +972,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             drill = None
             poster = None
             if run.get("poster_id"):
-                poster = db.get_poster(conn, run["poster_id"])
+                poster = _recover_poster(conn, settings, run["poster_id"], body.poster_token)
                 if poster is None:
                     raise HTTPException(status_code=404, detail="Poster not found")
                 current_hash = compute_rule_hash(

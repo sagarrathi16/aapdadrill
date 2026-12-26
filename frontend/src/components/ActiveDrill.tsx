@@ -41,6 +41,8 @@ interface Props {
   posterAudio: CustomAudio | null;
   runId: string;
   ruleHash: string;
+  runToken?: string | null;
+  posterToken?: string | null;
   sessionId: string | null;
   panicText: string;
   dispatcherText: string;
@@ -96,6 +98,8 @@ export function ActiveDrill({
   posterAudio,
   runId,
   ruleHash,
+  runToken,
+  posterToken,
   sessionId,
   panicText,
   dispatcherText,
@@ -363,6 +367,8 @@ export function ActiveDrill({
           response_time_ms: Math.round(elapsed),
           language_code: isCustom ? poster?.language_code ?? debriefLanguage : drillLang,
           mode,
+          run_token: runToken ?? undefined,
+          poster_token: posterToken ?? undefined,
         });
         if (!mountedRef.current) return;
         finishWithResult(res, elapsed / 1000);
@@ -379,7 +385,17 @@ export function ActiveDrill({
         setError(message);
       }
     },
-    [debriefLanguage, drillLang, finishWithResult, isCustom, poster?.language_code, ruleHash, runId],
+    [
+      debriefLanguage,
+      drillLang,
+      finishWithResult,
+      isCustom,
+      poster?.language_code,
+      posterToken,
+      ruleHash,
+      runId,
+      runToken,
+    ],
   );
 
   const finishCapture = useCallback(
@@ -401,6 +417,8 @@ export function ActiveDrill({
             language_code: lang,
             duration_ms: Math.round(durationMs),
             raw_transcript: transcript || undefined,
+            run_token: runToken ?? undefined,
+            poster_token: posterToken ?? undefined,
           });
           if (!mountedRef.current) return;
           finishWithResult(res, elapsed / 1000);
@@ -434,8 +452,10 @@ export function ActiveDrill({
       isCustom,
       liveEnabled,
       poster?.language_code,
+      posterToken,
       ruleHash,
       runId,
+      runToken,
       submitJson,
     ],
   );
@@ -710,7 +730,7 @@ export function ActiveDrill({
     pauseAllAudio();
     stopCapture(true);
     try {
-      const res = await timeoutDrill(runId, ruleHash);
+      const res = await timeoutDrill(runId, ruleHash, runToken, posterToken);
       if (!mountedRef.current) return;
       const timeoutResult: RespondResult = {
         run_id: runId,
@@ -778,7 +798,17 @@ export function ActiveDrill({
       });
       setResultElapsed(DRILL_SECONDS);
     }
-  }, [config?.disclaimer, config?.mode, finishWithResult, pauseAllAudio, ruleHash, runId, stopCapture]);
+  }, [
+    config?.disclaimer,
+    config?.mode,
+    finishWithResult,
+    pauseAllAudio,
+    posterToken,
+    ruleHash,
+    runId,
+    runToken,
+    stopCapture,
+  ]);
 
   const beginClock = useCallback(() => {
     if (phaseRef.current !== "ready") return;

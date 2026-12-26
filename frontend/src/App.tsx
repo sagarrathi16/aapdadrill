@@ -28,6 +28,8 @@ interface ActiveSession {
   posterAudio: CustomAudio | null;
   panicText: string;
   dispatcherText: string;
+  runToken?: string;
+  posterToken?: string;
 }
 
 const SESSION_KEY = "aapdadrill_session_id";
@@ -58,6 +60,8 @@ export default function App() {
   const [view, setView] = useState<View>("home");
   const [active, setActive] = useState<ActiveSession | null>(null);
   const [poster, setPoster] = useState<Poster | null>(null);
+  const [posterToken, setPosterToken] = useState<string | null>(null);
+  const [posterImageUrl, setPosterImageUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [startingPoster, setStartingPoster] = useState(false);
@@ -153,6 +157,7 @@ export default function App() {
         posterAudio: null,
         panicText: "",
         dispatcherText: "",
+        runToken: res.run_token,
       });
       setView("drill");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -170,6 +175,11 @@ export default function App() {
       const res = await uploadPoster(file, sessionId, debriefLanguage);
       persistSession(res.session_id);
       setPoster(res.poster);
+      setPosterToken(res.poster_token ?? null);
+      setPosterImageUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return URL.createObjectURL(file);
+      });
       setPosterStartError(null);
       setView("verify");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -185,8 +195,9 @@ export default function App() {
     }
   };
 
-  const handlePosterUpdated = (updated: Poster) => {
+  const handlePosterUpdated = (updated: Poster, token?: string) => {
     setPoster(updated);
+    if (token) setPosterToken(token);
     setPosterStartError(null);
   };
 
@@ -195,8 +206,9 @@ export default function App() {
     setStartingPoster(true);
     setPosterStartError(null);
     try {
-      const res = await startPosterDrill(poster.id, sessionId);
+      const res = await startPosterDrill(poster.id, sessionId, posterToken);
       persistSession(res.session_id);
+      if (res.poster_token) setPosterToken(res.poster_token);
       setActive({
         kind: "poster",
         runId: res.run_id,
@@ -206,6 +218,8 @@ export default function App() {
         posterAudio: res.audio as CustomAudio,
         panicText: res.panic_text,
         dispatcherText: res.dispatcher_text,
+        runToken: res.run_token,
+        posterToken: res.poster_token ?? posterToken ?? undefined,
       });
       setView("drill");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -225,8 +239,9 @@ export default function App() {
     if (active.kind === "poster" && active.poster) {
       setStartingPoster(true);
       try {
-        const res = await startPosterDrill(active.poster.id, sessionId);
+        const res = await startPosterDrill(active.poster.id, sessionId, active.posterToken ?? posterToken);
         persistSession(res.session_id);
+        if (res.poster_token) setPosterToken(res.poster_token);
         setActive({
           kind: "poster",
           runId: res.run_id,
@@ -236,6 +251,8 @@ export default function App() {
           posterAudio: res.audio as CustomAudio,
           panicText: res.panic_text,
           dispatcherText: res.dispatcher_text,
+          runToken: res.run_token,
+          posterToken: res.poster_token ?? active.posterToken ?? posterToken ?? undefined,
         });
         setView("drill");
       } catch (err) {
@@ -340,6 +357,8 @@ export default function App() {
             posterAudio={active.posterAudio}
             runId={active.runId}
             ruleHash={active.ruleHash}
+            runToken={active.runToken}
+            posterToken={active.posterToken}
             sessionId={sessionId}
             panicText={active.panicText}
             dispatcherText={active.dispatcherText}
@@ -354,6 +373,8 @@ export default function App() {
           <PosterVerify
             config={config}
             poster={poster}
+            posterToken={posterToken}
+            imageSrc={posterImageUrl}
             sessionId={sessionId}
             onPosterUpdated={handlePosterUpdated}
             onStartDrill={handleStartPosterDrill}

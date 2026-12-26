@@ -18,8 +18,10 @@ import {
 interface Props {
   config: PublicConfig | null;
   poster: Poster;
+  posterToken?: string | null;
+  imageSrc?: string | null;
   sessionId: string | null;
-  onPosterUpdated: (poster: Poster) => void;
+  onPosterUpdated: (poster: Poster, token?: string) => void;
   onStartDrill: () => void;
   onBack: () => void;
   onToast: (message: string) => void;
@@ -53,6 +55,8 @@ function regionIndex(region: BBoxRegion, fallback: number): number {
 export function PosterVerify({
   config,
   poster,
+  posterToken,
+  imageSrc,
   sessionId,
   onPosterUpdated,
   onStartDrill,
@@ -176,8 +180,9 @@ export function PosterVerify({
         coordinator_pin: verifiedBy === "coordinator" ? pin.trim() : undefined,
         confirmed: true,
         language_code: poster.language_code,
+        poster_token: posterToken ?? undefined,
       });
-      onPosterUpdated(res.poster);
+      onPosterUpdated(res.poster, res.poster_token);
       setSuccess("SOP verified. The 60-second drill is unlocked.");
       onToast("SOP verified — drill unlocked.");
     } catch (err) {
@@ -208,8 +213,9 @@ export function PosterVerify({
         critical_dos: cleanDos,
         critical_donts: cleanDonts,
         coordinator_pin: pin.trim(),
+        poster_token: posterToken ?? undefined,
       });
-      onPosterUpdated(res.poster);
+      onPosterUpdated(res.poster, res.poster_token);
       setSuccess("Coordinator edits saved and SOP re-verified with a new rule hash.");
       onToast("Coordinator edits saved — new rule hash issued.");
     } catch (err) {
@@ -338,9 +344,13 @@ export function PosterVerify({
               </div>
               <span className="pill blue">{boxes.length} regions</span>
             </div>
-            {poster.image_url ? (
+            {imageSrc || poster.image_url ? (
               <div className="poster-frame">
-                <img className="poster-img" src={poster.image_url} alt={`Safety poster: ${poster.title}`} />
+                <img
+                  className="poster-img"
+                  src={imageSrc ?? poster.image_url ?? undefined}
+                  alt={`Safety poster: ${poster.title}`}
+                />
                 {boxes.map(({ region, idx, key }) => {
                   const [x0, y0, x1, y1] = region.bbox_norm;
                   const cls = fieldClass(region.field);

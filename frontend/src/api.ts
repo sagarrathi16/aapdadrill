@@ -77,11 +77,12 @@ export async function startDrill(
 export async function startPosterDrill(
   posterId: string,
   sessionId: string | null,
+  posterToken?: string | null,
 ): Promise<StartPosterResponse> {
   return request<StartPosterResponse>(`/api/posters/${posterId}/start`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...sessionHeaders(sessionId) },
-    body: JSON.stringify({ session_id: sessionId }),
+    body: JSON.stringify({ session_id: sessionId, poster_token: posterToken ?? null }),
   });
 }
 
@@ -94,6 +95,8 @@ export async function respondJson(
     response_time_ms: number;
     language_code: string;
     mode?: string;
+    run_token?: string;
+    poster_token?: string;
   },
 ): Promise<RespondResult> {
   return request<RespondResult>(`/api/drills/${runId}/respond`, {
@@ -114,6 +117,8 @@ export async function respondMultipart(
     duration_ms: number;
     action_text?: string;
     raw_transcript?: string;
+    run_token?: string;
+    poster_token?: string;
   },
 ): Promise<RespondResult> {
   const form = new FormData();
@@ -124,13 +129,20 @@ export async function respondMultipart(
   form.append("duration_ms", String(payload.duration_ms));
   if (payload.action_text) form.append("action_text", payload.action_text);
   if (payload.raw_transcript) form.append("raw_transcript", payload.raw_transcript);
+  if (payload.run_token) form.append("run_token", payload.run_token);
+  if (payload.poster_token) form.append("poster_token", payload.poster_token);
   return request<RespondResult>(`/api/drills/${runId}/respond`, {
     method: "POST",
     body: form,
   });
 }
 
-export async function timeoutDrill(runId: string, ruleHash: string): Promise<{
+export async function timeoutDrill(
+  runId: string,
+  ruleHash: string,
+  runToken?: string | null,
+  posterToken?: string | null,
+): Promise<{
   run_id: string;
   verdict: string;
   debrief: { text: string; audio_url: string | null };
@@ -138,7 +150,11 @@ export async function timeoutDrill(runId: string, ruleHash: string): Promise<{
   return request(`/api/drills/${runId}/timeout`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ rule_hash: ruleHash }),
+    body: JSON.stringify({
+      rule_hash: ruleHash,
+      run_token: runToken ?? null,
+      poster_token: posterToken ?? null,
+    }),
   });
 }
 
@@ -146,7 +162,7 @@ export async function uploadPoster(
   file: File,
   sessionId: string | null,
   languageCode: string,
-): Promise<{ poster: Poster; session_id: string }> {
+): Promise<{ poster: Poster; session_id: string; poster_token?: string }> {
   const form = new FormData();
   form.append("file", file);
   form.append("language_code", languageCode);
@@ -164,8 +180,14 @@ export async function verifyPoster(
     coordinator_pin?: string;
     confirmed: boolean;
     language_code?: string;
+    poster_token?: string;
   },
-): Promise<{ poster: Poster; audio: Record<string, unknown>; rule_hash: string }> {
+): Promise<{
+  poster: Poster;
+  audio: Record<string, unknown>;
+  rule_hash: string;
+  poster_token?: string;
+}> {
   return request(`/api/posters/${posterId}/verify`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -180,8 +202,9 @@ export async function updatePosterRules(
     critical_dos: string[];
     critical_donts: string[];
     coordinator_pin: string;
+    poster_token?: string;
   },
-): Promise<{ poster: Poster; rule_hash: string }> {
+): Promise<{ poster: Poster; rule_hash: string; poster_token?: string }> {
   return request(`/api/posters/${posterId}/rules`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

@@ -162,6 +162,7 @@ export interface StartDrillResponse {
   rule_hash: string;
   session_id: string;
   drill: Drill;
+  run_token?: string;
   disclaimer: string;
 }
 
@@ -173,6 +174,8 @@ export interface StartPosterResponse {
   audio: Record<string, unknown>;
   panic_text: string;
   dispatcher_text: string;
+  run_token?: string;
+  poster_token?: string;
   disclaimer: string;
 }
 
