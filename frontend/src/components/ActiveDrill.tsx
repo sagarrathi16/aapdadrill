@@ -1002,23 +1002,33 @@ export function ActiveDrill({
       pauseAllAudio();
       return;
     }
-    const audioUrl = result.feedback?.audio_url ?? result.debrief?.audio_url;
+    const audioUrl =
+      result.feedback?.audio_data_url ??
+      result.feedback?.audio_url ??
+      result.debrief?.audio_data_url ??
+      result.debrief?.audio_url;
     const text = result.feedback?.text ?? result.debrief?.text;
+    const lang = isCustom ? debriefLanguage : drillLang;
     if (audioUrl) {
-      playClip(audioUrl, "debrief");
+      playClip(audioUrl, "debrief", text, lang);
     } else if (text) {
-      speakText(text, isCustom ? debriefLanguage : drillLang, "debrief");
+      speakText(text, lang, "debrief");
     }
   };
 
   useEffect(() => {
     if (!result) return;
-    const audioUrl = result.feedback?.audio_url ?? result.debrief?.audio_url;
+    const audioUrl =
+      result.feedback?.audio_data_url ??
+      result.feedback?.audio_url ??
+      result.debrief?.audio_data_url ??
+      result.debrief?.audio_url;
     const text = result.feedback?.text ?? result.debrief?.text;
+    const lang = isCustom ? debriefLanguage : drillLang;
     if (audioUrl) {
-      playClip(audioUrl, "debrief");
+      playClip(audioUrl, "debrief", text, lang);
     } else if (text) {
-      speakText(text, isCustom ? debriefLanguage : drillLang, "debrief");
+      speakText(text, lang, "debrief");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);

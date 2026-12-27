@@ -1,6 +1,7 @@
 """Mayura translation + Bulbul v4 Flash fast debrief (non-fatal after verdict commit)."""
 from __future__ import annotations
 
+import base64
 import hashlib
 import time
 from pathlib import Path
@@ -135,6 +136,7 @@ class SarvamDebrief:
             except Exception as exc:  # noqa: BLE001
                 translate_error = settings.sanitize(str(exc))
         audio_url: str | None = None
+        audio_data_url: str | None = None
         ttfa_ms: float | None = None
         tts_error: str | None = None
         if settings.use_live:
@@ -146,12 +148,16 @@ class SarvamDebrief:
                 digest = hashlib.sha256(f"{language_code}|{speaker}|{text}".encode("utf-8")).hexdigest()[:20]
                 path = cache_root / f"{digest}.wav"
                 path.write_bytes(tts["mastered_wav"])
-                audio_url = f"/api/audio/cache/{path.name}"
+                audio_url = f"/api/audio/cache/debrief/{path.name}"
+                if settings.is_vercel:
+                    encoded = base64.b64encode(tts["mastered_wav"]).decode("ascii")
+                    audio_data_url = f"data:audio/wav;base64,{encoded}"
             except Exception as exc:  # noqa: BLE001
                 tts_error = settings.sanitize(str(exc))
         return {
             "text": text,
             "audio_url": audio_url,
+            "audio_data_url": audio_data_url,
             "translated": translated,
             "ttfa_ms": ttfa_ms,
             "translate_error": translate_error,

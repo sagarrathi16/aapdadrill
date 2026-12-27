@@ -137,6 +137,7 @@ export interface Feedback {
   session_complete: boolean;
   next_action: "end" | "retry";
   audio_url: string | null;
+  audio_data_url?: string | null;
   translated: boolean;
   ttfa_ms: number | null;
   language_code: string;
@@ -158,6 +159,7 @@ export interface RespondResult {
   debrief: {
     text: string;
     audio_url: string | null;
+    audio_data_url?: string | null;
     translated: boolean;
     ttfa_ms: number | null;
     error?: string;

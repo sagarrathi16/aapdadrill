@@ -10,6 +10,7 @@ import numpy as np
 
 from backend import audio_dsp
 from backend.config import get_settings
+from backend.sarvam_debrief import SarvamDebrief
 from backend.sarvam_tts import SarvamTTS, chunk_text, tags_used
 
 
@@ -94,3 +95,56 @@ def test_synthesize_error_is_sanitized():
     assert result["ok"] is False
     assert settings.sarvam_tts_model not in result["error"]
     assert "[REDACTED]" in result["error"]
+
+
+def test_debrief_audio_url_matches_cache_path_and_data_url_on_vercel(tmp_path):
+    sr = 24000
+    wav = audio_dsp.write_wav_bytes(np.sin(2 * np.pi * 440 * np.arange(sr // 4) / sr).astype(np.float32), sr)
+
+    async def fake_flash_tts(text, language_code, speaker=None):
+        return {"mastered_wav": wav, "ttfa_ms": 12.5}
+
+    settings = replace(_live_settings(), is_vercel=True)
+    debrief = SarvamDebrief(settings=settings)
+    debrief.flash_tts = fake_flash_tts  # type: ignore[method-assign]
+
+    result = asyncio.run(
+        debrief.generate_debrief(
+            english_text="Safe call.",
+            language_code="en-IN",
+            speaker="aparna_en_edtech",
+            cache_dir=tmp_path,
+        )
+    )
+    assert result["audio_url"].startswith("/api/audio/cache/debrief/")
+    filename = result["audio_url"].rsplit("/", 1)[-1]
+    assert (tmp_path / "debrief" / filename).is_file()
+    assert result["audio_data_url"].startswith("data:audio/wav;base64,")
+
+    local_settings = replace(_live_settings(), is_vercel=False)
+    local_debrief = SarvamDebrief(settings=local_settings)
+    local_debrief.flash_tts = fake_flash_tts  # type: ignore[method-assign]
+    local_result = asyncio.run(
+        local_debrief.generate_debrief(
+            english_text="Safe call.",
+            language_code="en-IN",
+            speaker="aparna_en_edtech",
+            cache_dir=tmp_path,
+        )
+    )
+    assert local_result["audio_data_url"] is None
+
+
+def test_audio_endpoint_serves_debrief_cache_path(live_client):
+    cache_dir = live_client.app.state.settings.cache_dir / "debrief"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    wav = audio_dsp.write_wav_bytes(np.zeros(2400, dtype=np.float32), 24000)
+    (cache_dir / "coach.wav").write_bytes(wav)
+
+    ok = live_client.get("/api/audio/cache/debrief/coach.wav")
+    assert ok.status_code == 200
+    assert ok.headers["content-type"].startswith("audio/wav")
+    assert ok.content == wav
+
+    wrong = live_client.get("/api/audio/cache/coach.wav")
+    assert wrong.status_code == 404
