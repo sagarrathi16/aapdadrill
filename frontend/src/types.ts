@@ -64,6 +64,8 @@ export interface Drill {
   actions: string[];
   rule_hash: string;
   audio: DrillAudioByLang;
+  alert_prompts?: Record<string, string>;
+  alert?: { url?: string; duration_s?: number } | null;
   disclaimer: string;
 }
 
@@ -122,6 +124,22 @@ export interface BlockHit {
   rule_id: string;
   matched_text: string;
   explanation: string;
+  hint?: string;
+}
+
+export interface Feedback {
+  headline: string;
+  spoken_text: string;
+  text: string;
+  hint: string;
+  matched_steps: string[];
+  missing_steps: string[];
+  session_complete: boolean;
+  next_action: "end" | "retry";
+  audio_url: string | null;
+  translated: boolean;
+  ttfa_ms: number | null;
+  language_code: string;
 }
 
 export interface RespondResult {
@@ -136,6 +154,7 @@ export interface RespondResult {
   cleaned_text: string;
   final_action_text: string;
   backtrack_diff: BacktrackDiff;
+  feedback?: Feedback;
   debrief: {
     text: string;
     audio_url: string | null;

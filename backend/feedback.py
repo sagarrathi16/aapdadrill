@@ -51,7 +51,7 @@ def regional_parity_rows() -> list[dict[str, Any]]:
                 "note": (
                     "Verified suspense voice"
                     if has_suspense
-                    else "No suspense voice in the preview catalog; pre-audited Bulbul v4 Flash fallback audio + calm debrief"
+                    else "No suspense voice in the preview catalog; pre-audited Bulbul v4 Flash fallback audio + calm coach voice"
                 ),
             }
         )
@@ -286,7 +286,7 @@ def generate_beta_feedback_md(conn, settings=None) -> str:
         )
     lines += [
         "",
-        "**Honest gap:** The preview `suspense` voice category covers `hi/en/ta/bn` only. `gu/mr/te/kn/pa/ml/od` have no `suspense` voice; AapdaDrill uses `Bulbul v4 Flash` regional voices for calm dispatcher/debrief lines and discloses this gap instead of pretending parity.",
+        "**Honest gap:** The preview `suspense` voice category covers `hi/en/ta/bn` only. `gu/mr/te/kn/pa/ml/od` have no `suspense` voice; AapdaDrill uses `Bulbul v4 Flash` regional voices for the alert-only panic fallback and calm coach/compare-voice lines, and discloses this gap instead of pretending parity.",
         "",
         "## 8. Provisioning & Stream Probe",
         "",

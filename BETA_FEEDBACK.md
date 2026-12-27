@@ -136,7 +136,7 @@
 | ଓଡ଼ିଆ | `od-IN` | `—` | False | shubh_enhi_ads (Bulbul v4 Flash) |
 | English | `en-IN` | `varun_en_suspense` | True | — (—) |
 
-**Honest gap:** The preview `suspense` voice category covers `hi/en/ta/bn` only. `gu/mr/te/kn/pa/ml/od` have no `suspense` voice; AapdaDrill uses `Bulbul v4 Flash` regional voices for calm dispatcher/debrief lines and discloses this gap instead of pretending parity.
+**Honest gap:** The preview `suspense` voice category covers `hi/en/ta/bn` only. `gu/mr/te/kn/pa/ml/od` have no `suspense` voice; AapdaDrill uses `Bulbul v4 Flash` regional voices for the alert-only panic fallback and calm coach/compare-voice lines, and discloses this gap instead of pretending parity.
 
 ## 8. Provisioning & Stream Probe
 

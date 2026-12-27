@@ -297,7 +297,6 @@ export default function App() {
   };
 
   const labels = config?.language_labels ?? {};
-  const modeLabel = config?.mode === "LIVE" ? "Live APIs" : "Offline demo";
 
   return (
     <div className="app-shell">
@@ -314,10 +313,6 @@ export default function App() {
           </button>
 
           <div className="topbar-actions">
-            <span className={`mode-pill topbar-mode ${config?.mode === "LIVE" ? "" : "offline"}`} title={config?.model_label}>
-              <span className="dot" />
-              {modeLabel}
-            </span>
             <select
               className="lang-select"
               value={debriefLanguage}
@@ -330,14 +325,6 @@ export default function App() {
                 </option>
               ))}
             </select>
-            <button className="btn btn-secondary btn-sm" onClick={handleOpenLab}>
-              <FlaskIcon size={14} />
-              <span className="btn-label">Beta Lab</span>
-            </button>
-            <button className="btn btn-secondary btn-sm topbar-new-drill" onClick={handleNewDrill}>
-              <RefreshIcon size={14} />
-              <span className="btn-label">New Drill</span>
-            </button>
           </div>
         </div>
       </header>
@@ -392,10 +379,8 @@ export default function App() {
             onUploadPoster={handleUploadPoster}
             uploading={uploading}
             uploadError={uploadError}
-            onOpenLab={handleOpenLab}
             languageCode={debriefLanguage}
             onLanguageChange={handleLanguageChange}
-            telemetry={telemetry}
           />
         )}
       </main>
@@ -403,11 +388,12 @@ export default function App() {
       <footer className="footer">
         <div className="footer-inner">
           <span>
-            <strong>AapdaDrill (आपदा ड्रिल)</strong> · Sarvam Year-End Hackathon 2026 · Track 09 Beta Testers
+            <strong>AapdaDrill (आपदा ड्रिल)</strong> · Training simulation only — dial 112 in any real
+            emergency.
           </span>
-          <span>
-            Training simulation only — dial 112 in any real emergency. Metrics come from logged request IDs.
-          </span>
+          <button className="btn btn-ghost btn-sm" onClick={handleOpenLab}>
+            Beta Lab
+          </button>
         </div>
       </footer>
 

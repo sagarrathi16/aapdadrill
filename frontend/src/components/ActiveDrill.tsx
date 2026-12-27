@@ -55,7 +55,7 @@ interface Props {
 }
 
 type Phase = "ready" | "running" | "submitting" | "result";
-type PlayingKind = "panic" | "flash" | "dispatcher" | "debrief" | null;
+type PlayingKind = "alert" | "panic" | "flash" | "dispatcher" | "debrief" | null;
 
 type SpeechRecognitionLike = {
   lang: string;
@@ -71,6 +71,7 @@ type SpeechRecognitionLike = {
 
 const DRILL_SECONDS = 60;
 const MAX_CLIP_MS = 30_000;
+const ALERT_FALLBACK_URL = "/api/audio/fixtures/audio/alert_siren.wav";
 
 function stripNegation(text: string): string {
   const cleaned = text
@@ -132,6 +133,7 @@ export function ActiveDrill({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playTokenRef = useRef(0);
   const audioTokenRef = useRef(0);
+  const afterAlertRef = useRef<(() => void) | null>(null);
   const phaseRef = useRef<Phase>("ready");
   const beginClockRef = useRef<() => void>(() => undefined);
   const startedAtRef = useRef<number>(0);
@@ -192,6 +194,11 @@ export function ActiveDrill({
     return dispatcherText || posterAudio?.dispatcher_text || "";
   }, [drill, drillLang, dispatcherText, posterAudio]);
 
+  const currentFlashText = useMemo(() => {
+    if (drill) return drill.flash_prompts?.[drillLang] ?? "";
+    return dispatcherText || posterAudio?.dispatcher_text || "";
+  }, [drill, drillLang, dispatcherText, posterAudio]);
+
   const sop = useMemo(() => {
     if (drill) {
       return {
@@ -228,6 +235,7 @@ export function ActiveDrill({
 
   const pauseAllAudio = useCallback(() => {
     playTokenRef.current += 1;
+    afterAlertRef.current = null;
     const audio = audioRef.current;
     if (audio) {
       audio.pause();
@@ -253,14 +261,14 @@ export function ActiveDrill({
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang;
     utterance.rate = 0.98;
-    utterance.onend = () => {
+    const clear = () => {
       if (playTokenRef.current === token) setPlaying(null);
     };
-    utterance.onerror = () => {
-      if (playTokenRef.current === token) setPlaying(null);
-    };
+    utterance.onend = clear;
+    utterance.onerror = clear;
     window.speechSynthesis.speak(utterance);
     setPlaying(kind);
+    window.setTimeout(clear, Math.max(4000, text.length * 90));
     return true;
   }, [onToast]);
 
@@ -738,7 +746,7 @@ export function ActiveDrill({
     pauseAllAudio();
     stopCapture(true);
     try {
-      const res = await timeoutDrill(runId, ruleHash, runToken, posterToken);
+      const res = await timeoutDrill(runId, ruleHash, runToken, posterToken, drillLang);
       if (!mountedRef.current) return;
       const timeoutResult: RespondResult = {
         run_id: runId,
@@ -762,7 +770,13 @@ export function ActiveDrill({
           changed: false,
           summary: "",
         },
-        debrief: { text: res.debrief.text, audio_url: res.debrief.audio_url, translated: false, ttfa_ms: null },
+        debrief: {
+          text: res.debrief.text,
+          audio_url: res.debrief.audio_url,
+          translated: Boolean(res.debrief.translated),
+          ttfa_ms: res.debrief.ttfa_ms ?? null,
+        },
+        feedback: res.feedback,
         prism: { choice: null, prob: null, latency_ms: null, request_id: null, overridden_choice: null, error: null },
         dictate: null,
         rule_hash: ruleHash,
@@ -797,7 +811,26 @@ export function ActiveDrill({
           changed: false,
           summary: "",
         },
-        debrief: { text: "Time ran out. Say the first critical action out loud next time.", audio_url: null, translated: false, ttfa_ms: null },
+        debrief: {
+          text: "Time ran out. Think about the first critical action on the verified poster.",
+          audio_url: null,
+          translated: false,
+          ttfa_ms: null,
+        },
+        feedback: {
+          headline: "Time's up",
+          spoken_text: "Time ran out. Think about the first critical action on the verified poster.",
+          text: "Time ran out. Think about the first critical action on the verified poster.",
+          hint: "Think about the first critical action on the verified poster.",
+          matched_steps: [],
+          missing_steps: [],
+          session_complete: false,
+          next_action: "retry",
+          audio_url: null,
+          translated: false,
+          ttfa_ms: null,
+          language_code: drillLang,
+        },
         prism: { choice: null, prob: null, latency_ms: null, request_id: null, overridden_choice: null, error: null },
         dictate: null,
         rule_hash: ruleHash,
@@ -809,6 +842,7 @@ export function ActiveDrill({
   }, [
     config?.disclaimer,
     config?.mode,
+    drillLang,
     finishWithResult,
     pauseAllAudio,
     posterToken,
@@ -849,37 +883,72 @@ export function ActiveDrill({
     setError(null);
     setMicError(null);
     const audio = audioRef.current;
-    if (clips.panic && audio) {
+    const alertUrl = drill?.alert?.url ?? ALERT_FALLBACK_URL;
+    const panicUrl = clips.panic;
+    if (audio && (alertUrl || panicUrl)) {
       const token = ++playTokenRef.current;
       audioTokenRef.current = token;
-      audio.src = clips.panic;
-      audio.currentTime = 0;
-      setPlaying("panic");
-      audio
-        .play()
-        .then(() => {
-          if (!mountedRef.current || playTokenRef.current !== token) return;
+      const playPanic = () => {
+        if (!mountedRef.current || playTokenRef.current !== token) return;
+        if (!panicUrl) {
           beginClock();
-        })
-        .catch(() => {
-          if (!mountedRef.current || playTokenRef.current !== token) return;
-          setPlaying(null);
-          if (phaseRef.current === "ready") setNeedsStart(true);
-        });
+          return;
+        }
+        audio.src = panicUrl;
+        audio.currentTime = 0;
+        setPlaying("panic");
+        audio
+          .play()
+          .then(() => {
+            if (!mountedRef.current || playTokenRef.current !== token) return;
+            beginClock();
+          })
+          .catch(() => {
+            if (!mountedRef.current || playTokenRef.current !== token) return;
+            setPlaying(null);
+            if (phaseRef.current === "ready") setNeedsStart(true);
+          });
+      };
+      if (alertUrl) {
+        afterAlertRef.current = playPanic;
+        audio.src = alertUrl;
+        audio.currentTime = 0;
+        setPlaying("alert");
+        audio
+          .play()
+          .then(() => {
+            if (!mountedRef.current || playTokenRef.current !== token) return;
+            beginClock();
+          })
+          .catch(() => {
+            if (!mountedRef.current || playTokenRef.current !== token) return;
+            afterAlertRef.current = null;
+            playPanic();
+          });
+        return;
+      }
+      playPanic();
       return;
     }
     beginClock();
     if (currentPanicText) {
       speakText(currentPanicText, drillLang, "panic");
     }
-  }, [beginClock, clips.panic, currentPanicText, drillLang, pauseAllAudio, speakText]);
+  }, [beginClock, clips.panic, currentPanicText, drill?.alert?.url, drillLang, pauseAllAudio, speakText]);
 
   useEffect(() => {
     mountedRef.current = true;
     const audio = new Audio();
     audio.preload = "auto";
     audio.onended = () => {
-      if (audioTokenRef.current === playTokenRef.current) setPlaying(null);
+      if (audioTokenRef.current !== playTokenRef.current) return;
+      const next = afterAlertRef.current;
+      afterAlertRef.current = null;
+      if (next) {
+        next();
+        return;
+      }
+      setPlaying(null);
     };
     audio.onerror = () => {
       if (audioTokenRef.current === playTokenRef.current) setPlaying(null);
@@ -933,12 +1002,26 @@ export function ActiveDrill({
       pauseAllAudio();
       return;
     }
-    if (result.debrief?.audio_url) {
-      playClip(result.debrief.audio_url, "debrief");
-    } else if (result.debrief?.text) {
-      speakText(result.debrief.text, isCustom ? debriefLanguage : drillLang, "debrief");
+    const audioUrl = result.feedback?.audio_url ?? result.debrief?.audio_url;
+    const text = result.feedback?.text ?? result.debrief?.text;
+    if (audioUrl) {
+      playClip(audioUrl, "debrief");
+    } else if (text) {
+      speakText(text, isCustom ? debriefLanguage : drillLang, "debrief");
     }
   };
+
+  useEffect(() => {
+    if (!result) return;
+    const audioUrl = result.feedback?.audio_url ?? result.debrief?.audio_url;
+    const text = result.feedback?.text ?? result.debrief?.text;
+    if (audioUrl) {
+      playClip(audioUrl, "debrief");
+    } else if (text) {
+      speakText(text, isCustom ? debriefLanguage : drillLang, "debrief");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result]);
 
   const remainingSeconds = Math.ceil(remainingMs / 1000);
   const progress = Math.max(0, Math.min(100, (remainingMs / (DRILL_SECONDS * 1000)) * 100));
@@ -969,24 +1052,22 @@ export function ActiveDrill({
         </div>
         <div className="drill-top-right">
           {languages.length > 1 ? (
-            <div className="lang-pills" role="group" aria-label="Drill language">
-              {languages.map((code) => (
-                <button
-                  key={code}
-                  className={`lang-pill ${code === drillLang ? "active" : ""}`}
-                  onClick={() => handleLanguageChange(code)}
-                >
-                  {labels[code] ?? code}
-                </button>
-              ))}
-            </div>
+            <label className="lang-select" aria-label="Drill language">
+              <select
+                value={drillLang}
+                onChange={(event) => handleLanguageChange(event.target.value)}
+                disabled={phase === "running" || phase === "submitting"}
+              >
+                {languages.map((code) => (
+                  <option key={code} value={code}>
+                    {labels[code] ?? code}
+                  </option>
+                ))}
+              </select>
+            </label>
           ) : (
             <span className="lang-chip">{langLabel}</span>
           )}
-          <button className="btn btn-secondary btn-sm" onClick={onOpenLab}>
-            <FlaskIcon size={14} />
-            <span className="btn-label">Beta Lab</span>
-          </button>
           <button className="btn btn-secondary btn-sm" onClick={onNewDrill}>
             <RefreshIcon size={14} />
             <span className="btn-label">New Drill</span>
@@ -999,19 +1080,19 @@ export function ActiveDrill({
           <section className="card stage-card">
             <div className="stage-head">
               <div className="stage-status">
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  <span className={`status-pill ${liveEnabled ? "live" : "offline"}`}>{modeLabel}</span>
-                  {recording ? <span className="status-pill recording">● Recording</span> : null}
-                  {phase === "result" ? <span className="status-pill">Drill complete</span> : null}
-                </div>
+                {recording ? (
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    <span className="status-pill recording">● Recording</span>
+                  </div>
+                ) : null}
                 <div className="stage-title">
-                  {phase === "result" ? "Verdict is in" : needsStart ? "Ready when you are" : "Hear the panic. Make the call."}
+                  {phase === "result" ? "Verdict is in" : needsStart ? "Ready when you are" : "Hear the alert. Make the call."}
                 </div>
                 <div className="stage-sub">
                   {phase === "result"
-                    ? "Replay the panic and Flash Mode clips to hear the difference."
+                    ? "Listen to your coach, then try again or move on."
                     : needsStart
-                      ? "Tap below to play the panic clip and start the 60-second clock."
+                      ? "Tap below to play the alert and start the 60-second clock."
                       : "The clock is running. Hold Push-to-Call and say exactly what you would do."}
                 </div>
               </div>
@@ -1036,63 +1117,18 @@ export function ActiveDrill({
 
             <div className="stage-controls">
               <button
-                className={`play-btn ${playing === "panic" ? "playing" : ""}`}
-                onClick={() => playClip(clips.panic, "panic", currentPanicText, drillLang)}
-                disabled={phase === "ready" && needsStart}
+                className={`play-btn ${playing === "alert" || playing === "panic" ? "playing" : ""}`}
+                onClick={attemptStart}
+                disabled={phase === "submitting"}
               >
-                {playing === "panic" ? <PauseIcon size={14} /> : <PlayIcon size={14} />}
-                {playing === "panic" ? "Pause panic clip" : "Play panic clip"}
-              </button>
-              <button
-                className={`play-btn ${playing === "dispatcher" ? "playing" : ""}`}
-                onClick={() => playClip(clips.dispatcher, "dispatcher", currentDispatcherText, drillLang)}
-                disabled={phase === "ready" && needsStart}
-              >
-                {playing === "dispatcher" ? <PauseIcon size={14} /> : <VolumeIcon size={14} />}
-                {playing === "dispatcher" ? "Pause dispatcher cue" : "Play dispatcher cue"}
+                {playing === "alert" || playing === "panic" ? <PauseIcon size={14} /> : <PlayIcon size={14} />}
+                {playing === "alert" || playing === "panic" ? "Replay alert" : "Play alert again"}
               </button>
               <span className="pill gray" style={{ alignSelf: "center" }}>
-                <ClockIcon size={11} /> 60s drill · {langLabel}
+                <ClockIcon size={11} /> 60 seconds
               </span>
             </div>
 
-            <div className="voice-contrast">
-              <div className={`voice-card ${playing === "flash" ? "flash-active" : ""}`}>
-                <div className="voice-card-head">
-                  <h4>Flash Mode</h4>
-                  <span className="voice-badge cool">Calm baseline</span>
-                </div>
-                <p>
-                  Bulbul v4 Flash reads the cue evenly — no shouting, no coughs. Compare it with the panic
-                  clip.
-                </p>
-                <button
-                  className={`play-btn ${playing === "flash" ? "playing" : ""}`}
-                  onClick={() => playClip(clips.flash, "flash", currentDispatcherText, drillLang)}
-                  disabled={phase === "ready" && needsStart}
-                >
-                  {playing === "flash" ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
-                  {playing === "flash" ? "Pause Flash Mode" : "Play Flash Mode"}
-                </button>
-              </div>
-              <div className={`voice-card ${playing === "panic" ? "active" : ""}`}>
-                <div className="voice-card-head">
-                  <h4>Latest TTS model</h4>
-                  <span className="voice-badge hot">Shouted panic</span>
-                </div>
-                <p>
-                  Shouted panic, smoke coughs, and fear — the way a real emergency sounds. Pre-audited clip.
-                </p>
-                <button
-                  className={`play-btn ${playing === "panic" ? "playing" : ""}`}
-                  onClick={() => playClip(clips.panic, "panic", currentPanicText, drillLang)}
-                  disabled={phase === "ready" && needsStart}
-                >
-                  {playing === "panic" ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
-                  {playing === "panic" ? "Pause panic clip" : "Play panic clip"}
-                </button>
-              </div>
-            </div>
             {flashFallback ? (
               <div className="info-banner" style={{ marginTop: 10 }}>
                 <InfoIcon size={14} />
@@ -1112,6 +1148,10 @@ export function ActiveDrill({
               onNextDrill={onExit}
               onPlayDebrief={handlePlayDebrief}
               debriefPlaying={playing === "debrief"}
+              onPlayFlash={() => playClip(clips.flash, "flash", currentFlashText, drillLang)}
+              flashPlaying={playing === "flash"}
+              onPlayPanic={() => playClip(clips.panic, "panic", currentPanicText, drillLang)}
+              panicPlaying={playing === "panic"}
               onOpenLab={onOpenLab}
             />
           ) : (
@@ -1358,52 +1398,6 @@ export function ActiveDrill({
             </section>
           )}
 
-          <section className="card session-card">
-            <div className="card-head">
-              <div className="card-title">
-                <ShieldIcon size={17} />
-                Drill session
-              </div>
-              <span className="rule-hash" title={ruleHash}>
-                {shortHash(ruleHash)}
-              </span>
-            </div>
-            <div className="kv">
-              <div className="kv-row">
-                <span className="k">Mode</span>
-                <span className="v">{modeLabel}</span>
-              </div>
-              <div className="kv-row">
-                <span className="k">Debrief language</span>
-                <span className="v">{debriefLabel}</span>
-              </div>
-              <div className="kv-row">
-                <span className="k">Session</span>
-                <span className="v">{sessionId ? `${sessionId.slice(0, 8)}…` : "—"}</span>
-              </div>
-              <div className="kv-row">
-                <span className="k">Run</span>
-                <span className="v">{runId.slice(0, 8)}…</span>
-              </div>
-            </div>
-            <div className="sim-note">
-              <InfoIcon size={14} />
-              <span>
-                Training simulation only — follow certified local emergency protocols &amp; dial 112 in any
-                real emergency.
-              </span>
-            </div>
-            <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-              <button className="btn btn-secondary btn-sm" onClick={onOpenLab}>
-                <FlaskIcon size={14} />
-                Beta Lab
-              </button>
-              <button className="btn btn-ghost btn-sm" onClick={onExit}>
-                All drills
-                <ArrowRightIcon size={14} />
-              </button>
-            </div>
-          </section>
         </div>
       </div>
     </>

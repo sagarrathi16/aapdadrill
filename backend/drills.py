@@ -7,11 +7,18 @@ so countdowns never wait on a 9.4s synthesis tail.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 from backend.sop_engine import compute_rule_hash
+
+
+def _alert_only(text: str) -> str:
+    """Keep only the shout/cough/fear alert; drop any spoken solution after it."""
+    match = re.search(r"</fear>", text)
+    return text[: match.end()].strip() if match else text.strip()
 
 
 @dataclass(frozen=True)
@@ -40,6 +47,17 @@ class Drill:
     secondary_dos: tuple[str, ...]
     actions: tuple[str, ...]
     debriefs: dict[str, dict[str, str]]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "panic_prompts",
+            {lang: _alert_only(text) for lang, text in self.panic_prompts.items()},
+        )
+
+    @property
+    def alert_prompts(self) -> dict[str, str]:
+        return dict(self.panic_prompts)
 
     @property
     def rules(self) -> dict[str, list[str]]:
@@ -75,6 +93,7 @@ class Drill:
                 for lang, v in self.voices.items()
             },
             "panic_prompts": dict(self.panic_prompts),
+            "alert_prompts": dict(self.panic_prompts),
             "flash_prompts": dict(self.flash_prompts),
             "dispatcher_cues": dict(self.dispatcher_cues),
             "hazards": list(self.hazards),
@@ -355,6 +374,32 @@ def _augment_drills(drills: tuple[Drill, ...]) -> tuple[Drill, ...]:
 
 
 DRILLS = _augment_drills(DRILLS)
+
+DO_HINTS: dict[str, dict[str, str]] = {
+    "grease-fire": {
+        "Turn off the stove and gas knob immediately": "What should you switch off before you cover the pan?",
+        "Cover the pan with a metal lid or metal tray to smother the fire": "What should you put over the pan to smother the flames?",
+    },
+    "choking": {
+        "Give five firm back blows between the shoulder blades": "What should you do to their back to help clear the airway?",
+        "Give five abdominal thrusts if back blows do not clear the airway": "If the back blows do not work, what should you do next?",
+    },
+    "electrical-panel": {
+        "Switch off the main circuit breaker from a dry, safe distance": "What should you switch off before going near the panel?",
+        "Evacuate the area and call 112": "Who should you call, and who should you move away from the panel?",
+    },
+}
+
+
+def hint_for_missing(drill_id: str | None, missing: list[str]) -> str:
+    hints = DO_HINTS.get(drill_id or "", {})
+    for step in missing:
+        if step in hints:
+            return hints[step]
+    if missing:
+        return f"Look at the verified poster: what should you do about “{missing[0]}”?"
+    return "Think about the first critical action on the verified poster."
+
 
 DRILLS_BY_ID: dict[str, Drill] = {d.id: d for d in DRILLS}
 

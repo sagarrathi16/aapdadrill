@@ -15,18 +15,18 @@
 
 ## What it does
 
-AapdaDrill is a 60-second voice emergency drill that runs in the browser. Pick a pre-audited scenario (kitchen grease fire, choking first aid, electrical panel short-circuit) or upload a safety poster. You hear a panicked emergency cue, hold **Push-to-Call** to say what you would do, and get a verdict against the verified SOP — plus a calm debrief in your language.
+AapdaDrill is a 60-second voice emergency drill that runs in the browser. Pick a pre-audited scenario (kitchen grease fire, choking first aid, electrical panel short-circuit) or upload a safety poster. You hear an emergency alert siren and a panicked alert-only cue (no solution spoken), hold **Push-to-Call** to say what you would do, and get a stamped verdict with a calm spoken coach in your language — a safe call ends the session, anything else gives a guiding hint and a retry.
 
-The product is built around one contrast: **Sarvam's latest TTS model** shouts, panics, and coughs through smoke, while **Bulbul v4 Flash** reads the same cue calmly. Hearing the difference is the 15-second hook; making the right call under a running clock is the practice.
+The product is built around one contrast: **Sarvam's latest TTS model** shouts, panics, and coughs through smoke, while **Bulbul v4 Flash** reads the calm coach feedback and the compare-voices baseline. Hearing the difference is the 15-second hook; making the right call under a running clock is the practice.
 
 ## The 15-second demo flow
 
-1. **Hear the panic.** The drill opens with a pre-audited panic clip (`<shout>`, `[COUGH]`, `<fear>`) and a live 60-second clock. Toggle **Flash Mode** to hear the calm Bulbul v4 Flash baseline.
+1. **Hear the alert.** The drill opens with a 2-second emergency siren, then a pre-audited alert-only panic clip (`<shout>`, `[COUGH]`, `<fear>`) that never speaks the solution. The 60-second clock starts with the alert.
 2. **Hold Push-to-Call.** All drill audio pauses the instant you press, so the mic stays echo-free. Speak your action; release to send. No mic? Tap a SOP action card or type your call.
-3. **Get the verdict.** Safe call, almost there, critical hazard, or time's up — with your panic self-correction diff (`transcript` → `text`), the verified SOP check, and a calm debrief.
+3. **Get the spoken verdict.** Safe call, almost there, unsafe, or time's up — a stamped verdict, a calm coach voice (Bulbul v4 Flash, Mayura-translated) that confirms a safe call or gives a guiding hint, and a hint card. A safe call ends the session; unsafe, almost, or timeout offers **Try again**.
 4. **Upload any poster.** Sarvam Document AI Extract returns `bbox_norm` highlight boxes and negation warnings. The poster stays **UNVERIFIED** until a human confirms the rules; only then does Start Drill unlock.
 
-| Active drill | Verdict + panic self-correction |
+| Active drill | Verdict + spoken coaching |
 |---|---|
 | ![Active drill](docs/assets/drill.png) | ![Verdict card](docs/assets/verdict.png) |
 
@@ -40,14 +40,14 @@ The product is built around one contrast: **Sarvam's latest TTS model** shouts, 
 
 ## What's inside
 
-- **Voice contrast:** pre-audited panic clips from Sarvam's latest TTS model vs calm Bulbul v4 Flash baselines, with raw `0.0 dBFS` clipping counted and every playback clip mastered to `-1.0 dBTP`.
+- **Voice contrast:** alert-only panic clips from Sarvam's latest TTS model vs calm Bulbul v4 Flash coach/compare-voice baselines, with raw `0.0 dBFS` clipping counted and every playback clip mastered to `-1.0 dBTP`.
 - **Echo-free Push-to-Call:** `pause()` runs synchronously before `getUserMedia` / browser speech opens; a live level meter shows the mic is hearing you. 1-tap SOP actions and a text input are always available.
 - **Panic self-correction:** `POST /v2/dictate` (exact path, no trailing slash) with a ≤ 30 s / 10 MB clip cap, `degraded !== null` → Saaras v4 fallback, and a word-level diff computed strictly between `transcript` (raw) and `text` (cleaned) — not `corrections[]`.
 - **Deterministic safety:** Sarvam Prism classifies the cleaned action against the verified SOP, then a Python `critical_donts` blocklist (`water_on_grease_fire`, `water_on_electrical`, `touch_live_wire`, `give_water_choking`, `carry_burning_pan`) always overrides the LLM.
 - **Human SOP verify gate:** custom posters start `UNVERIFIED`; `POST /api/posters/{id}/verify` requires explicit confirmation and a non-empty Do/Don't list, hashes the final rules with SHA-256, and locks the run to that `rule_hash`. Unverified, stale, or duplicate submissions return `409`; coordinator edits require a PIN (`403` otherwise).
-- **Multilingual drills + debrief:** Mayura translates the debrief across the 11-language allowlist (`ur-IN` explicitly rejected). The 4 `suspense` languages (`hi/en/ta/bn`) use Sarvam's latest TTS model; the other 7 (`te/gu/kn/ml/mr/pa/od`) ship pre-audited Bulbul v4 Flash fallback audio (panic, Flash Mode, dispatcher) and a visible fallback notice in the drill UI.
-- **Beta Feedback Lab:** in-app drawer with `[COUGH]` multi-take yield, raw clipping matrix, Dictate recovery cards, Prism/Extract/Mayura probes, regional parity table, append-only audit rows, and one-click `BETA_FEEDBACK.md` export.
-- **Keyless offline boot:** `AAPDA_OFFLINE_FALLBACK=true` serves pre-audited drills, captured Extract crops, Flash Mode comparison, and browser speech / 1-tap actions with no API key.
+- **Multilingual drills + spoken coaching:** Mayura translates the coach feedback across the 11-language allowlist (`ur-IN` explicitly rejected). The 4 `suspense` languages (`hi/en/ta/bn`) use Sarvam's latest TTS model; the other 7 (`te/gu/kn/ml/mr/pa/od`) ship pre-audited Bulbul v4 Flash fallback audio (alert-only panic + calm compare voice) and a visible fallback notice in the drill UI.
+- **Beta Feedback Lab:** footer modal for judges with `[COUGH]` multi-take yield, raw clipping matrix, Dictate recovery cards, Prism/Extract/Mayura probes, regional parity table, append-only audit rows, and one-click `BETA_FEEDBACK.md` export.
+- **Keyless offline boot:** `AAPDA_OFFLINE_FALLBACK=true` serves pre-audited drills, captured Extract crops, compare-voices playback, and browser speech / 1-tap actions with no API key.
 
 ## Safety & NDA boundaries
 
@@ -153,6 +153,7 @@ The repo is configured for Vercel's FastAPI runtime (`pyproject.toml` + `vercel.
 ```bash
 .venv/Scripts/python.exe scripts/make_posters.py
 .venv/Scripts/python.exe scripts/spike_beta_aapdadrill.py   # live API calls; writes tmp/spike/results.json
+.venv/Scripts/python.exe scripts/generate_alert_packs.py  # live API calls; alert-only panic clips + siren
 .venv/Scripts/python.exe scripts/build_fixtures.py
 .venv/Scripts/python.exe scripts/export_beta_feedback.py    # writes BETA_FEEDBACK.md
 .venv/Scripts/python.exe scripts/nda_guard.py
@@ -168,8 +169,8 @@ The repo is configured for Vercel's FastAPI runtime (`pyproject.toml` + `vercel.
 | `GET` | `/api/drills` · `/api/drills/{id}` | Pre-audited drills + audio clip metadata |
 | `POST` | `/api/sessions/new` | Rotate `session_id` without touching audit/telemetry |
 | `POST` | `/api/drills/{id}/start` | Create a run locked to the drill `rule_hash` |
-| `POST` | `/api/drills/{run_id}/respond` | JSON or multipart call → verdict + diff + debrief |
-| `POST` | `/api/drills/{run_id}/timeout` | Mark a 60-second timeout |
+| `POST` | `/api/drills/{run_id}/respond` | JSON or multipart call → verdict + diff + spoken feedback |
+| `POST` | `/api/drills/{run_id}/timeout` | Mark a 60-second timeout + spoken hint |
 | `POST` | `/api/posters/upload` | Upload poster → live Extract or offline fixture |
 | `GET` | `/api/posters/{id}` · `/api/posters/{id}/image` | Poster state + image |
 | `POST` | `/api/posters/{id}/verify` | Human confirmation → SHA-256 `rule_hash` |
@@ -181,8 +182,8 @@ The repo is configured for Vercel's FastAPI runtime (`pyproject.toml` + `vercel.
 
 ## Verification
 
-- **Backend:** `63 passed` in `pytest -q` covering audio DSP, SOP blocklist, Dictate diff/fallback, Prism override/threshold, NDA guard, API safety (`409` unverified/stale/duplicate, `403` PIN, `413` > 30 s), offline flow, Extract, TTS, feedback, 11-language fallback packs, and Vercel frontend serving.
-- **Frontend:** `npm run build` succeeds (TypeScript strict + Vite production bundle); a headless Chrome smoke test passed `32/32` checks across landing, drill start, Flash Mode, panic playback, verdict, Beta Lab tabs, live poster upload → verify gate → poster drill, and 360 px mobile overflow checks.
+- **Backend:** `72 passed` in `pytest -q` covering audio DSP, SOP blocklist, Dictate diff/fallback, Prism override/threshold, NDA guard, API safety (`409` unverified/stale/duplicate, `403` PIN, `413` > 30 s), offline flow, Extract, TTS, feedback, spoken coach/hints/session-end, alert-only prompts, 11-language fallback packs, and Vercel frontend serving.
+- **Frontend:** `npm run build` succeeds (TypeScript strict + Vite production bundle); headless Chrome smoke tests passed `34/34` local flow checks and `37/37` theme/layout checks at 360/768/1440 across landing, alert-first drill, safe/partial/unsafe verdicts, spoken coach, Beta Lab, poster upload → verify gate → poster drill, and mobile overflow checks.
 - **Live deployment:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) tested end-to-end (drill start → respond → duplicate `409`, poster upload → verify → start → respond, audio, telemetry) in `LIVE` mode with Sarvam APIs; the keyless `OFFLINE_FALLBACK` path is covered by `pytest`. The 11-language fallback flow (Gujarati fallback notice, Gujarati panic clip, safe verdict + Mayura debrief, 360 px mobile) passed `15/15` headless Chrome checks on the live URL.
 - **NDA guard:** `scripts/nda_guard.py` passes with 0 leaks across source, docs, fixtures, compiled `frontend/dist/`, and git history.
 - **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `pytest` + `nda_guard.py` on the backend and builds the SPA + re-runs the guard on `frontend/dist/`.
@@ -207,7 +208,7 @@ From the Hour 0–4 live spike (`LOCK_AAPDADRILL`, all gates true) and the shipp
 
 ### Regional suspense parity
 
-Beta `suspense` voices cover **4** languages (`hi-IN`, `en-IN`, `ta-IN`, `bn-IN`). The other **7** Mayura languages — `gu-IN`, `mr-IN`, `te-IN`, `kn-IN`, `pa-IN`, `ml-IN`, `od-IN` — have no `suspense` voice. They ship pre-audited **Bulbul v4 Flash** fallback audio (panic, Flash Mode, dispatcher) plus Mayura-translated debriefs, and the drill screen shows a clear fallback notice instead of pretending suspense parity. Drill coverage is 11 languages for grease-fire, 10 for choking, and 9 for electrical-panel. This gap is disclosed in the app, the Beta Lab, and `BETA_FEEDBACK.md`.
+Beta `suspense` voices cover **4** languages (`hi-IN`, `en-IN`, `ta-IN`, `bn-IN`). The other **7** Mayura languages — `gu-IN`, `mr-IN`, `te-IN`, `kn-IN`, `pa-IN`, `ml-IN`, `od-IN` — have no `suspense` voice. They ship pre-audited **Bulbul v4 Flash** fallback audio (alert-only panic + calm compare voice) plus Mayura-translated coach feedback, and the drill screen shows a clear fallback notice instead of pretending suspense parity. Drill coverage is 11 languages for grease-fire, 10 for choking, and 9 for electrical-panel. This gap is disclosed in the app, the Beta Lab, and `BETA_FEEDBACK.md`.
 
 ## Project structure
 
@@ -216,7 +217,7 @@ backend/            FastAPI app, config, SQLite WAL, NumPy DSP, SOP engine, Sarv
 frontend/           React 19 + TypeScript + Vite SPA (served from frontend/dist)
 scripts/            NDA guard, poster generator, live spike, fixture builder, feedback exporter
 data/fixtures/      Mastered WAVs, drill metadata, poster images + Extract bbox fixtures
-tests/              pytest suite (63 tests)
+tests/              pytest suite (72 tests)
 docs/               PRD, architecture, execution plan, red-team review, spike results, screenshots
 BETA_FEEDBACK.md    Reproducible beta telemetry for Team Sarvam
 ```

@@ -26,6 +26,7 @@ from backend.config import (
     get_settings,
 )
 from backend.drills import DRILLS, get_drill
+from backend.feedback_coach import build_feedback
 from backend.sarvam_debrief import DEFAULT_FLASH_SPEAKERS, SarvamDebrief
 from backend.sarvam_dictate import ClipTooLongError, compute_backtrack_diff, dictate_audio
 from backend.sarvam_extract import (
@@ -75,6 +76,7 @@ class TimeoutBody(BaseModel):
     rule_hash: str
     run_token: str | None = None
     poster_token: str | None = None
+    language_code: str | None = None
 
 
 def _resolve_session(conn, request: Request, body_sid: str | None = None) -> str:
@@ -151,9 +153,15 @@ def _drill_audio(settings: Settings, drill_id: str) -> dict[str, Any]:
     return entry.get("audio") or {}
 
 
+def _alert_audio(settings: Settings) -> dict[str, Any]:
+    fixtures = feedback.load_drill_fixtures(settings.fixtures_dir)
+    return fixtures.get("alert") or {}
+
+
 def _public_drill(drill, settings: Settings) -> dict[str, Any]:
     data = drill.to_public_dict()
     data["audio"] = _drill_audio(settings, drill.id)
+    data["alert"] = _alert_audio(settings)
     data["disclaimer"] = DISCLAIMER
     return data
 
@@ -849,11 +857,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 settings=settings,
             )
             verdict = eval_result["verdict"]
-            if drill is not None:
-                debrief_text = drill.debrief_text(verdict, payload["language_code"])
-            else:
-                assert poster is not None
-                debrief_text = _custom_debrief_text(verdict, poster, eval_result.get("block_hits") or [])
+            feedback = build_feedback(
+                verdict=verdict,
+                rules=rules,
+                final_action_text=eval_result.get("final_action_text") or cleaned,
+                block_hits=eval_result.get("block_hits") or [],
+                drill_id=drill.id if drill is not None else None,
+                is_custom=poster is not None,
+            )
+            debrief_text = feedback["spoken_text"]
             update_fields = {
                 "response_time_ms": payload["response_time_ms"],
                 "raw_transcript": raw,
@@ -910,19 +922,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             }
             try:
                 if drill is not None:
-                    english_text = drill.debrief_text(verdict, "en-IN")
                     voice_set = drill.voices.get(payload["language_code"]) or drill.voices.get("en-IN")
                     speaker = voice_set.debrief if voice_set else None
                 else:
-                    assert poster is not None
-                    english_text = _custom_debrief_text(verdict, poster, eval_result.get("block_hits") or [])
                     speaker = None
                 debrief = await app.state.debrief.generate_debrief(
-                    english_text=english_text,
+                    english_text=feedback["spoken_text"],
                     language_code=payload["language_code"],
                     speaker=speaker,
                     cache_dir=settings.cache_dir,
-                    local_text=debrief_text,
+                    local_text=feedback["spoken_text"],
                 )
                 if debrief.get("audio_url") or debrief.get("text"):
                     conn.execute(
@@ -931,6 +940,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     )
             except Exception as exc:  # noqa: BLE001
                 debrief["error"] = settings.sanitize(str(exc))
+            feedback = {
+                **feedback,
+                "text": debrief.get("text") or feedback["spoken_text"],
+                "audio_url": debrief.get("audio_url"),
+                "translated": bool(debrief.get("translated")),
+                "ttfa_ms": debrief.get("ttfa_ms"),
+                "language_code": payload["language_code"],
+            }
             return {
                 "run_id": run_id,
                 "verdict": verdict,
@@ -944,6 +961,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "final_action_text": eval_result.get("final_action_text") or cleaned,
                 "backtrack_diff": diff,
                 "debrief": debrief,
+                "feedback": feedback,
                 "prism": {
                     "choice": eval_result.get("prism_choice"),
                     "prob": eval_result.get("prism_prob"),
@@ -975,20 +993,35 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 poster = _recover_poster(conn, settings, run["poster_id"], body.poster_token)
                 if poster is None:
                     raise HTTPException(status_code=404, detail="Poster not found")
-                current_hash = compute_rule_hash(
-                    {
-                        "hazards": poster.get("hazards") or [],
-                        "critical_dos": poster.get("critical_dos") or [],
-                        "critical_donts": poster.get("critical_donts") or [],
-                    }
+                rules = {
+                    "hazards": poster.get("hazards") or [],
+                    "critical_dos": poster.get("critical_dos") or [],
+                    "critical_donts": poster.get("critical_donts") or [],
+                }
+                current_hash = compute_rule_hash(rules)
+                feedback = build_feedback(
+                    verdict="TIMED_OUT",
+                    rules=rules,
+                    final_action_text="",
+                    block_hits=[],
+                    drill_id=None,
+                    is_custom=True,
                 )
-                debrief_text = _custom_debrief_text("TIMED_OUT", poster, [])
             else:
                 drill = get_drill(run.get("drill_id") or "")
                 if drill is None:
                     raise HTTPException(status_code=404, detail="Drill not found")
+                rules = drill.rules
                 current_hash = drill.rule_hash
-                debrief_text = drill.debrief_text("TIMED_OUT", "en-IN")
+                feedback = build_feedback(
+                    verdict="TIMED_OUT",
+                    rules=rules,
+                    final_action_text="",
+                    block_hits=[],
+                    drill_id=drill.id,
+                    is_custom=False,
+                )
+            debrief_text = feedback["spoken_text"]
             try:
                 updated = db.mark_timeout_atomic(
                     conn,
@@ -999,10 +1032,40 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 )
             except db.ConflictError as exc:
                 raise HTTPException(status_code=409, detail=str(exc)) from exc
+            language_code = body.language_code or "en-IN"
+            debrief: dict[str, Any] = {
+                "text": debrief_text,
+                "audio_url": None,
+                "translated": False,
+                "ttfa_ms": None,
+            }
+            try:
+                speaker = None
+                if drill is not None:
+                    voice_set = drill.voices.get(language_code) or drill.voices.get("en-IN")
+                    speaker = voice_set.debrief if voice_set else None
+                debrief = await app.state.debrief.generate_debrief(
+                    english_text=feedback["spoken_text"],
+                    language_code=language_code,
+                    speaker=speaker,
+                    cache_dir=settings.cache_dir,
+                    local_text=feedback["spoken_text"],
+                )
+            except Exception as exc:  # noqa: BLE001
+                debrief["error"] = settings.sanitize(str(exc))
+            feedback = {
+                **feedback,
+                "text": debrief.get("text") or feedback["spoken_text"],
+                "audio_url": debrief.get("audio_url"),
+                "translated": bool(debrief.get("translated")),
+                "ttfa_ms": debrief.get("ttfa_ms"),
+                "language_code": language_code,
+            }
             return {
                 "run_id": run_id,
                 "verdict": "TIMED_OUT",
-                "debrief": {"text": debrief_text, "audio_url": None},
+                "debrief": debrief,
+                "feedback": feedback,
                 "rule_hash": current_hash,
                 "run": updated,
             }

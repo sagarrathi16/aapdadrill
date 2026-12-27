@@ -405,9 +405,7 @@ export function PosterVerify({
             <div className="success-banner">
               <CheckCircleIcon size={17} />
               <div>
-                <strong>SOP verified.</strong> Rule hash{" "}
-                <span className="mono">{poster.rule_hash?.slice(0, 12)}…</span> · verified by{" "}
-                {poster.verified_by ?? "trainee"}. The 60-second drill is unlocked.
+                <strong>SOP verified.</strong> The 60-second drill is unlocked.
                 {startError ? <div style={{ marginTop: 6, color: "#ffc2c2" }}>{startError}</div> : null}
               </div>
             </div>
@@ -462,23 +460,6 @@ export function PosterVerify({
           )}
 
           <div className="confirm-box">
-            <div className="verify-mode" role="group" aria-label="Verification role">
-              <button
-                type="button"
-                className={`mode-option ${verifiedBy === "trainee" ? "active" : ""}`}
-                onClick={() => setVerifiedBy("trainee")}
-              >
-                Verify as trainee
-              </button>
-              <button
-                type="button"
-                className={`mode-option ${verifiedBy === "coordinator" ? "active" : ""}`}
-                onClick={() => setVerifiedBy("coordinator")}
-              >
-                Verify as coordinator
-              </button>
-            </div>
-
             <label className="checkbox-row">
               <input
                 type="checkbox"
@@ -490,21 +471,6 @@ export function PosterVerify({
                 what is printed. I understand this is a training simulation only.
               </span>
             </label>
-
-            {verifiedBy === "coordinator" ? (
-              <div className="pin-row">
-                <label htmlFor="coordinator-pin">Coordinator PIN</label>
-                <input
-                  id="coordinator-pin"
-                  className="text-input"
-                  type="password"
-                  value={pin}
-                  onChange={(event) => setPin(event.target.value)}
-                  placeholder="Enter coordinator PIN"
-                  autoComplete="off"
-                />
-              </div>
-            ) : null}
 
             {error ? (
               <div className="error-banner" role="alert">
@@ -528,8 +494,42 @@ export function PosterVerify({
                 {verifying ? <span className="spinner" /> : <ShieldCheckIcon size={15} />}
                 {verifying ? "Verifying SOP…" : "Confirm & Verify SOP"}
               </button>
+            </div>
+
+            <details className="coordinator-details">
+              <summary>Coordinator details</summary>
+              <div className="verify-mode" role="group" aria-label="Verification role">
+                <button
+                  type="button"
+                  className={`mode-option ${verifiedBy === "trainee" ? "active" : ""}`}
+                  onClick={() => setVerifiedBy("trainee")}
+                >
+                  Verify as trainee
+                </button>
+                <button
+                  type="button"
+                  className={`mode-option ${verifiedBy === "coordinator" ? "active" : ""}`}
+                  onClick={() => setVerifiedBy("coordinator")}
+                >
+                  Verify as coordinator
+                </button>
+              </div>
+              {verifiedBy === "coordinator" ? (
+                <div className="pin-row">
+                  <label htmlFor="coordinator-pin">Coordinator PIN</label>
+                  <input
+                    id="coordinator-pin"
+                    className="text-input"
+                    type="password"
+                    value={pin}
+                    onChange={(event) => setPin(event.target.value)}
+                    placeholder="Enter coordinator PIN"
+                    autoComplete="off"
+                  />
+                </div>
+              ) : null}
               <button
-                className="btn btn-secondary"
+                className="btn btn-secondary btn-sm"
                 onClick={handleCoordinatorSave}
                 disabled={saving || verifying || !pin.trim()}
                 title="Requires coordinator PIN"
@@ -537,11 +537,11 @@ export function PosterVerify({
                 {saving ? <span className="spinner" /> : <LockIcon size={15} />}
                 {saving ? "Saving…" : "Coordinator: save edits"}
               </button>
-            </div>
-            <div className="ptt-hint" style={{ textAlign: "left", marginTop: 10 }}>
-              <strong>Gate:</strong> verifying hashes the final rules (SHA-256). If the rules change after a
-              drill starts, the old run is rejected with a conflict.
-            </div>
+              <div className="ptt-hint" style={{ textAlign: "left", marginTop: 10 }}>
+                <strong>Gate:</strong> verifying hashes the final rules (SHA-256). If the rules change after
+                a drill starts, the old run is rejected with a conflict.
+              </div>
+            </details>
           </div>
         </div>
       </div>

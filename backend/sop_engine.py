@@ -49,6 +49,7 @@ class BlockRule:
     hazard_tags: tuple[str, ...]
     patterns: tuple[re.Pattern[str], ...]
     explanation: str
+    hint: str
 
 
 def _rx(pattern: str) -> re.Pattern[str]:
@@ -65,6 +66,7 @@ BLOCK_RULES: tuple[BlockRule, ...] = (
             _rx(WATER_WORDS),
         ),
         explanation="Never pour water on a grease or oil fire — it causes a fireball. Turn off the stove and cover the pan with a metal lid.",
+        hint="What should you switch off first, and what should you cover the pan with instead of water?",
     ),
     BlockRule(
         id="water_on_electrical",
@@ -75,6 +77,7 @@ BLOCK_RULES: tuple[BlockRule, ...] = (
             _rx(WATER_WORDS),
         ),
         explanation="Never pour water on an electrical fire or panel — water conducts electricity. Switch off the main breaker from a dry distance and use a CO2 extinguisher.",
+        hint="What should you switch off from a dry distance, and what should you never pour on an electrical fire?",
     ),
     BlockRule(
         id="touch_live_wire",
@@ -85,6 +88,7 @@ BLOCK_RULES: tuple[BlockRule, ...] = (
             _rx(r"(?:bare hand|wet hand|gila haath|geele haath|गीला हाथ|खाली हाथ|நனைந்த கை|ভেজা হাত)"),
         ),
         explanation="Never touch an electrical panel or bare wires, especially with wet hands. Switch off the main breaker from a dry, safe distance.",
+        hint="What should you switch off before going near the panel, and what should you never touch?",
     ),
     BlockRule(
         id="give_water_choking",
@@ -94,6 +98,7 @@ BLOCK_RULES: tuple[BlockRule, ...] = (
             _rx(rf"(?:{WATER_WORDS}|food|khana|खाना)[^.!?।]{{0,25}}{GIVE_VERBS}"),
         ),
         explanation="Never give water or food to a choking person. Give five firm back blows and call 112.",
+        hint="What should you do to their back to help clear the airway?",
     ),
     BlockRule(
         id="carry_burning_pan",
@@ -103,6 +108,7 @@ BLOCK_RULES: tuple[BlockRule, ...] = (
             _rx(rf"{PAN_WORDS}[^.!?।]{{0,25}}(?:carry|take outside|move|bahar|बाहर|வெளியே|বাইরে)"),
         ),
         explanation="Never carry a burning pan — hot oil can spill and spread the fire. Turn off the stove and cover it with a metal lid.",
+        hint="What should you do to the stove and the pan instead of moving it?",
     ),
 )
 
@@ -164,6 +170,7 @@ def check_critical_donts(
                     "rule_id": rule.id,
                     "matched_text": matched,
                     "explanation": rule.explanation,
+                    "hint": rule.hint,
                 }
             )
     return hits
@@ -271,6 +278,21 @@ def _rule_matches_action(
             hits += 1
     threshold = max(min_hits, math.ceil(len(words) * threshold_ratio))
     return hits >= threshold
+
+
+def match_critical_dos(action_text: str, rules: dict[str, Any]) -> dict[str, list[str]]:
+    """Return which critical Do's the action matched and which it missed."""
+    action = (action_text or "").strip()
+    action_lower = action.lower()
+    action_tokens = set(_tokens(action))
+    canonical = canonical_rules(rules)
+    matched = [
+        d
+        for d in canonical["critical_dos"]
+        if _rule_matches_action(d, action_lower, action_tokens, threshold_ratio=0.4, min_hits=1)
+    ]
+    missing = [d for d in canonical["critical_dos"] if d not in matched]
+    return {"matched": matched, "missing": missing}
 
 
 def deterministic_score(

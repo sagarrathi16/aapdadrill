@@ -142,10 +142,12 @@ export async function timeoutDrill(
   ruleHash: string,
   runToken?: string | null,
   posterToken?: string | null,
+  languageCode?: string,
 ): Promise<{
   run_id: string;
   verdict: string;
-  debrief: { text: string; audio_url: string | null };
+  debrief: { text: string; audio_url: string | null; translated?: boolean; ttfa_ms?: number | null };
+  feedback?: import("./types").Feedback;
 }> {
   return request(`/api/drills/${runId}/timeout`, {
     method: "POST",
@@ -154,6 +156,7 @@ export async function timeoutDrill(
       rule_hash: ruleHash,
       run_token: runToken ?? null,
       poster_token: posterToken ?? null,
+      language_code: languageCode ?? null,
     }),
   });
 }
