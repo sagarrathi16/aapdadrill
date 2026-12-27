@@ -46,6 +46,7 @@ The product is built around one contrast: **Sarvam's latest TTS model** shouts, 
 - **Deterministic safety:** Sarvam Prism classifies the cleaned action against the verified SOP, then a Python `critical_donts` blocklist (`water_on_grease_fire`, `water_on_electrical`, `touch_live_wire`, `give_water_choking`, `carry_burning_pan`) always overrides the LLM.
 - **Human SOP verify gate:** custom posters start `UNVERIFIED`; `POST /api/posters/{id}/verify` requires explicit confirmation and a non-empty Do/Don't list, hashes the final rules with SHA-256, and locks the run to that `rule_hash`. Unverified, stale, or duplicate submissions return `409`; coordinator edits require a PIN (`403` otherwise).
 - **Multilingual drills + spoken coaching:** Mayura translates the coach feedback across the 11-language allowlist (`ur-IN` explicitly rejected). The 4 `suspense` languages (`hi/en/ta/bn`) use Sarvam's latest TTS model; the other 7 (`te/gu/kn/ml/mr/pa/od`) ship pre-audited Bulbul v4 Flash fallback audio (alert-only panic + calm compare voice) and a visible fallback notice in the drill UI.
+- **Poster-aware coaching:** built-in drills use pre-audited hints; custom posters derive the unsafe/almost/timeout coach text from the poster's own verified hazards, Do's, and Don'ts, so unknown posters work without hardcoded drill copy.
 - **Beta Feedback Lab:** footer modal for judges with `[COUGH]` multi-take yield, raw clipping matrix, Dictate recovery cards, Prism/Extract/Mayura probes, regional parity table, append-only audit rows, and one-click `BETA_FEEDBACK.md` export.
 - **Keyless offline boot:** `AAPDA_OFFLINE_FALLBACK=true` serves pre-audited drills, captured Extract crops, compare-voices playback, and browser speech / 1-tap actions with no API key.
 
@@ -182,7 +183,7 @@ The repo is configured for Vercel's FastAPI runtime (`pyproject.toml` + `vercel.
 
 ## Verification
 
-- **Backend:** `72 passed` in `pytest -q` covering audio DSP, SOP blocklist, Dictate diff/fallback, Prism override/threshold, NDA guard, API safety (`409` unverified/stale/duplicate, `403` PIN, `413` > 30 s), offline flow, Extract, TTS, feedback, spoken coach/hints/session-end, alert-only prompts, 11-language fallback packs, and Vercel frontend serving.
+- **Backend:** `81 passed` in `pytest -q` covering audio DSP, SOP blocklist, Dictate diff/fallback, Prism override/threshold, NDA guard, API safety (`409` unverified/stale/duplicate, `403` PIN, `413` > 30 s), offline flow, Extract, TTS, feedback, spoken coach/hints/session-end, poster-aware custom coaching, alert-only prompts, 11-language fallback packs, and Vercel frontend serving.
 - **Frontend:** `npm run build` succeeds (TypeScript strict + Vite production bundle); headless Chrome smoke tests passed `34/34` local flow checks and `37/37` theme/layout checks at 360/768/1440 across landing, alert-first drill, safe/partial/unsafe verdicts, spoken coach, Beta Lab, poster upload → verify gate → poster drill, and mobile overflow checks.
 - **Live deployment:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) tested end-to-end (drill start → respond → duplicate `409`, poster upload → verify → start → respond, audio, telemetry) in `LIVE` mode with Sarvam APIs; the keyless `OFFLINE_FALLBACK` path is covered by `pytest`. The 11-language fallback flow (Gujarati fallback notice, Gujarati panic clip, safe verdict + Mayura debrief, 360 px mobile) passed `15/15` headless Chrome checks on the live URL.
 - **NDA guard:** `scripts/nda_guard.py` passes with 0 leaks across source, docs, fixtures, compiled `frontend/dist/`, and git history.
@@ -217,7 +218,7 @@ backend/            FastAPI app, config, SQLite WAL, NumPy DSP, SOP engine, Sarv
 frontend/           React 19 + TypeScript + Vite SPA (served from frontend/dist)
 scripts/            NDA guard, poster generator, live spike, fixture builder, feedback exporter
 data/fixtures/      Mastered WAVs, drill metadata, poster images + Extract bbox fixtures
-tests/              pytest suite (72 tests)
+tests/              pytest suite (81 tests)
 docs/               PRD, architecture, execution plan, red-team review, spike results, screenshots
 BETA_FEEDBACK.md    Reproducible beta telemetry for Team Sarvam
 ```

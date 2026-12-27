@@ -168,9 +168,7 @@ def _public_drill(drill, settings: Settings) -> dict[str, Any]:
 
 def _custom_panic_text(poster: dict[str, Any]) -> str:
     hazard = (poster.get("hazards") or [poster.get("title") or "Emergency"])[0]
-    first_do = (poster.get("critical_dos") or ["Follow the safety poster"])[0]
-    text = f"<shout>Help! {hazard}!</shout> [COUGH] <fear>What do I do?!</fear> {first_do}."
-    return text[:360]
+    return f"<shout>Help! {hazard}!</shout> [COUGH] <fear>What do I do?!</fear>"[:360]
 
 
 def _custom_dispatcher_text(poster: dict[str, Any]) -> str:
@@ -180,18 +178,6 @@ def _custom_dispatcher_text(poster: dict[str, Any]) -> str:
     if first_dont:
         text += f" {first_dont}."
     return text[:360]
-
-
-def _custom_debrief_text(verdict: str, poster: dict[str, Any], block_hits: list[dict[str, Any]]) -> str:
-    first_do = (poster.get("critical_dos") or ["Follow the safety poster"])[0]
-    if verdict == "SAFE_CORRECT":
-        return f"Safe call. You followed the poster: {first_do}. In a real emergency, call 112."
-    if verdict == "CRITICAL_HAZARD":
-        explanation = block_hits[0]["explanation"] if block_hits else "That action is forbidden by the poster."
-        return f"Critical hazard. {explanation} Follow the poster: {first_do}. In a real emergency, call 112."
-    if verdict == "TIMED_OUT":
-        return f"Time ran out. Follow the poster: {first_do}. In a real emergency, call 112."
-    return f"Almost. You missed a critical step. Follow the poster: {first_do}. In a real emergency, call 112."
 
 
 def _seed_telemetry_from_fixtures(conn, settings: Settings) -> None:

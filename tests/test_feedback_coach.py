@@ -153,6 +153,163 @@ def test_respond_returns_spoken_feedback_and_session_end(client):
     assert "Hint:" in hazard_fb["spoken_text"]
 
 
+CUSTOM_RULES = {
+    "hazards": ["Burning oil in pan", "Heavy kitchen smoke"],
+    "critical_dos": [
+        "Turn off the stove and gas knob immediately",
+        "Cover the pan with a metal lid or metal tray to smother the fire",
+    ],
+    "critical_donts": [
+        "Do NOT pour water on a grease or oil fire",
+        "Do NOT use a glass lid or cloth to cover the pan",
+    ],
+}
+
+
+def test_custom_partial_feedback_uses_poster_counts_not_hardcoded_hint():
+    fb = build_feedback(
+        verdict="PARTIAL",
+        rules=CUSTOM_RULES,
+        final_action_text="Cover the pan with a metal lid",
+        block_hits=[],
+        drill_id=None,
+        is_custom=True,
+    )
+    assert fb["missing_steps"] == ["Turn off the stove and gas knob immediately"]
+    assert "2 critical steps" in fb["hint"]
+    assert "covered 1" in fb["hint"]
+    assert "Look at the verified poster" not in fb["hint"]
+    assert "Look at the verified poster" not in fb["spoken_text"]
+
+
+def test_custom_unsafe_feedback_quotes_poster_dont_and_hazard():
+    fb = build_feedback(
+        verdict="CRITICAL_HAZARD",
+        rules=CUSTOM_RULES,
+        final_action_text="Use a glass lid to cover the pan",
+        block_hits=[],
+        drill_id=None,
+        is_custom=True,
+    )
+    assert "The poster says:" in fb["spoken_text"]
+    assert "glass lid" in fb["spoken_text"]
+    assert "Burning oil in pan" in fb["hint"]
+    assert "Look at the verified poster" not in fb["spoken_text"]
+
+
+def test_custom_unsafe_blocklist_uses_poster_dont_not_drill_hint():
+    hits = check_critical_donts("Pour water on the burning oil pan", ["grease_fire"])
+    fb = build_feedback(
+        verdict="CRITICAL_HAZARD",
+        rules=CUSTOM_RULES,
+        final_action_text="Pour water on the burning oil pan",
+        block_hits=hits,
+        drill_id=None,
+        is_custom=True,
+    )
+    assert "The poster says: Do NOT pour water on a grease or oil fire." in fb["spoken_text"]
+    assert "cover the pan with a metal lid" not in fb["spoken_text"].lower()
+    assert "Burning oil in pan" in fb["hint"]
+
+
+def test_custom_timeout_feedback_uses_poster_hazard():
+    fb = build_feedback(
+        verdict="TIMED_OUT",
+        rules=CUSTOM_RULES,
+        final_action_text="",
+        block_hits=[],
+        drill_id=None,
+        is_custom=True,
+    )
+    assert "Burning oil in pan" in fb["hint"]
+    assert "Look at the verified poster" not in fb["spoken_text"]
+
+
+def test_custom_unsafe_without_matching_rule_uses_hazard_fallback():
+    fb = build_feedback(
+        verdict="CRITICAL_HAZARD",
+        rules={
+            "hazards": ["Chemical spill on floor"],
+            "critical_dos": ["Evacuate and call 112"],
+            "critical_donts": ["Do NOT touch the spill"],
+        },
+        final_action_text="Wipe it with a cloth",
+        block_hits=[],
+        drill_id=None,
+        is_custom=True,
+    )
+    assert "Chemical spill on floor" in fb["spoken_text"]
+    assert "Chemical spill on floor" in fb["hint"]
+
+
+def test_custom_panic_text_is_alert_only():
+    from backend.main import _custom_panic_text
+
+    text = _custom_panic_text(
+        {
+            "hazards": ["Burning oil in pan"],
+            "critical_dos": ["Turn off the stove and gas knob immediately"],
+        }
+    )
+    assert "Burning oil in pan" in text
+    assert "Turn off the stove" not in text
+
+
+def test_custom_poster_api_feedback_uses_poster_rules(client):
+    with open("data/fixtures/posters/grease_fire_poster.png", "rb") as handle:
+        upload = client.post(
+            "/api/posters/upload",
+            files={"file": ("grease_fire_poster.png", handle, "image/png")},
+            data={"language_code": "en-IN"},
+        )
+    poster = upload.json()["poster"]
+    verify = client.post(
+        f"/api/posters/{poster['id']}/verify",
+        json={
+            "hazards": poster["hazards"],
+            "critical_dos": poster["critical_dos"],
+            "critical_donts": poster["critical_donts"],
+            "verified_by": "trainee",
+            "confirmed": True,
+        },
+    )
+    assert verify.status_code == 200
+    start = client.post(f"/api/posters/{poster['id']}/start", json={})
+    run_id = start.json()["run_id"]
+    rule_hash = start.json()["rule_hash"]
+    unsafe = client.post(
+        f"/api/drills/{run_id}/respond",
+        json={
+            "rule_hash": rule_hash,
+            "action_text": "Pour water on the burning oil pan",
+            "response_time_ms": 900,
+            "language_code": "en-IN",
+        },
+    )
+    assert unsafe.status_code == 200
+    fb = unsafe.json()["feedback"]
+    assert "The poster says:" in fb["spoken_text"]
+    assert "Do NOT pour water" in fb["spoken_text"]
+    assert "Burning oil in pan" in fb["hint"]
+    assert "Look at the verified poster" not in fb["spoken_text"]
+
+    start2 = client.post(f"/api/posters/{poster['id']}/start", json={})
+    partial = client.post(
+        f"/api/drills/{start2.json()['run_id']}/respond",
+        json={
+            "rule_hash": start2.json()["rule_hash"],
+            "action_text": "Cover the pan with a metal lid",
+            "response_time_ms": 1200,
+            "language_code": "en-IN",
+        },
+    )
+    assert partial.status_code == 200
+    pfb = partial.json()["feedback"]
+    assert "4 critical steps" in pfb["hint"]
+    assert "covered 1" in pfb["hint"]
+    assert "Look at the verified poster" not in pfb["spoken_text"]
+
+
 def test_timeout_returns_spoken_feedback(client):
     start = client.post("/api/drills/choking/start", json={})
     run_id = start.json()["run_id"]

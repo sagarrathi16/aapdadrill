@@ -295,6 +295,25 @@ def match_critical_dos(action_text: str, rules: dict[str, Any]) -> dict[str, lis
     return {"matched": matched, "missing": missing}
 
 
+def match_critical_donts(action_text: str, rules: dict[str, Any]) -> dict[str, list[str]]:
+    """Return which of the poster's critical Don'ts the action matches.
+
+    Used for coaching text only (the verdict is already decided); the lenient
+    threshold lets us name the poster's own forbidden rule for unknown posters.
+    """
+    action = (action_text or "").strip()
+    action_lower = action.lower()
+    action_tokens = set(_tokens(action))
+    canonical = canonical_rules(rules)
+    matched = [
+        d
+        for d in canonical["critical_donts"]
+        if _rule_matches_action(d, action_lower, action_tokens, threshold_ratio=0.5, min_hits=1)
+    ]
+    missing = [d for d in canonical["critical_donts"] if d not in matched]
+    return {"matched": matched, "missing": missing}
+
+
 def deterministic_score(
     action_text: str,
     rules: dict[str, Any],
