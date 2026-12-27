@@ -6,7 +6,9 @@ when almost there, or give a guiding hint (not the full answer) when unsafe.
 
 Built-in drills use their pre-audited hints. Custom posters derive every hint
 and explanation from the poster's own verified rules, so unknown posters work
-without hardcoded drill text.
+without hardcoded drill text. When the deterministic matcher cannot map a noisy
+or paraphrased call to any rule, ``apply_ai_feedback`` merges a grounded
+Sarvam 105B fallback hint without changing the verdict.
 """
 from __future__ import annotations
 
@@ -62,6 +64,7 @@ def _custom_feedback(
     block_hits: list[dict[str, Any]],
     matched_dos: list[str],
     missing_dos: list[str],
+    matched_donts: list[str],
 ) -> dict[str, Any]:
     canonical = canonical_rules(rules)
     total_dos = len(canonical["critical_dos"])
@@ -78,6 +81,7 @@ def _custom_feedback(
             "hint": "",
             "matched_steps": matched_dos,
             "missing_steps": missing_dos,
+            "matched_donts": [],
             "session_complete": True,
             "next_action": "end",
         }
@@ -100,12 +104,12 @@ def _custom_feedback(
             "hint": hint,
             "matched_steps": matched_dos,
             "missing_steps": missing_dos,
+            "matched_donts": [],
             "session_complete": False,
             "next_action": "retry",
         }
 
     if verdict == "CRITICAL_HAZARD":
-        matched_donts = match_critical_donts(final_action_text, rules)["matched"]
         hazard = _pick_hazard(rules, final_action_text, *matched_donts)
         if matched_donts:
             why = f"The poster says: {matched_donts[0]}"
@@ -124,6 +128,7 @@ def _custom_feedback(
             "hint": hint,
             "matched_steps": matched_dos,
             "missing_steps": missing_dos,
+            "matched_donts": matched_donts,
             "session_complete": False,
             "next_action": "retry",
         }
@@ -135,6 +140,7 @@ def _custom_feedback(
         "hint": hint,
         "matched_steps": matched_dos,
         "missing_steps": missing_dos,
+        "matched_donts": [],
         "session_complete": False,
         "next_action": "retry",
     }
@@ -152,6 +158,7 @@ def build_feedback(
     matched = match_critical_dos(final_action_text, rules)
     matched_dos = matched["matched"]
     missing_dos = matched["missing"]
+    matched_donts = match_critical_donts(final_action_text, rules)["matched"]
 
     if is_custom:
         return _custom_feedback(
@@ -161,6 +168,7 @@ def build_feedback(
             block_hits=block_hits,
             matched_dos=matched_dos,
             missing_dos=missing_dos,
+            matched_donts=matched_donts,
         )
 
     if verdict == "SAFE_CORRECT":
@@ -175,6 +183,7 @@ def build_feedback(
             "hint": "",
             "matched_steps": matched_dos,
             "missing_steps": missing_dos,
+            "matched_donts": [],
             "session_complete": True,
             "next_action": "end",
         }
@@ -190,6 +199,7 @@ def build_feedback(
             "hint": hint,
             "matched_steps": matched_dos,
             "missing_steps": missing_dos,
+            "matched_donts": [],
             "session_complete": False,
             "next_action": "retry",
         }
@@ -206,6 +216,7 @@ def build_feedback(
             "hint": hint,
             "matched_steps": matched_dos,
             "missing_steps": missing_dos,
+            "matched_donts": matched_donts,
             "session_complete": False,
             "next_action": "retry",
         }
@@ -217,6 +228,63 @@ def build_feedback(
         "hint": hint,
         "matched_steps": matched_dos,
         "missing_steps": missing_dos,
+        "matched_donts": [],
         "session_complete": False,
         "next_action": "retry",
     }
+
+
+def apply_ai_feedback(
+    feedback: dict[str, Any],
+    ai: dict[str, Any],
+    rules: dict[str, Any],
+    verdict: str,
+) -> dict[str, Any]:
+    """Merge a grounded Sarvam 105B fallback hint without changing the verdict."""
+    allowed = canonical_rules(rules)["critical_dos"]
+    matched = [step for step in (ai.get("matched_steps") or []) if step in allowed]
+    missing = [step for step in allowed if step not in matched]
+    hint = str(ai.get("hint") or "").strip() or str(feedback.get("hint") or "")
+    why = str(ai.get("why") or "").strip()
+    updated = dict(feedback)
+    updated["matched_steps"] = matched
+    updated["missing_steps"] = missing
+    updated["source"] = "sarvam_105b_coach"
+
+    if verdict == "SAFE_CORRECT":
+        steps = _join_steps(matched) or why or "the critical steps"
+        updated["spoken_text"] = (
+            f"Safe call. You did the right thing: {steps}. "
+            "Session complete. In a real emergency, call 112."
+        )
+        updated["hint"] = ""
+        return updated
+
+    if verdict == "PARTIAL":
+        got = _join_steps(matched)
+        missed = _join_steps(missing)
+        if got and missed:
+            spoken = f"Almost. You got {got}. You missed {missed}. Hint: {hint}"
+        elif got:
+            spoken = f"Almost. You got {got}. Hint: {hint}"
+        else:
+            lead = why or "Your call did not match a critical step on the poster."
+            spoken = f"Almost. {lead} Hint: {hint}"
+        updated["spoken_text"] = spoken
+        updated["hint"] = hint
+        return updated
+
+    if verdict == "CRITICAL_HAZARD":
+        if why:
+            updated["spoken_text"] = f"That's unsafe. {_first_sentence(why)} Hint: {hint}"
+        elif hint:
+            existing = str(feedback.get("spoken_text") or "")
+            prefix = existing.split("Hint:")[0].strip()
+            updated["spoken_text"] = f"{prefix} Hint: {hint}".strip()
+        updated["hint"] = hint
+        return updated
+
+    if hint:
+        updated["spoken_text"] = f"Time ran out. Hint: {hint}"
+        updated["hint"] = hint
+    return updated

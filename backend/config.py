@@ -26,6 +26,7 @@ VISION_MODEL_ID = "sarvam-vision-v1"
 DICTATE_MODEL_ID = "dictate-v1-2026-11-05"
 MAYURA_MODEL_ID = "mayura:v1"
 SAARAS_MODEL_ID = "saaras:v4"
+COACH_MODEL_ID = "sarvam-105b-conversations"
 
 MAYURA_LANGUAGES: tuple[str, ...] = (
     "hi-IN",

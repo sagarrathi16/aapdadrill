@@ -47,6 +47,7 @@ The product is built around one contrast: **Sarvam's latest TTS model** shouts, 
 - **Human SOP verify gate:** custom posters start `UNVERIFIED`; `POST /api/posters/{id}/verify` requires explicit confirmation and a non-empty Do/Don't list, hashes the final rules with SHA-256, and locks the run to that `rule_hash`. Unverified, stale, or duplicate submissions return `409`; coordinator edits require a PIN (`403` otherwise).
 - **Multilingual drills + spoken coaching:** Mayura translates the coach feedback across the 11-language allowlist (`ur-IN` explicitly rejected). The 4 `suspense` languages (`hi/en/ta/bn`) use Sarvam's latest TTS model; the other 7 (`te/gu/kn/ml/mr/pa/od`) ship pre-audited Bulbul v4 Flash fallback audio (alert-only panic + calm compare voice) and a visible fallback notice in the drill UI.
 - **Poster-aware coaching:** built-in drills use pre-audited hints; custom posters derive the unsafe/almost/timeout coach text from the poster's own verified hazards, Do's, and Don'ts, so unknown posters work without hardcoded drill copy.
+- **AI fallback coach (secondary):** when a noisy or paraphrased call matches none of the poster's critical Do's, Sarvam 105B Conversations (`sarvam-105b-conversations`) maps the call to the poster's rules and writes a short grounded hint. It never changes the verdict; the deterministic blocklist and Prism stay primary, and the fallback is logged with its `request_id`.
 - **Beta Feedback Lab:** footer modal for judges with `[COUGH]` multi-take yield, raw clipping matrix, Dictate recovery cards, Prism/Extract/Mayura probes, regional parity table, append-only audit rows, and one-click `BETA_FEEDBACK.md` export.
 - **Keyless offline boot:** `AAPDA_OFFLINE_FALLBACK=true` serves pre-audited drills, captured Extract crops, compare-voices playback, and browser speech / 1-tap actions with no API key.
 
@@ -81,6 +82,7 @@ flowchart LR
     PRISM[Prism /v2/systemone]
     EXTRACT[Document AI Extract]
     MAYURA[Mayura translate]
+    COACH[105B Conversations fallback coach]
   end
 
   UI --> API
@@ -93,6 +95,7 @@ flowchart LR
   API --> PRISM
   API --> EXTRACT
   API --> MAYURA
+  API -. fallback only .-> COACH
 ```
 
 - **Runtime unit 1:** one Python `FastAPI` server (`uvicorn`) with SQLite WAL, NumPy DSP, and the deterministic SOP engine.
@@ -170,7 +173,7 @@ The repo is configured for Vercel's FastAPI runtime (`pyproject.toml` + `vercel.
 | `GET` | `/api/drills` · `/api/drills/{id}` | Pre-audited drills + audio clip metadata |
 | `POST` | `/api/sessions/new` | Rotate `session_id` without touching audit/telemetry |
 | `POST` | `/api/drills/{id}/start` | Create a run locked to the drill `rule_hash` |
-| `POST` | `/api/drills/{run_id}/respond` | JSON or multipart call → verdict + diff + spoken feedback |
+| `POST` | `/api/drills/{run_id}/respond` | JSON or multipart call → verdict + diff + spoken feedback (deterministic, 105B fallback when unmatched) |
 | `POST` | `/api/drills/{run_id}/timeout` | Mark a 60-second timeout + spoken hint |
 | `POST` | `/api/posters/upload` | Upload poster → live Extract or offline fixture |
 | `GET` | `/api/posters/{id}` · `/api/posters/{id}/image` | Poster state + image |
@@ -183,7 +186,7 @@ The repo is configured for Vercel's FastAPI runtime (`pyproject.toml` + `vercel.
 
 ## Verification
 
-- **Backend:** `81 passed` in `pytest -q` covering audio DSP, SOP blocklist, Dictate diff/fallback, Prism override/threshold, NDA guard, API safety (`409` unverified/stale/duplicate, `403` PIN, `413` > 30 s), offline flow, Extract, TTS, feedback, spoken coach/hints/session-end, poster-aware custom coaching, alert-only prompts, 11-language fallback packs, and Vercel frontend serving.
+- **Backend:** `93 passed` in `pytest -q` covering audio DSP, SOP blocklist, Dictate diff/fallback, Prism override/threshold, NDA guard, API safety (`409` unverified/stale/duplicate, `403` PIN, `413` > 30 s), offline flow, Extract, TTS, feedback, spoken coach/hints/session-end, poster-aware custom coaching, 105B fallback coach triggers/validation, alert-only prompts, 11-language fallback packs, and Vercel frontend serving.
 - **Frontend:** `npm run build` succeeds (TypeScript strict + Vite production bundle); headless Chrome smoke tests passed `34/34` local flow checks and `37/37` theme/layout checks at 360/768/1440 across landing, alert-first drill, safe/partial/unsafe verdicts, spoken coach, Beta Lab, poster upload → verify gate → poster drill, and mobile overflow checks.
 - **Live deployment:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) tested end-to-end (drill start → respond → duplicate `409`, poster upload → verify → start → respond, audio, telemetry) in `LIVE` mode with Sarvam APIs; the keyless `OFFLINE_FALLBACK` path is covered by `pytest`. The 11-language fallback flow (Gujarati fallback notice, Gujarati panic clip, safe verdict + Mayura debrief, 360 px mobile) passed `15/15` headless Chrome checks on the live URL.
 - **NDA guard:** `scripts/nda_guard.py` passes with 0 leaks across source, docs, fixtures, compiled `frontend/dist/`, and git history.
@@ -218,7 +221,7 @@ backend/            FastAPI app, config, SQLite WAL, NumPy DSP, SOP engine, Sarv
 frontend/           React 19 + TypeScript + Vite SPA (served from frontend/dist)
 scripts/            NDA guard, poster generator, live spike, fixture builder, feedback exporter
 data/fixtures/      Mastered WAVs, drill metadata, poster images + Extract bbox fixtures
-tests/              pytest suite (81 tests)
+tests/              pytest suite (93 tests)
 docs/               PRD, architecture, execution plan, red-team review, spike results, screenshots
 BETA_FEEDBACK.md    Reproducible beta telemetry for Team Sarvam
 ```

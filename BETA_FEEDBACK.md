@@ -146,6 +146,7 @@
 ## 9. Safety, Tests & Reproducibility
 
 - Deterministic `critical_donts` blocklist (`water_on_grease_fire`, `water_on_electrical`, `touch_live_wire`, `give_water_choking`, `carry_burning_pan`) always overrides Prism/LLM output.
+- Secondary AI fallback: when a noisy or paraphrased call matches none of the poster's critical Do's, `sarvam-105b-conversations` maps the call to the poster's rules and writes a short grounded hint; it never changes the verdict and is logged with its `request_id`.
 - Custom posters require `UNVERIFIED -> VERIFIED` human confirmation with SHA-256 `rule_hash` TOCTOU lock (`409` on unverified/stale/duplicate), Coordinator PIN (`403`), append-only `drill_audit`/`beta_telemetry`, and visible *"Training simulation only — Dial 112"* notice.
 - `scripts/nda_guard.py` checks source, docs, fixtures, compiled `frontend/dist/`, and git history for confidential preview identifiers.
 

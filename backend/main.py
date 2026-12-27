@@ -26,7 +26,8 @@ from backend.config import (
     get_settings,
 )
 from backend.drills import DRILLS, get_drill
-from backend.feedback_coach import build_feedback
+from backend.feedback_coach import apply_ai_feedback, build_feedback
+from backend.sarvam_coach import SarvamCoach
 from backend.sarvam_debrief import DEFAULT_FLASH_SPEAKERS, SarvamDebrief
 from backend.sarvam_dictate import ClipTooLongError, compute_backtrack_diff, dictate_audio
 from backend.sarvam_extract import (
@@ -343,6 +344,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.prism = SarvamPrism(settings=settings, client=shared_client)
         app.state.extract = SarvamExtract(settings=settings, client=shared_client)
         app.state.debrief = SarvamDebrief(settings=settings, client=shared_client)
+        app.state.coach = SarvamCoach(settings=settings, client=shared_client)
         conn = db.connect(settings.db_path)
         try:
             _seed_telemetry_from_fixtures(conn, settings)
@@ -351,7 +353,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
-            for service in (app.state.tts, app.state.prism, app.state.extract, app.state.debrief):
+            for service in (app.state.tts, app.state.prism, app.state.extract, app.state.debrief, app.state.coach):
                 try:
                     await service.aclose()
                 except Exception:  # noqa: BLE001
@@ -851,6 +853,51 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 drill_id=drill.id if drill is not None else None,
                 is_custom=poster is not None,
             )
+            coach_meta: dict[str, Any] = {"source": "deterministic"}
+            ai_telemetry: dict[str, Any] | None = None
+            needs_coach = bool(settings.use_live) and (
+                (verdict in {"SAFE_CORRECT", "PARTIAL"} and not feedback["matched_steps"])
+                or (
+                    verdict == "CRITICAL_HAZARD"
+                    and not feedback["matched_donts"]
+                    and not (eval_result.get("block_hits") or [])
+                )
+            )
+            if needs_coach:
+                try:
+                    ai = await app.state.coach.coach(
+                        rules=rules,
+                        action_text=eval_result.get("final_action_text") or cleaned,
+                        verdict=verdict,
+                        block_hits=eval_result.get("block_hits") or [],
+                        deterministic_hint=feedback["hint"],
+                        language_code=payload["language_code"],
+                    )
+                    feedback = apply_ai_feedback(feedback, ai, rules, verdict)
+                    coach_meta = {
+                        "source": "sarvam_105b_coach",
+                        "request_id": ai.get("request_id"),
+                        "latency_ms": ai.get("latency_ms"),
+                        "model": ai.get("model"),
+                    }
+                    ai_telemetry = {
+                        "model_slot": "coach_fallback",
+                        "language_code": payload["language_code"],
+                        "prompt_text": (eval_result.get("final_action_text") or cleaned)[:500],
+                        "request_id": ai.get("request_id"),
+                        "ttfa_ms": ai.get("latency_ms"),
+                        "extra_json": {
+                            "verdict": verdict,
+                            "hint": feedback["hint"],
+                            "why": ai.get("why"),
+                            "matched_steps": feedback["matched_steps"],
+                            "missing_steps": feedback["missing_steps"],
+                            "usage": ai.get("usage"),
+                        },
+                    }
+                except Exception as exc:  # noqa: BLE001
+                    coach_meta = {"source": "deterministic", "error": settings.sanitize(str(exc))}
+            feedback = {**feedback, "coach": coach_meta, "source": coach_meta.get("source", "deterministic")}
             debrief_text = feedback["spoken_text"]
             update_fields = {
                 "response_time_ms": payload["response_time_ms"],
@@ -884,6 +931,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                             "deterministic_block_hit": bool(eval_result.get("deterministic_block_hit")),
                             "prism_choice": eval_result.get("prism_choice"),
                             "overridden_prism_choice": eval_result.get("overridden_prism_choice"),
+                            "coach": coach_meta,
                         },
                     },
                 )
@@ -900,6 +948,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     request_id=dictate_meta.get("request_id"),
                     extra_json=dictate_meta,
                 )
+            if ai_telemetry:
+                db.insert_telemetry(conn, **ai_telemetry)
             debrief: dict[str, Any] = {
                 "text": debrief_text,
                 "audio_url": None,
@@ -1048,6 +1098,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "translated": bool(debrief.get("translated")),
                 "ttfa_ms": debrief.get("ttfa_ms"),
                 "language_code": language_code,
+                "source": "deterministic",
+                "coach": {"source": "deterministic"},
             }
             return {
                 "run_id": run_id,
