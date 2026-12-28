@@ -190,6 +190,12 @@ def _custom_dispatcher_text(poster: dict[str, Any]) -> str:
     return text[:360]
 
 
+def _has_usable_extract(result: dict[str, Any]) -> bool:
+    if result.get("hazards") or result.get("critical_dos") or result.get("critical_donts"):
+        return True
+    return bool(poster_text_from_extract(result.get("raw_result"), result.get("raw_annotations")))
+
+
 def _seed_telemetry_from_fixtures(conn, settings: Settings) -> None:
     if db.count_rows(conn, "beta_telemetry") > 0:
         return
@@ -493,9 +499,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             else:
                 image_bytes = data
                 ext = Path(filename).suffix or ".png"
+            used_vision_infer = False
+            if used_live_extract and not _has_usable_extract(extract_result):
+                try:
+                    vision = await app.state.extract.infer_from_image(data, filename, language_code)
+                    if vision.get("hazards") or vision.get("critical_dos") or vision.get("critical_donts"):
+                        vision["extract_meta"] = {
+                            **(vision.get("extract_meta") or {}),
+                            "first_pass": extract_result.get("extract_meta") or {},
+                        }
+                        extract_result = vision
+                        used_vision_infer = True
+                except Exception as exc:  # noqa: BLE001
+                    meta = dict(extract_result.get("extract_meta") or {})
+                    meta["vision_infer_error"] = settings.sanitize(str(exc))
+                    extract_result["extract_meta"] = meta
             extracted_dos = list(extract_result.get("critical_dos") or [])
             extracted_donts = list(extract_result.get("critical_donts") or [])
-            needs_reasoning = (
+            needs_reasoning = used_vision_infer or (
                 not extracted_dos
                 or not extracted_donts
                 or any(not has_negation(item) for item in extracted_donts)

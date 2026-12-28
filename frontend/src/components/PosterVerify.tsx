@@ -425,8 +425,8 @@ export function PosterVerify({
               <AlertTriangleIcon size={17} />
               <div>
                 <strong>AI-suggested rules:</strong> the poster did not clearly list Do&apos;s and
-                Don&apos;ts, so Sarvam 105B reasoned them from the poster text. Check every rule
-                against the printed poster before confirming.
+                Don&apos;ts, so Sarvam&apos;s vision model read the image and Sarvam 105B reasoned
+                the rules and hints. Check every rule against the poster before confirming.
               </div>
             </div>
           ) : null}

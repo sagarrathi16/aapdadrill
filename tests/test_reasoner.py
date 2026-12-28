@@ -7,6 +7,7 @@ from dataclasses import replace
 import pytest
 
 from backend.config import get_settings
+from backend.sarvam_extract import SarvamExtract
 from backend.sarvam_reasoner import (
     ReasonerUnavailableError,
     SarvamRuleReasoner,
@@ -37,6 +38,56 @@ class FakeHttpClient:
     async def post(self, url, json=None):
         self.calls.append({"url": url, "json": json})
         return self.response
+
+
+class FakeExtractHttpClient:
+    def __init__(self, submit_payload, results_payload):
+        self.submit_payload = submit_payload
+        self.results_payload = results_payload
+        self.calls = []
+
+    async def post(self, url, data=None, files=None):
+        self.calls.append({"url": url, "data": data, "files": files})
+        return FakeResponse(self.submit_payload, 201)
+
+    async def get(self, url):
+        if "/status" in url:
+            return FakeResponse({"status": "completed"})
+        if "/results" in url:
+            return FakeResponse(self.results_payload)
+        return FakeResponse({}, 404)
+
+
+def test_infer_from_image_normalizes_vision_result():
+    submit = {"job_id": "job-vision-1", "status": "completed"}
+    results = {
+        "result": {
+            "poster_title": None,
+            "scene_description": None,
+            "hazards": ["fire in a pan"],
+            "critical_dos": ["Cover the fire with a lid"],
+            "critical_donts": ["Do NOT use water to put out a grease fire"],
+        },
+        "annotations": {
+            "hazards": [
+                {
+                    "confidence": 0.9,
+                    "sources": [{"page_num": 1, "bbox_norm": [0.2, 0.3, 0.6, 0.5]}],
+                }
+            ]
+        },
+    }
+    http = FakeExtractHttpClient(submit, results)
+    extract = SarvamExtract(settings=_live_settings(), client=http)
+    result = asyncio.run(extract.infer_from_image(b"fake-image", "textless.png", "en-IN"))
+    assert result["title"] == "Fire in a pan"
+    assert result["hazards"] == ["fire in a pan"]
+    assert result["critical_dos"] == ["Cover the fire with a lid"]
+    assert result["critical_donts"] == ["Do NOT use water to put out a grease fire"]
+    assert result["extract_meta"]["source"] == "document_ai_vision_infer"
+    assert result["extract_meta"]["job_id"] == "job-vision-1"
+    assert len(result["bbox_regions"]) == 1
+    assert http.calls[0]["url"] == "/doc-ai/v1/job/extract"
 
 
 def _live_settings():
@@ -289,6 +340,11 @@ def _mock_live_poster_services(live_client, prism_choice="needs_clarification"):
         return {"text": kwargs.get("local_text") or "stub", "audio_url": None, "translated": False, "ttfa_ms": None}
 
     live_client.app.state.extract.extract = fake_extract
+
+    async def fail_vision(*args, **kwargs):
+        raise AssertionError("vision infer should not run when text extract has usable content")
+
+    live_client.app.state.extract.infer_from_image = fail_vision
     live_client.app.state.tts.synthesize = fake_tts
     live_client.app.state.prism.evaluate = fake_prism
     live_client.app.state.debrief.generate_debrief = fake_debrief
@@ -461,3 +517,94 @@ def test_upload_reasons_when_extracted_donts_lack_negation(live_client):
     assert all("not" in item.lower() or "never" in item.lower() for item in poster["critical_donts"])
     assert "Turn off the stove and gas knob immediately" in poster["critical_dos"]
     assert "Do NOT pour water on a grease or oil fire" in poster["critical_donts"]
+
+
+def test_upload_uses_vision_infer_for_textless_poster(live_client):
+    _mock_live_poster_services(live_client)
+
+    async def empty_extract(image_bytes, filename="poster.png", language="en-IN"):
+        return {
+            "ok": True,
+            "job_id": "job-empty-text",
+            "status": "completed",
+            "elapsed_s": 5.0,
+            "polls": 1,
+            "title": "Uploaded Safety Poster",
+            "hazards": [],
+            "critical_dos": [],
+            "critical_donts": [],
+            "bbox_regions": [],
+            "negation_warnings": [],
+            "raw_result": {"poster_title": None, "hazards": [], "critical_dos": [], "critical_donts": []},
+            "raw_annotations": {},
+            "extract_meta": {"source": "document_ai_extract", "model": "sarvam-vision-v1", "job_id": "job-empty-text"},
+        }
+
+    vision_calls = []
+
+    async def vision_infer(image_bytes, filename="poster.png", language="en-IN"):
+        vision_calls.append({"filename": filename, "language": language})
+        return {
+            "ok": True,
+            "job_id": "job-vision-1",
+            "status": "completed",
+            "elapsed_s": 11.0,
+            "polls": 2,
+            "title": "Fire in a pan",
+            "scene_description": "",
+            "hazards": ["fire in a pan"],
+            "critical_dos": ["Cover the fire with a lid"],
+            "critical_donts": ["Do NOT use water to put out a grease fire"],
+            "bbox_regions": [],
+            "negation_warnings": [],
+            "raw_result": {
+                "hazards": ["fire in a pan"],
+                "critical_dos": ["Cover the fire with a lid"],
+                "critical_donts": ["Do NOT use water to put out a grease fire"],
+            },
+            "raw_annotations": {},
+            "extract_meta": {
+                "source": "document_ai_vision_infer",
+                "model": "sarvam-vision-v1",
+                "job_id": "job-vision-1",
+            },
+        }
+
+    live_client.app.state.extract.extract = empty_extract
+    live_client.app.state.extract.infer_from_image = vision_infer
+    fake_reasoner = FakeReasoner(
+        {
+            "ok": True,
+            "hazards": ["fire in a pan"],
+            "critical_dos": ["Turn off the stove immediately", "Cover the fire with a lid"],
+            "critical_donts": ["Do NOT use water to put out a grease fire"],
+            "hints": [
+                {"rule": "Turn off the stove immediately", "hint": "What should you switch off first?"},
+                {"rule": "Cover the fire with a lid", "hint": "What should you cover the pan with?"},
+            ],
+            "latency_ms": 900.0,
+            "request_id": "req-reasoner-vision-1",
+            "model": "sarvam-105b-conversations",
+            "source": "sarvam_105b_reasoner",
+        }
+    )
+    live_client.app.state.reasoner = fake_reasoner
+
+    with open(POSTER_PATH, "rb") as handle:
+        upload = live_client.post(
+            "/api/posters/upload",
+            files={"file": ("textless_poster.png", handle, "image/png")},
+            data={"language_code": "en-IN"},
+        )
+    assert upload.status_code == 200, upload.text
+    poster = upload.json()["poster"]
+    assert len(vision_calls) == 1
+    assert len(fake_reasoner.calls) == 1
+    assert poster["title"] == "Fire in a pan"
+    assert poster["extract_meta"]["source"] == "document_ai_vision_infer"
+    assert poster["extract_meta"]["first_pass"]["job_id"] == "job-empty-text"
+    assert poster["reasoned_rules"]["request_id"] == "req-reasoner-vision-1"
+    assert "Turn off the stove immediately" in poster["critical_dos"]
+    assert "Cover the fire with a lid" in poster["critical_dos"]
+    assert "Do NOT use water to put out a grease fire" in poster["critical_donts"]
+    assert poster["status"] == "UNVERIFIED"

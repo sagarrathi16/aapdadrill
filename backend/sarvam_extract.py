@@ -37,6 +37,36 @@ EXTRACT_SCHEMA = {
     },
 }
 
+VISION_INFER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "poster_title": {
+            "type": "string",
+            "description": "A short descriptive title for the hazard shown, even if no title is printed.",
+        },
+        "scene_description": {
+            "type": "string",
+            "description": "Describe the scene, objects, people, actions, and symbols visible in the image, even if there is no text.",
+        },
+        "hazards": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Hazards visible in the image, even if not printed as text.",
+        },
+        "critical_dos": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Safe actions implied by the image, even if not printed as text.",
+        },
+        "critical_donts": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Forbidden actions implied by the image; start each with Do NOT or Never.",
+        },
+    },
+    "required": ["hazards", "critical_dos", "critical_donts"],
+}
+
 NEGATION_RE = re.compile(
     r"\b(?:not|never|no|don'?t|do not|avoid|forbid|prohibit|without)\b"
     r"|(?:नहीं|मत|ना|वर्जित|बिना|न करें)"
@@ -250,25 +280,11 @@ class SarvamExtract:
         if self._own_client:
             await self.client.aclose()
 
-    async def extract(
+    async def _run_job(
         self,
-        image_bytes: bytes,
-        filename: str = "poster.png",
-        language: str = "en-IN",
-    ) -> dict[str, Any]:
-        if not self.settings.use_live:
-            raise ExtractUnavailableError("Live Sarvam credentials are not configured")
-        mime = "application/pdf" if filename.lower().endswith(".pdf") else "image/png"
-        if filename.lower().endswith((".jpg", ".jpeg")):
-            mime = "image/jpeg"
-        files = [("file", (filename, image_bytes, mime))]
-        data = {
-            "schema": json.dumps(EXTRACT_SCHEMA, ensure_ascii=False),
-            "language": language,
-            "model": VISION_MODEL_ID,
-            "mode": "basic",
-            "output_format": "json",
-        }
+        data: dict[str, Any],
+        files: list[tuple[str, tuple[str, bytes, str]]],
+    ) -> tuple[str, str, float, int, dict[str, Any]]:
         start = time.perf_counter()
         try:
             resp = await self.client.post(EXTRACT_PATH, data=data, files=files)
@@ -303,7 +319,32 @@ class SarvamExtract:
         res_resp = await self.client.get(f"/doc-ai/v1/job/{job_id}/results")
         if res_resp.status_code != 200:
             raise ExtractUnavailableError(f"Extract results HTTP {res_resp.status_code}")
-        body = res_resp.json()
+        return job_id, status, elapsed_s, polls, res_resp.json()
+
+    def _file_parts(self, image_bytes: bytes, filename: str) -> list[tuple[str, tuple[str, bytes, str]]]:
+        mime = "application/pdf" if filename.lower().endswith(".pdf") else "image/png"
+        if filename.lower().endswith((".jpg", ".jpeg")):
+            mime = "image/jpeg"
+        return [("file", (filename, image_bytes, mime))]
+
+    async def extract(
+        self,
+        image_bytes: bytes,
+        filename: str = "poster.png",
+        language: str = "en-IN",
+    ) -> dict[str, Any]:
+        if not self.settings.use_live:
+            raise ExtractUnavailableError("Live Sarvam credentials are not configured")
+        data = {
+            "schema": json.dumps(EXTRACT_SCHEMA, ensure_ascii=False),
+            "language": language,
+            "model": VISION_MODEL_ID,
+            "mode": "basic",
+            "output_format": "json",
+        }
+        job_id, status, elapsed_s, polls, body = await self._run_job(
+            data, self._file_parts(image_bytes, filename)
+        )
         normalized = normalize_extract_result(body.get("result"))
         regions = parse_extract_regions(body.get("annotations"), body.get("result"))
         warnings = build_negation_warnings(
@@ -325,6 +366,64 @@ class SarvamExtract:
             "raw_annotations": body.get("annotations"),
             "extract_meta": {
                 "source": "document_ai_extract",
+                "model": VISION_MODEL_ID,
+                "job_id": job_id,
+                "status": status,
+                "elapsed_s": elapsed_s,
+            },
+        }
+
+    async def infer_from_image(
+        self,
+        image_bytes: bytes,
+        filename: str = "poster.png",
+        language: str = "en-IN",
+    ) -> dict[str, Any]:
+        """Second vision pass for posters with no readable text: infer rules from the image."""
+        if not self.settings.use_live:
+            raise ExtractUnavailableError("Live Sarvam credentials are not configured")
+        data = {
+            "schema": json.dumps(VISION_INFER_SCHEMA, ensure_ascii=False),
+            "language": language,
+            "model": VISION_MODEL_ID,
+            "mode": "basic",
+            "output_format": "json",
+        }
+        job_id, status, elapsed_s, polls, body = await self._run_job(
+            data, self._file_parts(image_bytes, filename)
+        )
+        result = body.get("result") if isinstance(body.get("result"), dict) else {}
+        hazards = _as_text_list(result.get("hazards"))
+        dos = _as_text_list(result.get("critical_dos"))
+        donts = _as_text_list(result.get("critical_donts"))
+        title = result.get("poster_title") or result.get("title") or ""
+        if isinstance(title, dict):
+            title = title.get("value") or title.get("text") or ""
+        title = str(title or "").strip()
+        if not title:
+            title = hazards[0].strip().capitalize() if hazards else "Uploaded Safety Poster"
+        scene = result.get("scene_description") or ""
+        if isinstance(scene, dict):
+            scene = scene.get("value") or scene.get("text") or ""
+        regions = parse_extract_regions(body.get("annotations"), result)
+        warnings = build_negation_warnings(hazards, dos, donts)
+        return {
+            "ok": True,
+            "job_id": job_id,
+            "status": status,
+            "elapsed_s": elapsed_s,
+            "polls": polls,
+            "title": title,
+            "scene_description": str(scene or "").strip(),
+            "hazards": hazards,
+            "critical_dos": dos,
+            "critical_donts": donts,
+            "bbox_regions": regions,
+            "negation_warnings": warnings,
+            "raw_result": result,
+            "raw_annotations": body.get("annotations"),
+            "extract_meta": {
+                "source": "document_ai_vision_infer",
                 "model": VISION_MODEL_ID,
                 "job_id": job_id,
                 "status": status,
