@@ -23,6 +23,8 @@ def test_generate_beta_feedback_md_sections_and_no_secrets(offline_settings):
     assert "Raw `<shout>` Clipping Headroom Matrix" in md
     assert "Regional Suspense Parity" in md
     assert "Sarvam's latest TTS model" in md
+    assert "What we fixed" in md
+    assert "docs/BETA_SHIELD.md" in md
     if offline_settings.sarvam_tts_model:
         assert offline_settings.sarvam_tts_model not in md
     if offline_settings.sarvam_preview_docs_host:

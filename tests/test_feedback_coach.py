@@ -255,6 +255,22 @@ def test_custom_panic_text_is_alert_only():
     assert "Turn off the stove" not in text
 
 
+def test_custom_panic_text_shields_long_or_tagged_hazard():
+    from backend.main import _custom_panic_text
+
+    text = _custom_panic_text(
+        {
+            "hazards": ["<sarcasm>" + "Very long burning hazard description " * 30 + "</sarcasm>"],
+            "critical_dos": ["Turn off the stove"],
+        }
+    )
+    assert len(text) <= 360
+    assert text.startswith("<shout>Help! ")
+    assert text.endswith("</shout> [COUGH] <fear>What do I do?!</fear>")
+    assert "<sarcasm>" not in text
+    assert "Very long burning hazard description" in text
+
+
 def test_custom_poster_api_feedback_uses_poster_rules(client):
     with open("data/fixtures/posters/grease_fire_poster.png", "rb") as handle:
         upload = client.post(
