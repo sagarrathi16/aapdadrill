@@ -9,6 +9,7 @@ import {
   VolumeIcon,
   XCircleIcon,
 } from "./Icons";
+import { PanicCorrectionCard } from "./PanicCorrectionCard";
 
 interface Props {
   result: RespondResult;
@@ -80,7 +81,6 @@ export function VerdictCard({
   const spokenText = feedback?.text ?? result.debrief?.text ?? "";
   const hint = feedback?.hint ?? result.block_hits?.[0]?.hint ?? "";
   const missing = feedback?.missing_steps ?? [];
-  const said = result.final_action_text || result.cleaned_text || "";
 
   return (
     <section className={`verdict-card ${meta.cls}`} aria-live="polite">
@@ -98,12 +98,7 @@ export function VerdictCard({
       <h3 className="verdict-title">{meta.title}</h3>
       <p className="verdict-sub">{meta.sub}</p>
 
-      {result.verdict !== "TIMED_OUT" && said ? (
-        <div className="verdict-call">
-          <span>You said</span>
-          <p>{said}</p>
-        </div>
-      ) : null}
+      <PanicCorrectionCard result={result} />
 
       {spokenText ? (
         <div className="coach-box">
@@ -145,11 +140,11 @@ export function VerdictCard({
         <span className="compare-label">Compare voices</span>
         <button className="btn btn-secondary btn-sm" onClick={onPlayFlash}>
           {flashPlaying ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
-          {flashPlaying ? "Stop calm voice" : "Calm Flash voice"}
+          {flashPlaying ? "Stop flat baseline" : "Hear flat Bulbul v4 Flash"}
         </button>
         <button className="btn btn-secondary btn-sm" onClick={onPlayPanic}>
           {panicPlaying ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
-          {panicPlaying ? "Stop panic alert" : "Panic alert"}
+          {panicPlaying ? "Stop panic alert" : "Hear Sarvam's latest TTS model"}
         </button>
       </div>
 

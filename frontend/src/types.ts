@@ -62,6 +62,8 @@ export interface Drill {
   critical_donts: string[];
   secondary_dos: string[];
   actions: string[];
+  safe_actions?: string[];
+  unsafe_actions?: string[];
   rule_hash: string;
   audio: DrillAudioByLang;
   alert_prompts?: Record<string, string>;
@@ -144,6 +146,18 @@ export interface BlockHit {
   hint?: string;
 }
 
+export interface DictateMeta {
+  degraded?: string | null;
+  fallback_used?: string | null;
+  request_id?: string | null;
+  fallback_request_id?: string | null;
+  corrections?: Array<Record<string, unknown>> | null;
+  language_code?: string | null;
+  latency_ms?: number | null;
+  error?: string | null;
+  fallback?: string | null;
+}
+
 export interface Feedback {
   headline: string;
   spoken_text: string;
@@ -189,7 +203,7 @@ export interface RespondResult {
     overridden_choice: string | null;
     error: string | null;
   };
-  dictate: Record<string, unknown> | null;
+  dictate: DictateMeta | null;
   rule_hash: string;
   mode_used: string;
   disclaimer: string;

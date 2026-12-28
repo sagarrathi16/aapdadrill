@@ -47,6 +47,7 @@ class Drill:
     secondary_dos: tuple[str, ...]
     actions: tuple[str, ...]
     debriefs: dict[str, dict[str, str]]
+    unsafe_actions: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         object.__setattr__(
@@ -101,6 +102,8 @@ class Drill:
             "critical_donts": list(self.critical_donts),
             "secondary_dos": list(self.secondary_dos),
             "actions": list(self.actions),
+            "safe_actions": [a for a in self.actions if a not in self.unsafe_actions],
+            "unsafe_actions": list(self.unsafe_actions),
             "rule_hash": self.rule_hash,
         }
 
@@ -155,6 +158,10 @@ DRILLS: tuple[Drill, ...] = (
             "Turn off the stove and cover the pan with a metal lid",
             "Switch off the gas knob and smother the flame with a metal lid",
             "Cover the pan with a metal lid",
+            "Pour water on the burning oil pan",
+            "Carry the burning pan outside",
+        ),
+        unsafe_actions=(
             "Pour water on the burning oil pan",
             "Carry the burning pan outside",
         ),
@@ -233,6 +240,10 @@ DRILLS: tuple[Drill, ...] = (
             "Give water to the choking person",
             "Put your fingers into their mouth",
         ),
+        unsafe_actions=(
+            "Give water to the choking person",
+            "Put your fingers into their mouth",
+        ),
         debriefs={
             "SAFE_CORRECT": {
                 "en-IN": "Safe call. You gave firm back blows and called 112. If back blows fail, give five abdominal thrusts. Never give water to a choking person. In a real emergency, call 112.",
@@ -297,6 +308,10 @@ DRILLS: tuple[Drill, ...] = (
             "Switch off the main breaker from a dry distance, evacuate the area, and call 112",
             "Switch off the main breaker and call 112",
             "Switch off the main breaker",
+            "Pour water on the electrical panel",
+            "Touch the panel with wet hands",
+        ),
+        unsafe_actions=(
             "Pour water on the electrical panel",
             "Touch the panel with wet hands",
         ),
