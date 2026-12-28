@@ -1,0 +1,482 @@
+{
+  "generated_at": "2026-12-28T15:33:26.769549+00:00",
+  "model_label": "Sarvam's latest TTS model",
+  "listeners": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5"
+  ],
+  "pairs": [
+    {
+      "pair_id": "pair_en-IN_1",
+      "language_code": "en-IN",
+      "speaker": "varun_en_suspense",
+      "take": 1,
+      "clip1": {
+        "file": "panel/pair_en-IN_1_clip1.wav",
+        "condition": "tagged",
+        "source_clip_id": "en-IN_varun_en_suspense_tagged_take1",
+        "request_id": "20261228_2c362463-1a2e-4ea5-a732-0010421d7514"
+      },
+      "clip2": {
+        "file": "panel/pair_en-IN_1_clip2.wav",
+        "condition": "untagged",
+        "source_clip_id": "en-IN_varun_en_suspense_untagged_take1",
+        "request_id": "20261228_ebc9054f-c60c-4123-905f-b174b9646912"
+      }
+    },
+    {
+      "pair_id": "pair_en-IN_2",
+      "language_code": "en-IN",
+      "speaker": "varun_en_suspense",
+      "take": 2,
+      "clip1": {
+        "file": "panel/pair_en-IN_2_clip1.wav",
+        "condition": "tagged",
+        "source_clip_id": "en-IN_varun_en_suspense_tagged_take2",
+        "request_id": "20261228_565caa49-a29b-4ee6-90d1-e183f049ca9a"
+      },
+      "clip2": {
+        "file": "panel/pair_en-IN_2_clip2.wav",
+        "condition": "untagged",
+        "source_clip_id": "en-IN_varun_en_suspense_untagged_take2",
+        "request_id": "20261228_758748ab-418d-441d-8be2-1486ef3afea2"
+      }
+    },
+    {
+      "pair_id": "pair_en-IN_3",
+      "language_code": "en-IN",
+      "speaker": "varun_en_suspense",
+      "take": 3,
+      "clip1": {
+        "file": "panel/pair_en-IN_3_clip1.wav",
+        "condition": "tagged",
+        "source_clip_id": "en-IN_varun_en_suspense_tagged_take3",
+        "request_id": "20261228_0742bd1e-e241-4bba-a36c-8a39c4214f0b"
+      },
+      "clip2": {
+        "file": "panel/pair_en-IN_3_clip2.wav",
+        "condition": "untagged",
+        "source_clip_id": "en-IN_varun_en_suspense_untagged_take3",
+        "request_id": "20261228_898b22d6-75ae-4bc2-a0c8-abbdc4062bc7"
+      }
+    },
+    {
+      "pair_id": "pair_hi-IN_1",
+      "language_code": "hi-IN",
+      "speaker": "mukul_hi_suspense",
+      "take": 1,
+      "clip1": {
+        "file": "panel/pair_hi-IN_1_clip1.wav",
+        "condition": "tagged",
+        "source_clip_id": "hi-IN_mukul_hi_suspense_tagged_take1",
+        "request_id": "20261228_3fc8a43e-ab31-40b6-8dc2-e84643c205e8"
+      },
+      "clip2": {
+        "file": "panel/pair_hi-IN_1_clip2.wav",
+        "condition": "untagged",
+        "source_clip_id": "hi-IN_mukul_hi_suspense_untagged_take1",
+        "request_id": "20261228_920df461-5136-40a6-89f2-662f8ded19ac"
+      }
+    },
+    {
+      "pair_id": "pair_hi-IN_2",
+      "language_code": "hi-IN",
+      "speaker": "mukul_hi_suspense",
+      "take": 2,
+      "clip1": {
+        "file": "panel/pair_hi-IN_2_clip1.wav",
+        "condition": "tagged",
+        "source_clip_id": "hi-IN_mukul_hi_suspense_tagged_take2",
+        "request_id": "20261228_74594cd7-1312-4031-b941-6220662d6cc8"
+      },
+      "clip2": {
+        "file": "panel/pair_hi-IN_2_clip2.wav",
+        "condition": "untagged",
+        "source_clip_id": "hi-IN_mukul_hi_suspense_untagged_take2",
+        "request_id": "20261228_70dbfef3-6005-4dc5-88d7-462292f61f61"
+      }
+    },
+    {
+      "pair_id": "pair_hi-IN_3",
+      "language_code": "hi-IN",
+      "speaker": "mukul_hi_suspense",
+      "take": 3,
+      "clip1": {
+        "file": "panel/pair_hi-IN_3_clip1.wav",
+        "condition": "tagged",
+        "source_clip_id": "hi-IN_mukul_hi_suspense_tagged_take3",
+        "request_id": "20261228_5054833c-a81b-4d27-bb0f-b76eef3f21d6"
+      },
+      "clip2": {
+        "file": "panel/pair_hi-IN_3_clip2.wav",
+        "condition": "untagged",
+        "source_clip_id": "hi-IN_mukul_hi_suspense_untagged_take3",
+        "request_id": "20261228_1ab665bc-e776-4bc8-a6b1-268749cbfe72"
+      }
+    },
+    {
+      "pair_id": "pair_ta-IN_1",
+      "language_code": "ta-IN",
+      "speaker": "aravind_ta_suspense",
+      "take": 1,
+      "clip1": {
+        "file": "panel/pair_ta-IN_1_clip1.wav",
+        "condition": "tagged",
+        "source_clip_id": "ta-IN_aravind_ta_suspense_tagged_take1",
+        "request_id": "20261228_5c604615-3038-49e8-810e-f9bbc6e3bd5f"
+      },
+      "clip2": {
+        "file": "panel/pair_ta-IN_1_clip2.wav",
+        "condition": "untagged",
+        "source_clip_id": "ta-IN_aravind_ta_suspense_untagged_take1",
+        "request_id": "20261228_2b6da05f-3ffe-4764-8349-3bef1cb02e4b"
+      }
+    },
+    {
+      "pair_id": "pair_ta-IN_2",
+      "language_code": "ta-IN",
+      "speaker": "aravind_ta_suspense",
+      "take": 2,
+      "clip1": {
+        "file": "panel/pair_ta-IN_2_clip1.wav",
+        "condition": "tagged",
+        "source_clip_id": "ta-IN_aravind_ta_suspense_tagged_take2",
+        "request_id": "20261228_ab83a554-8cc8-4658-997b-820aa89a759a"
+      },
+      "clip2": {
+        "file": "panel/pair_ta-IN_2_clip2.wav",
+        "condition": "untagged",
+        "source_clip_id": "ta-IN_aravind_ta_suspense_untagged_take2",
+        "request_id": "20261228_5ed12893-18d9-44fc-8475-61215e3429a2"
+      }
+    },
+    {
+      "pair_id": "pair_ta-IN_3",
+      "language_code": "ta-IN",
+      "speaker": "aravind_ta_suspense",
+      "take": 3,
+      "clip1": {
+        "file": "panel/pair_ta-IN_3_clip1.wav",
+        "condition": "tagged",
+        "source_clip_id": "ta-IN_aravind_ta_suspense_tagged_take3",
+        "request_id": "20261228_431eb849-c9cd-4e82-92e0-3fbe011f18b1"
+      },
+      "clip2": {
+        "file": "panel/pair_ta-IN_3_clip2.wav",
+        "condition": "untagged",
+        "source_clip_id": "ta-IN_aravind_ta_suspense_untagged_take3",
+        "request_id": "20261228_05718c7a-9ab3-48c1-8dee-eefcf91df853"
+      }
+    },
+    {
+      "pair_id": "pair_bn-IN_1",
+      "language_code": "bn-IN",
+      "speaker": "bimal_bn_suspense",
+      "take": 1,
+      "clip1": {
+        "file": "panel/pair_bn-IN_1_clip1.wav",
+        "condition": "tagged",
+        "source_clip_id": "bn-IN_bimal_bn_suspense_tagged_take1",
+        "request_id": "20261228_4f693d1e-f882-48db-9e0a-442bc7d4997e"
+      },
+      "clip2": {
+        "file": "panel/pair_bn-IN_1_clip2.wav",
+        "condition": "untagged",
+        "source_clip_id": "bn-IN_bimal_bn_suspense_untagged_take1",
+        "request_id": "20261228_ef56812f-7f51-430b-b1bb-0efc413689b0"
+      }
+    },
+    {
+      "pair_id": "pair_bn-IN_2",
+      "language_code": "bn-IN",
+      "speaker": "bimal_bn_suspense",
+      "take": 2,
+      "clip1": {
+        "file": "panel/pair_bn-IN_2_clip1.wav",
+        "condition": "tagged",
+        "source_clip_id": "bn-IN_bimal_bn_suspense_tagged_take2",
+        "request_id": "20261228_a5091006-f043-40f8-b43c-3a780951ffde"
+      },
+      "clip2": {
+        "file": "panel/pair_bn-IN_2_clip2.wav",
+        "condition": "untagged",
+        "source_clip_id": "bn-IN_bimal_bn_suspense_untagged_take2",
+        "request_id": "20261228_f7c2f288-54be-4ae2-8a60-460aa76210b9"
+      }
+    },
+    {
+      "pair_id": "pair_bn-IN_3",
+      "language_code": "bn-IN",
+      "speaker": "bimal_bn_suspense",
+      "take": 3,
+      "clip1": {
+        "file": "panel/pair_bn-IN_3_clip1.wav",
+        "condition": "tagged",
+        "source_clip_id": "bn-IN_bimal_bn_suspense_tagged_take3",
+        "request_id": "20261228_5d8edacd-b1f1-49c9-bf38-7e2a0aa43bf4"
+      },
+      "clip2": {
+        "file": "panel/pair_bn-IN_3_clip2.wav",
+        "condition": "untagged",
+        "source_clip_id": "bn-IN_bimal_bn_suspense_untagged_take3",
+        "request_id": "20261228_fce839b7-5b7c-44c5-adcb-3845c63c1f46"
+      }
+    }
+  ],
+  "assignments": {
+    "L1": [
+      {
+        "pair_id": "pair_hi-IN_2",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_bn-IN_3",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_ta-IN_1",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_ta-IN_3",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_en-IN_1",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_en-IN_3",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_bn-IN_1",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_en-IN_2",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_hi-IN_3",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_ta-IN_2",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_hi-IN_1",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_bn-IN_2",
+        "swap": true
+      }
+    ],
+    "L2": [
+      {
+        "pair_id": "pair_hi-IN_3",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_ta-IN_2",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_ta-IN_3",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_bn-IN_1",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_en-IN_2",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_en-IN_3",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_ta-IN_1",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_en-IN_1",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_bn-IN_2",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_hi-IN_2",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_bn-IN_3",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_hi-IN_1",
+        "swap": false
+      }
+    ],
+    "L3": [
+      {
+        "pair_id": "pair_bn-IN_3",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_hi-IN_2",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_en-IN_1",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_ta-IN_1",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_ta-IN_2",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_hi-IN_1",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_bn-IN_2",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_bn-IN_1",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_hi-IN_3",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_en-IN_3",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_ta-IN_3",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_en-IN_2",
+        "swap": false
+      }
+    ],
+    "L4": [
+      {
+        "pair_id": "pair_en-IN_1",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_ta-IN_1",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_hi-IN_1",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_bn-IN_1",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_bn-IN_3",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_en-IN_2",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_hi-IN_3",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_ta-IN_2",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_ta-IN_3",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_bn-IN_2",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_en-IN_3",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_hi-IN_2",
+        "swap": true
+      }
+    ],
+    "L5": [
+      {
+        "pair_id": "pair_hi-IN_1",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_ta-IN_2",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_hi-IN_2",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_en-IN_1",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_ta-IN_1",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_bn-IN_2",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_hi-IN_3",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_ta-IN_3",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_bn-IN_3",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_en-IN_2",
+        "swap": false
+      },
+      {
+        "pair_id": "pair_bn-IN_1",
+        "swap": true
+      },
+      {
+        "pair_id": "pair_en-IN_3",
+        "swap": false
+      }
+    ]
+  },
+  "human_ratings_pending": true
+}
