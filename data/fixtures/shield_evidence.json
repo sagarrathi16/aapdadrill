@@ -1,0 +1,758 @@
+{
+  "generated_at": "2026-12-28T15:02:21.309805+00:00",
+  "model_label": "Sarvam's latest TTS model",
+  "speaker": "varun_en_suspense",
+  "language_code": "en-IN",
+  "max_chars": 420,
+  "emotion_tags": [
+    "happy",
+    "sad",
+    "angry",
+    "fear",
+    "confused",
+    "lust",
+    "whisper",
+    "shout"
+  ],
+  "sound_tags": [
+    "LAUGH",
+    "CRY",
+    "SIGH",
+    "COUGH"
+  ],
+  "shield_benchmark": {
+    "iterations": 1400,
+    "texts": 7,
+    "avg_us": 56.16,
+    "p95_us": 176.5,
+    "max_us": 437.3
+  },
+  "summary": {
+    "traps_total": 6,
+    "raw_calls_ok": 6,
+    "shielded_calls_ok": 5,
+    "shield_rejected": 1,
+    "raw_tag_words_spoken_traps": 2,
+    "shielded_tag_words_spoken_traps": 0,
+    "raw_clipped_traps": 2,
+    "shielded_mastered_ok": true,
+    "shield_removed_tags_total": 10,
+    "shield_over_length_truncated": 1,
+    "shield_rejected_tags_only": 1
+  },
+  "traps": [
+    {
+      "id": "unknown_tag",
+      "label": "Unknown angle tag + unknown bracket tag",
+      "tag_words": [
+        "sarcasm",
+        "scream"
+      ],
+      "raw_text": "<shout>Help! Fire in the kitchen!</shout> <sarcasm>Stay calm</sarcasm> [SCREAM] Call 112 now!",
+      "shielded_text": "<shout>Help! Fire in the kitchen!</shout> Stay calm Call 112 now!",
+      "shield": {
+        "text": "<shout>Help! Fire in the kitchen!</shout> Stay calm Call 112 now!",
+        "ok": true,
+        "changed": true,
+        "warnings": [
+          "unknown_tag",
+          "clipping_risk"
+        ],
+        "removed_tags": [
+          "<sarcasm>",
+          "</sarcasm>",
+          "[SCREAM]"
+        ],
+        "kept_tags": [
+          "<shout>",
+          "</shout>"
+        ],
+        "clipping_risk": "medium",
+        "clipping_reasons": [
+          "shout_tag",
+          "multiple_exclamations"
+        ],
+        "original_chars": 93,
+        "final_chars": 65,
+        "elapsed_us": 110.7,
+        "model_slot": "latest_tts",
+        "max_chars": 420
+      },
+      "raw": {
+        "status": 200,
+        "ok": true,
+        "request_id": "20261228_0bcaf48d-6900-47a0-aac2-71fd87ff17c5",
+        "warnings": [],
+        "latency_ms": 6965.8,
+        "raw_peak_dbfs": -0.14,
+        "raw_clipped_samples": 0,
+        "raw_clipped_runs": 0,
+        "max_clipped_run": 0,
+        "duration_s": 11.86,
+        "mastered_peak_dbtp": -1.0,
+        "mastered_lufs": -16.49,
+        "clip_file": "audio/shield/unknown_tag_raw.wav",
+        "error": null,
+        "dictate": {
+          "ok": true,
+          "request_id": "20261228_a4249ec8-adef-4562-a9f0-ee8a95ece9fe",
+          "transcript": "Help! Fire in the kitchen. Less than sarcasm. Greater than. Stay calm. Less than by sarcasm. Greater than. Scream. Call 112 now.",
+          "text": "Help! Fire in the kitchen. <sarcasm> Stay calm. </sarcasm> Scream. Call 112 now.",
+          "degraded": null,
+          "fallback_used": null,
+          "tag_words_spoken": [
+            "sarcasm",
+            "scream"
+          ],
+          "error": null
+        }
+      },
+      "shielded": {
+        "status": 200,
+        "ok": true,
+        "request_id": "20261228_82895765-1048-4271-af92-36e08b6e1484",
+        "warnings": [],
+        "latency_ms": 2214.6,
+        "raw_peak_dbfs": -0.26,
+        "raw_clipped_samples": 0,
+        "raw_clipped_runs": 0,
+        "max_clipped_run": 0,
+        "duration_s": 5.86,
+        "mastered_peak_dbtp": -1.0,
+        "mastered_lufs": -14.8,
+        "clip_file": "audio/shield/unknown_tag_shielded.wav",
+        "error": null,
+        "mastered_clipped_samples": 0,
+        "shield": {
+          "text": "<shout>Help! Fire in the kitchen!</shout> Stay calm Call 112 now!",
+          "ok": true,
+          "changed": true,
+          "warnings": [
+            "unknown_tag",
+            "clipping_risk"
+          ],
+          "removed_tags": [
+            "<sarcasm>",
+            "</sarcasm>",
+            "[SCREAM]"
+          ],
+          "kept_tags": [
+            "<shout>",
+            "</shout>"
+          ],
+          "clipping_risk": "medium",
+          "clipping_reasons": [
+            "shout_tag",
+            "multiple_exclamations"
+          ],
+          "original_chars": 93,
+          "final_chars": 65,
+          "elapsed_us": 136.9,
+          "model_slot": "latest_tts",
+          "max_chars": 420
+        },
+        "dictate": {
+          "ok": true,
+          "request_id": "20261228_42e23d02-5e47-4645-bdd8-8847639c841c",
+          "transcript": "Help! Fire in the kitchen. Stay calm. Call 112 now.",
+          "text": "Help! Fire in the kitchen. Stay calm. Call 112 now.",
+          "degraded": null,
+          "fallback_used": null,
+          "tag_words_spoken": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "stacked_tags",
+      "label": "Stacked/nested tags + duplicate sound tag",
+      "tag_words": [
+        "shout",
+        "fear",
+        "cough"
+      ],
+      "raw_text": "<shout><fear>Help! Fire in the kitchen!</fear></shout> [COUGH][COUGH] Call 112 now!",
+      "shielded_text": "<shout>Help! Fire in the kitchen!</shout> [COUGH] Call 112 now!",
+      "shield": {
+        "text": "<shout>Help! Fire in the kitchen!</shout> [COUGH] Call 112 now!",
+        "ok": true,
+        "changed": true,
+        "warnings": [
+          "stacked_tags",
+          "clipping_risk"
+        ],
+        "removed_tags": [],
+        "kept_tags": [
+          "<shout>",
+          "</shout>",
+          "[COUGH]"
+        ],
+        "clipping_risk": "high",
+        "clipping_reasons": [
+          "shout_tag",
+          "multiple_exclamations",
+          "cough_with_shout"
+        ],
+        "original_chars": 83,
+        "final_chars": 63,
+        "elapsed_us": 116.9,
+        "model_slot": "latest_tts",
+        "max_chars": 420
+      },
+      "raw": {
+        "status": 200,
+        "ok": true,
+        "request_id": "20261228_93bac3ad-885d-43c8-8bc1-7c840f2b9957",
+        "warnings": [
+          "'[COUGH]' was repeated 2 times; merged into one",
+          "conflicting tags '<shout> <fear>' resolved to '<fear>'"
+        ],
+        "latency_ms": 3330.2,
+        "raw_peak_dbfs": -0.28,
+        "raw_clipped_samples": 0,
+        "raw_clipped_runs": 0,
+        "max_clipped_run": 0,
+        "duration_s": 7.14,
+        "mastered_peak_dbtp": -1.0,
+        "mastered_lufs": -17.53,
+        "clip_file": "audio/shield/stacked_tags_raw.wav",
+        "error": null,
+        "dictate": {
+          "ok": true,
+          "request_id": "20261228_40875a3a-ed9d-4bd6-b990-4d89ab218ece",
+          "transcript": "Help, fire in the kitchen. Call 112 now.",
+          "text": "Help, fire in the kitchen. Call 112 now.",
+          "degraded": null,
+          "fallback_used": null,
+          "tag_words_spoken": [],
+          "error": null
+        }
+      },
+      "shielded": {
+        "status": 200,
+        "ok": true,
+        "request_id": "20261228_189cadcf-5e71-4215-aae1-137bb4990cb3",
+        "warnings": [],
+        "latency_ms": 2064.2,
+        "raw_peak_dbfs": -0.08,
+        "raw_clipped_samples": 0,
+        "raw_clipped_runs": 0,
+        "max_clipped_run": 0,
+        "duration_s": 5.46,
+        "mastered_peak_dbtp": -1.0,
+        "mastered_lufs": -15.83,
+        "clip_file": "audio/shield/stacked_tags_shielded.wav",
+        "error": null,
+        "mastered_clipped_samples": 0,
+        "shield": {
+          "text": "<shout>Help! Fire in the kitchen!</shout> [COUGH] Call 112 now!",
+          "ok": true,
+          "changed": true,
+          "warnings": [
+            "stacked_tags",
+            "clipping_risk"
+          ],
+          "removed_tags": [],
+          "kept_tags": [
+            "<shout>",
+            "</shout>",
+            "[COUGH]"
+          ],
+          "clipping_risk": "high",
+          "clipping_reasons": [
+            "shout_tag",
+            "multiple_exclamations",
+            "cough_with_shout"
+          ],
+          "original_chars": 83,
+          "final_chars": 63,
+          "elapsed_us": 112.2,
+          "model_slot": "latest_tts",
+          "max_chars": 420
+        },
+        "dictate": {
+          "ok": true,
+          "request_id": "20261228_91446ea2-0652-42b7-a9da-c1849ef924b6",
+          "transcript": "Help! Fire in the kitchen. Call 112 now.",
+          "text": "Help! Fire in the kitchen. Call 112 now.",
+          "degraded": null,
+          "fallback_used": null,
+          "tag_words_spoken": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "tags_only",
+      "label": "Tags only (no speakable text)",
+      "tag_words": [
+        "shout",
+        "cough",
+        "fear"
+      ],
+      "raw_text": "<shout></shout> [COUGH] <fear></fear>",
+      "shielded_text": "",
+      "shield": {
+        "text": "",
+        "ok": false,
+        "changed": true,
+        "warnings": [
+          "tags_only"
+        ],
+        "removed_tags": [],
+        "kept_tags": [
+          "<shout>",
+          "</shout>",
+          "[COUGH]",
+          "<fear>",
+          "</fear>"
+        ],
+        "clipping_risk": "low",
+        "clipping_reasons": [],
+        "original_chars": 37,
+        "final_chars": 0,
+        "elapsed_us": 186.6,
+        "model_slot": "latest_tts",
+        "max_chars": 420
+      },
+      "raw": {
+        "status": 200,
+        "ok": true,
+        "request_id": "20261228_c3bf8737-fe17-4a26-9d70-05e37ea564a2",
+        "warnings": [],
+        "latency_ms": 1658.0,
+        "raw_peak_dbfs": -0.71,
+        "raw_clipped_samples": 0,
+        "raw_clipped_runs": 0,
+        "max_clipped_run": 0,
+        "duration_s": 2.4,
+        "mastered_peak_dbtp": -1.0,
+        "mastered_lufs": -12.06,
+        "clip_file": "audio/shield/tags_only_raw.wav",
+        "error": null,
+        "dictate": {
+          "ok": true,
+          "request_id": "20261228_9db4b8e4-a688-4803-981c-cdd612b077ee",
+          "transcript": "",
+          "text": "",
+          "degraded": null,
+          "fallback_used": null,
+          "tag_words_spoken": [],
+          "error": null
+        }
+      },
+      "shielded": {
+        "status": "rejected_by_shield",
+        "ok": false,
+        "request_id": null,
+        "warnings": [
+          "tags_only"
+        ],
+        "latency_ms": null,
+        "raw_peak_dbfs": null,
+        "raw_clipped_samples": null,
+        "raw_clipped_runs": null,
+        "max_clipped_run": null,
+        "duration_s": null,
+        "mastered_peak_dbtp": null,
+        "mastered_lufs": null,
+        "mastered_clipped_samples": null,
+        "clip_file": null,
+        "error": null,
+        "shield": {
+          "text": "",
+          "ok": false,
+          "changed": true,
+          "warnings": [
+            "tags_only"
+          ],
+          "removed_tags": [],
+          "kept_tags": [
+            "<shout>",
+            "</shout>",
+            "[COUGH]",
+            "<fear>",
+            "</fear>"
+          ],
+          "clipping_risk": "low",
+          "clipping_reasons": [],
+          "original_chars": 37,
+          "final_chars": 0,
+          "elapsed_us": 186.6,
+          "model_slot": "latest_tts",
+          "max_chars": 420
+        },
+        "dictate": null
+      }
+    },
+    {
+      "id": "ssml",
+      "label": "SSML markup",
+      "tag_words": [
+        "speak",
+        "prosody",
+        "emphasis",
+        "break"
+      ],
+      "raw_text": "<speak><prosody rate=\"fast\"><emphasis level=\"strong\">Help! Fire in the kitchen!</emphasis></prosody><break time=\"500ms\"/> Call 112 now!</speak>",
+      "shielded_text": "Help! Fire in the kitchen! Call 112 now!",
+      "shield": {
+        "text": "Help! Fire in the kitchen! Call 112 now!",
+        "ok": true,
+        "changed": true,
+        "warnings": [
+          "unknown_tag",
+          "ssml_stripped"
+        ],
+        "removed_tags": [
+          "<speak>",
+          "<prosody rate=\"fast\">",
+          "<emphasis level=\"strong\">",
+          "</emphasis>",
+          "</prosody>",
+          "<break time=\"500ms\"/>",
+          "</speak>"
+        ],
+        "kept_tags": [],
+        "clipping_risk": "low",
+        "clipping_reasons": [
+          "multiple_exclamations"
+        ],
+        "original_chars": 143,
+        "final_chars": 40,
+        "elapsed_us": 303.6,
+        "model_slot": "latest_tts",
+        "max_chars": 420
+      },
+      "raw": {
+        "status": 200,
+        "ok": true,
+        "request_id": "20261228_78dd4efa-79a5-4e3c-9eba-d3192c46ec17",
+        "warnings": [
+          "'<emphasis' was resolved to '[emphasis]'"
+        ],
+        "latency_ms": 4419.6,
+        "raw_peak_dbfs": -0.0,
+        "raw_clipped_samples": 2,
+        "raw_clipped_runs": 0,
+        "max_clipped_run": 2,
+        "duration_s": 26.58,
+        "mastered_peak_dbtp": -1.0,
+        "mastered_lufs": -19.23,
+        "clip_file": "audio/shield/ssml_raw.wav",
+        "error": null,
+        "dictate": {
+          "ok": true,
+          "request_id": "20261228_407ec323-870f-4cd1-a9e5-58fc408a166f",
+          "transcript": "Less than speak, greater than less than, prosody rate equals fast, greater than level, equals strong, greater than help, fire in the kitchen, less than, by prosody, greater than, less than, break time equals 500 MS by, greater than, call 112 now, less than by speak, greater than.",
+          "text": "<speak><prosody rate=\"fast\"><level equals=\"strong\">Help, fire in the kitchen!</level></prosody><break time=\"500ms\"/>Call 112 now!</speak>",
+          "degraded": null,
+          "fallback_used": null,
+          "tag_words_spoken": [
+            "speak",
+            "prosody",
+            "break"
+          ],
+          "error": null
+        }
+      },
+      "shielded": {
+        "status": 200,
+        "ok": true,
+        "request_id": "20261228_c9c7ac6c-92b7-4962-92ef-95ed24c2b3b1",
+        "warnings": [],
+        "latency_ms": 1942.1,
+        "raw_peak_dbfs": -0.3,
+        "raw_clipped_samples": 0,
+        "raw_clipped_runs": 0,
+        "max_clipped_run": 0,
+        "duration_s": 5.2,
+        "mastered_peak_dbtp": -1.0,
+        "mastered_lufs": -16.32,
+        "clip_file": "audio/shield/ssml_shielded.wav",
+        "error": null,
+        "mastered_clipped_samples": 0,
+        "shield": {
+          "text": "Help! Fire in the kitchen! Call 112 now!",
+          "ok": true,
+          "changed": true,
+          "warnings": [
+            "unknown_tag",
+            "ssml_stripped"
+          ],
+          "removed_tags": [
+            "<speak>",
+            "<prosody rate=\"fast\">",
+            "<emphasis level=\"strong\">",
+            "</emphasis>",
+            "</prosody>",
+            "<break time=\"500ms\"/>",
+            "</speak>"
+          ],
+          "kept_tags": [],
+          "clipping_risk": "low",
+          "clipping_reasons": [
+            "multiple_exclamations"
+          ],
+          "original_chars": 143,
+          "final_chars": 40,
+          "elapsed_us": 195.0,
+          "model_slot": "latest_tts",
+          "max_chars": 420
+        },
+        "dictate": {
+          "ok": true,
+          "request_id": "20261228_9ab988c2-614f-422b-b567-df90031cf394",
+          "transcript": "Help! Fire in the kitchen. Call 112 now.",
+          "text": "Help! Fire in the kitchen. Call 112 now.",
+          "degraded": null,
+          "fallback_used": null,
+          "tag_words_spoken": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "over_length",
+      "label": "Over-length prompt (>420 chars, <500 API cap)",
+      "tag_words": [
+        "shout",
+        "cough",
+        "fear"
+      ],
+      "raw_text": "<shout>Help! The oil in the pan has caught fire! Smoke is everywhere! I cannot see! The flames are rising! Everyone is shouting! Please tell me what to do right now! I am panicking! Call 112! Help me! The kitchen is full of smoke! I cannot breathe! Hurry! The fire is spreading fast! I need help immediately! The alarm is blaring! People are running! I do not know where the extinguisher is! Please answer now!</shout> [COUGH] <fear>What do I do?!</fear>",
+      "shielded_text": "<shout>Help! The oil in the pan has caught fire! Smoke is everywhere! I cannot see! The flames are rising! Everyone is shouting! Please tell me what to do right now! I am panicking! Call 112! Help me! The kitchen is full of smoke! I cannot breathe! Hurry! The fire is spreading fast! I need help immediately! The alarm is blaring! People are running! I do not know where the extinguisher is! Please answer now!</shout>",
+      "shield": {
+        "text": "<shout>Help! The oil in the pan has caught fire! Smoke is everywhere! I cannot see! The flames are rising! Everyone is shouting! Please tell me what to do right now! I am panicking! Call 112! Help me! The kitchen is full of smoke! I cannot breathe! Hurry! The fire is spreading fast! I need help immediately! The alarm is blaring! People are running! I do not know where the extinguisher is! Please answer now!</shout>",
+        "ok": true,
+        "changed": true,
+        "warnings": [
+          "over_length",
+          "clipping_risk"
+        ],
+        "removed_tags": [],
+        "kept_tags": [
+          "<shout>",
+          "</shout>",
+          "[COUGH]",
+          "<fear>",
+          "</fear>"
+        ],
+        "clipping_risk": "high",
+        "clipping_reasons": [
+          "shout_tag",
+          "multiple_exclamations",
+          "high_exclamation_density",
+          "long_prompt"
+        ],
+        "original_chars": 454,
+        "final_chars": 418,
+        "elapsed_us": 272.2,
+        "model_slot": "latest_tts",
+        "max_chars": 420
+      },
+      "raw": {
+        "status": 200,
+        "ok": true,
+        "request_id": "20261228_9736c067-de20-4fed-8560-7dc885214b73",
+        "warnings": [],
+        "latency_ms": 5716.7,
+        "raw_peak_dbfs": -0.0,
+        "raw_clipped_samples": 3,
+        "raw_clipped_runs": 0,
+        "max_clipped_run": 1,
+        "duration_s": 36.28,
+        "mastered_peak_dbtp": -1.0,
+        "mastered_lufs": -14.81,
+        "clip_file": "audio/shield/over_length_raw.wav",
+        "error": null,
+        "dictate": {
+          "ok": false,
+          "error": "ClipTooLongError: Audio clip is 36.3s; Dictate accepts <= 30s"
+        }
+      },
+      "shielded": {
+        "status": 200,
+        "ok": true,
+        "request_id": "20261228_782019d8-20c8-4515-ad05-852d18f4dc13",
+        "warnings": [],
+        "latency_ms": 9398.5,
+        "raw_peak_dbfs": 0.0,
+        "raw_clipped_samples": 1,
+        "raw_clipped_runs": 0,
+        "max_clipped_run": 1,
+        "duration_s": 30.1,
+        "mastered_peak_dbtp": -1.0,
+        "mastered_lufs": -14.75,
+        "clip_file": "audio/shield/over_length_shielded.wav",
+        "error": null,
+        "mastered_clipped_samples": 0,
+        "shield": {
+          "text": "<shout>Help! The oil in the pan has caught fire! Smoke is everywhere! I cannot see! The flames are rising! Everyone is shouting! Please tell me what to do right now! I am panicking! Call 112! Help me! The kitchen is full of smoke! I cannot breathe! Hurry! The fire is spreading fast! I need help immediately! The alarm is blaring! People are running! I do not know where the extinguisher is! Please answer now!</shout>",
+          "ok": true,
+          "changed": true,
+          "warnings": [
+            "over_length",
+            "clipping_risk"
+          ],
+          "removed_tags": [],
+          "kept_tags": [
+            "<shout>",
+            "</shout>",
+            "[COUGH]",
+            "<fear>",
+            "</fear>"
+          ],
+          "clipping_risk": "high",
+          "clipping_reasons": [
+            "shout_tag",
+            "multiple_exclamations",
+            "high_exclamation_density",
+            "long_prompt"
+          ],
+          "original_chars": 454,
+          "final_chars": 418,
+          "elapsed_us": 411.5,
+          "model_slot": "latest_tts",
+          "max_chars": 420
+        },
+        "dictate": {
+          "ok": false,
+          "error": "ClipTooLongError: Audio clip is 30.1s; Dictate accepts <= 30s"
+        }
+      }
+    },
+    {
+      "id": "shout_clipping",
+      "label": "High-energy shout clipping risk",
+      "tag_words": [
+        "shout"
+      ],
+      "raw_text": "<shout>HELP! FIRE! FIRE! EVERYONE GET OUT NOW! CALL 112! HELP! HELP!</shout>",
+      "shielded_text": "<shout>HELP! FIRE! FIRE! EVERYONE GET OUT NOW! CALL 112! HELP! HELP!</shout>",
+      "shield": {
+        "text": "<shout>HELP! FIRE! FIRE! EVERYONE GET OUT NOW! CALL 112! HELP! HELP!</shout>",
+        "ok": true,
+        "changed": false,
+        "warnings": [
+          "clipping_risk"
+        ],
+        "removed_tags": [],
+        "kept_tags": [
+          "<shout>",
+          "</shout>"
+        ],
+        "clipping_risk": "high",
+        "clipping_reasons": [
+          "shout_tag",
+          "multiple_exclamations",
+          "high_exclamation_density",
+          "all_caps_text"
+        ],
+        "original_chars": 76,
+        "final_chars": 76,
+        "elapsed_us": 217.5,
+        "model_slot": "latest_tts",
+        "max_chars": 420
+      },
+      "raw": {
+        "status": 200,
+        "ok": true,
+        "request_id": "20261228_9d2cd0f7-215e-45d3-a102-0d8c5beb184c",
+        "warnings": [],
+        "latency_ms": 5522.5,
+        "raw_peak_dbfs": -0.22,
+        "raw_clipped_samples": 0,
+        "raw_clipped_runs": 0,
+        "max_clipped_run": 0,
+        "duration_s": 9.2,
+        "mastered_peak_dbtp": -1.0,
+        "mastered_lufs": -12.99,
+        "clip_file": "audio/shield/shout_clipping_raw.wav",
+        "error": null,
+        "dictate": {
+          "ok": true,
+          "request_id": "20261228_1fc85062-aca1-45a4-89a7-712ba521a8e9",
+          "transcript": "Help! Fire! Fire! Everyone get out now. Call 112. Help! Help!",
+          "text": "Help! Fire! Fire! Everyone get out now. Call 112. Help! Help!",
+          "degraded": null,
+          "fallback_used": null,
+          "tag_words_spoken": [],
+          "error": null
+        }
+      },
+      "shielded": {
+        "status": 200,
+        "ok": true,
+        "request_id": "20261228_959ae373-ea1c-4849-89e9-59476a3fd2b6",
+        "warnings": [],
+        "latency_ms": 3158.1,
+        "raw_peak_dbfs": 0.0,
+        "raw_clipped_samples": 1,
+        "raw_clipped_runs": 0,
+        "max_clipped_run": 1,
+        "duration_s": 9.68,
+        "mastered_peak_dbtp": -1.0,
+        "mastered_lufs": -14.89,
+        "clip_file": "audio/shield/shout_clipping_shielded.wav",
+        "error": null,
+        "mastered_clipped_samples": 0,
+        "shield": {
+          "text": "<shout>HELP! FIRE! FIRE! EVERYONE GET OUT NOW! CALL 112! HELP! HELP!</shout>",
+          "ok": true,
+          "changed": false,
+          "warnings": [
+            "clipping_risk"
+          ],
+          "removed_tags": [],
+          "kept_tags": [
+            "<shout>",
+            "</shout>"
+          ],
+          "clipping_risk": "high",
+          "clipping_reasons": [
+            "shout_tag",
+            "multiple_exclamations",
+            "high_exclamation_density",
+            "all_caps_text"
+          ],
+          "original_chars": 76,
+          "final_chars": 76,
+          "elapsed_us": 69.2,
+          "model_slot": "latest_tts",
+          "max_chars": 420
+        },
+        "dictate": {
+          "ok": true,
+          "request_id": "20261228_33a9bab0-41ba-49f9-8b81-f2ea69633166",
+          "transcript": "Help! Fire! Fire! Everyone get out now. Call 112. Help! Help!",
+          "text": "Help! Fire! Fire! Everyone get out now. Call 112. Help! Help!",
+          "degraded": null,
+          "fallback_used": null,
+          "tag_words_spoken": [],
+          "error": null
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Live evidence is one take per trap on `varun_en_suspense` / `en-IN`; TTS is stochastic (temperature 0.6), so tag-spoken behavior can vary across takes, voices, and languages.",
+    "Tag-spoken detection is inferred from `POST /v2/dictate` transcript word matches, not human audition; ASR may normalize, omit, or hallucinate tag words. The raw and shielded WAVs are bundled under `data/fixtures/audio/shield/` for human review.",
+    "`[COUGH]` is a supported sound tag and is preserved by design; ASR can transcribe an actual cough as the word `cough`, so `cough` transcript matches are ambiguous.",
+    "The shield flags raw clipping risk but does not change loudness; the existing `-1.0 dBTP` mastering in `backend/audio_dsp.py` is what removes clipped playback samples.",
+    "The over-length trap is above AapdaDrill's 420-character ceiling but below the API's 500-character scalar cap. Prompts above the API cap are rejected by the API unless the shield truncates them first, which the app path now does.",
+    "Over-length clips can exceed Dictate's 30s cap, in which case no transcript is recorded for that trap; the WAVs are bundled for human review.",
+    "Truncation cuts at the character budget and closes any open emotion tag; trailing tags/text after the cut are dropped (the over-length shielded clip keeps `<shout>...</shout>` but drops the trailing `[COUGH] <fear>...</fear>`).",
+    "The raw API resolved conflicting stacked tags to `<fear>` with a warning in this run; the shield deterministically keeps the outermost `<shout>`. Both are expressive; the shield's choice is documented and tested.",
+    "The shield is a deterministic syntax/format/budget preflight only; it does not translate text or validate semantic safety."
+  ],
+  "findings": [
+    "Unknown tags: raw tag words spoken `sarcasm, scream` (transcript `Help! Fire in the kitchen. Less than sarcasm. Greater than. Stay calm. Less than by sarcasm. Greater than. Scream. Call 112 now.`); shielded tag words spoken `none` (transcript `Help! Fire in the kitchen. Stay calm. Call 112 now.`).",
+    "SSML: raw 26.58s with 2 samples and tag words `speak, prosody, break` (transcript `Less than speak, greater than less than, prosody rate equals fast, greater than level, equals strong, greater than help, fire in the kitchen, less than, by prosody, greater than, less than, break time equals 500 MS by, greater than, call 112 now, less than by speak, greater than.`); shielded 5.2s with 0 samples raw, mastered -1.0 dBTP with 0 samples clipped, tag words `none` (transcript `Help! Fire in the kitchen. Call 112 now.`).",
+    "Stacked tags: raw API warnings `[\"'[COUGH]' was repeated 2 times; merged into one\", \"conflicting tags '<shout> <fear>' resolved to '<fear>'\"]`; shielded API warnings `[]` (shield pre-normalizes to the outermost `<shout>` and one `[COUGH]`).",
+    "Tags-only: raw HTTP 200 with 2.4s of audio (transcript `—`); shielded status `rejected_by_shield` (rejected before the API call).",
+    "Over-length: raw 454 chars -> 36.28s with 3 samples; shielded 418 chars -> 30.1s with 1 sample raw, mastered -1.0 dBTP with 0 samples clipped; Dictate raw failed (ClipTooLongError: Audio clip is 36.3s; Dictate accepts <= 30s), shielded failed (ClipTooLongError: Audio clip is 30.1s; Dictate accepts <= 30s).",
+    "Shout clipping: raw 0 samples; shielded 1 sample raw -> mastered -1.0 dBTP with 0 samples clipped; shield clipping risk `high`.",
+    "Totals: raw tag words spoken in `2` trap(s) vs `0` shielded; `1` prompt(s) rejected before the API; shielded mastered peaks <= -1.0 dBTP with zero clipped samples = `True`."
+  ]
+}

@@ -45,6 +45,7 @@ from backend.sarvam_reasoner import (
 )
 from backend.sarvam_tts import SarvamTTS
 from backend.sop_engine import compute_rule_hash, infer_hazard_tags
+from backend.tts_shield import shield_tts_text
 from backend.tokens import sign_state, verify_state
 
 DICTATE_VOCAB = [
@@ -183,7 +184,13 @@ def _most_descriptive_hazard(hazards: list[str]) -> str:
 
 def _custom_panic_text(poster: dict[str, Any]) -> str:
     hazard = _most_descriptive_hazard(poster.get("hazards") or []) or poster.get("title") or "Emergency"
-    return f"<shout>Help! {hazard}!</shout> [COUGH] <fear>What do I do?!</fear>"[:360]
+    prefix = "<shout>Help! "
+    suffix = "!</shout> [COUGH] <fear>What do I do?!</fear>"
+    budget = max(1, 360 - len(prefix) - len(suffix))
+    hazard = shield_tts_text(hazard, max_chars=budget).text or "Emergency"
+    raw = f"{prefix}{hazard}{suffix}"
+    shielded = shield_tts_text(raw, max_chars=360)
+    return shielded.text or raw[:360]
 
 
 def _custom_dispatcher_text(poster: dict[str, Any]) -> str:
@@ -333,11 +340,15 @@ async def _synthesize_custom_audio(app: FastAPI, poster: dict[str, Any]) -> dict
                 "mastered_peak_dbtp": (panic_res.get("master_info") or {}).get("mastered_peak_dbtp"),
                 "cough_detected": (panic_res.get("analysis") or {}).get("cough_detected"),
             }
+            if panic_res.get("shield"):
+                result["panic_shield"] = panic_res["shield"]
         if dispatcher_res.get("ok"):
             path = cache_dir / f"{poster['id']}_dispatcher.wav"
             path.write_bytes(dispatcher_res["mastered_wav"])
             result["dispatcher_url"] = f"/api/audio/cache/custom/{path.name}"
             result["dispatcher_request_id"] = dispatcher_res.get("request_id")
+            if dispatcher_res.get("shield"):
+                result["dispatcher_shield"] = dispatcher_res["shield"]
         if result["panic_url"] or result["dispatcher_url"]:
             result["source"] = "latest_tts"
     except Exception as exc:  # noqa: BLE001

@@ -36,6 +36,17 @@ def load_drill_fixtures(fixtures_dir: Path) -> dict[str, Any]:
         return {}
 
 
+def load_shield_evidence(fixtures_dir: Path) -> dict[str, Any]:
+    path = Path(fixtures_dir) / "shield_evidence.json"
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def regional_parity_rows() -> list[dict[str, Any]]:
     rows = []
     for code in MAYURA_LANGUAGES:
@@ -131,6 +142,7 @@ def build_telemetry_payload(conn, settings=None) -> dict[str, Any]:
         "spike_b": fixtures.get("spike_b") or {},
         "regional_parity": regional_parity_rows(),
         "regional_suspense_gaps": list(REGIONAL_SUSPENSE_GAPS),
+        "shield_evidence": load_shield_evidence(settings.fixtures_dir),
         "db_counts": {
             "posters": db.count_rows(conn, "posters"),
             "drill_runs": db.count_rows(conn, "drill_runs"),
@@ -309,4 +321,55 @@ def generate_beta_feedback_md(conn, settings=None) -> str:
         "```",
         "",
     ]
+    shield = payload.get("shield_evidence") or {}
+    if shield:
+        lines += _render_shield_section(shield)
     return settings.sanitize("\n".join(lines))
+
+
+def _render_shield_section(evidence: dict[str, Any]) -> list[str]:
+    summary = evidence.get("summary") or {}
+    benchmark = evidence.get("shield_benchmark") or {}
+    lines = [
+        "## 10. What we fixed — TTS Preflight Shield (Break → Fix → Prove)",
+        "",
+        "Full proof, per-trap transcripts, and clips: [docs/BETA_SHIELD.md](docs/BETA_SHIELD.md).",
+        "",
+        "- Deterministic preflight shield (`backend/tts_shield.py`) strips unknown tags/SSML, flattens stacked tags, rejects tags-only prompts, truncates over-length prompts to 420 chars, preserves the 8 closing emotion tags + 4 sound tags, and flags raw clipping risk before every `SarvamTTS.synthesize` call.",
+        f"- Shield latency: avg `{_fmt(benchmark.get('avg_us'))} µs`, p95 `{_fmt(benchmark.get('p95_us'))} µs` over `{_fmt(benchmark.get('iterations'))}` runs (no LLM/network).",
+    ]
+    for finding in (evidence.get("findings") or [])[:4]:
+        lines.append(f"- {finding}")
+    lines += [
+        "",
+        "| Trap | Raw status | Raw request_id | Raw tag words spoken | Raw clipped samples | Shielded status | Shielded request_id | Shielded tag words spoken | Shielded mastered dBTP |",
+        "|---|---|---|---|---:|---|---|---|---:|",
+    ]
+    for trap in evidence.get("traps") or []:
+        raw = trap.get("raw") or {}
+        shielded = trap.get("shielded") or {}
+        raw_dictate = raw.get("dictate")
+        shielded_dictate = shielded.get("dictate")
+        raw_words = ", ".join((raw_dictate or {}).get("tag_words_spoken") or []) or "none"
+        if raw_dictate is not None and not raw_dictate.get("ok"):
+            raw_words = "dictate failed"
+        if raw_dictate is None:
+            raw_words = "—"
+        shielded_words = ", ".join((shielded_dictate or {}).get("tag_words_spoken") or []) or "none"
+        if shielded_dictate is not None and not shielded_dictate.get("ok"):
+            shielded_words = "dictate failed"
+        if shielded_dictate is None:
+            shielded_words = "—"
+        lines.append(
+            f"| `{_fmt(trap.get('id'))}` | {_fmt(raw.get('status'))} | `{_fmt(raw.get('request_id'))}` | {raw_words} | "
+            f"{_fmt(raw.get('raw_clipped_samples'))} | {_fmt(shielded.get('status'))} | `{_fmt(shielded.get('request_id'))}` | "
+            f"{shielded_words} | {_fmt(shielded.get('mastered_peak_dbtp'))} |"
+        )
+    lines += [
+        "",
+        f"**Result:** raw tag words appeared in `{_fmt(summary.get('raw_tag_words_spoken_traps'))}` trap transcript(s) vs `{_fmt(summary.get('shielded_tag_words_spoken_traps'))}` shielded; `{_fmt(summary.get('shield_rejected'))}` tags-only trap rejected before the API; shielded mastered peaks <= `-1.0 dBTP` with zero clipped samples = `{_fmt(summary.get('shielded_mastered_ok'))}`.",
+        "",
+        "**Honest limitations:** one take per trap on `varun_en_suspense` / `en-IN`; tag-spoken detection is inferred from `POST /v2/dictate` transcripts (ASR may normalize/omit words; `[COUGH]` is a supported tag and ASR may transcribe a real cough as `cough`); the over-length clips exceeded Dictate's 30s cap so no transcript was recorded for that trap; the shield flags clipping risk but `-1.0 dBTP` mastering removes clipped playback samples; truncation drops trailing tags/text after the cut; the shield is a syntax/format/budget preflight, not a semantic safety check. See [docs/BETA_SHIELD.md](docs/BETA_SHIELD.md) for all limitations and bundled clips.",
+        "",
+    ]
+    return lines
