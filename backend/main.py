@@ -305,6 +305,7 @@ async def _synthesize_custom_audio(app: FastAPI, poster: dict[str, Any]) -> dict
         "panic_url": None,
         "dispatcher_url": None,
         "source": "browser_speech_fallback",
+        "rule_hash": poster.get("rule_hash"),
     }
     if not settings.use_live:
         return result
@@ -492,12 +493,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if extract_result is None:
                 fixture = pick_fixture_poster(settings.fixtures_dir, filename)
                 fixture_image = settings.fixtures_dir / str(fixture.get("image") or "")
+                image_bytes = data
+                ext = Path(filename).suffix or ".png"
+                image_matches_fixture = False
                 if fixture_image.is_file():
-                    image_bytes = fixture_image.read_bytes()
-                    ext = fixture_image.suffix or ".png"
-                else:
-                    image_bytes = data
-                    ext = Path(filename).suffix or ".png"
+                    try:
+                        image_matches_fixture = fixture_image.read_bytes() == data
+                    except OSError:
+                        image_matches_fixture = False
                 hazards = list(fixture.get("hazards") or [])
                 dos = list(fixture.get("critical_dos") or [])
                 donts = list(fixture.get("critical_donts") or [])
@@ -506,11 +509,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     "hazards": hazards,
                     "critical_dos": dos,
                     "critical_donts": donts,
-                    "bbox_regions": fixture.get("bbox_regions") or [],
+                    "bbox_regions": (fixture.get("bbox_regions") or []) if image_matches_fixture else [],
                     "negation_warnings": build_negation_warnings(hazards, dos, donts),
                     "extract_meta": {
                         "source": "offline_fixture",
                         "fixture_slug": fixture.get("slug"),
+                        "image_matches_fixture": image_matches_fixture,
+                        "bbox_note": (
+                            None
+                            if image_matches_fixture
+                            else "Offline demo: pre-audited rules for this poster type; highlight boxes hidden because the uploaded image differs from the bundled sample."
+                        ),
                         "live_error": extract_error,
                     },
                 }
@@ -751,8 +760,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 new_state=new_hash,
                 detail={"prev_rule_hash": poster.get("rule_hash"), "new_rule_hash": new_hash},
             )
+            audio = await _synthesize_custom_audio(app, updated)
+            updated = db.update_poster(conn, poster_id, audio=audio)
             return {
                 "poster": _poster_public(updated),
+                "audio": audio,
                 "rule_hash": new_hash,
                 "poster_token": _poster_token(settings, updated),
             }
@@ -834,16 +846,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 detail={"poster_id": poster_id},
             )
             audio = poster.get("audio") or {}
+            if audio.get("rule_hash") != poster["rule_hash"]:
+                audio = {}
             return {
                 "run_id": run["id"],
                 "rule_hash": poster["rule_hash"],
                 "session_id": sid,
-                "poster": _poster_public(poster),
+                "poster": _poster_public({**poster, "audio": audio}),
                 "audio": audio,
                 "panic_text": audio.get("panic_text") or _custom_panic_text(poster),
                 "dispatcher_text": audio.get("dispatcher_text") or _custom_dispatcher_text(poster),
                 "run_token": _run_token(settings, run),
-                "poster_token": _poster_token(settings, poster),
+                "poster_token": _poster_token(settings, {**poster, "audio": audio}),
                 "disclaimer": DISCLAIMER,
             }
         finally:
@@ -952,8 +966,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         "degraded": dict_res.get("degraded"),
                         "fallback_used": dict_res.get("fallback_used"),
                         "request_id": dict_res.get("request_id"),
+                        "fallback_request_id": dict_res.get("fallback_request_id"),
                         "corrections": dict_res.get("corrections"),
                         "language_code": dict_res.get("language_code"),
+                        "latency_ms": dict_res.get("latency_ms"),
                     }
                 except ClipTooLongError as exc:
                     raise HTTPException(status_code=413, detail=str(exc)) from exc

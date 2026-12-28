@@ -88,6 +88,8 @@ def test_dictate_audio_calls_exact_path_and_parses_diff():
     assert result["degraded"] is None
     assert result["backtrack_diff"]["changed"] is True
     assert result["corrections"][0]["heard"] == "metal lead"
+    assert isinstance(result["latency_ms"], float)
+    assert result["latency_ms"] >= 0.0
 
 
 def test_dictate_degraded_falls_back_to_saaras_v4():

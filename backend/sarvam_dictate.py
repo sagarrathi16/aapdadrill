@@ -9,6 +9,7 @@ from __future__ import annotations
 import difflib
 import json
 import re
+import time
 from typing import Any
 
 import httpx
@@ -166,6 +167,7 @@ async def dictate_audio(
             timeout=httpx.Timeout(settings.tts_timeout_s, connect=20.0),
         )
     try:
+        started = time.perf_counter()
         data: dict[str, str] = {
             "language_code": language_code,
             "mode": mode,
@@ -205,6 +207,7 @@ async def dictate_audio(
                 }
             )
         result["backtrack_diff"] = compute_backtrack_diff(result["transcript"], result["text"])
+        result["latency_ms"] = round((time.perf_counter() - started) * 1000.0, 1)
         return result
     finally:
         if own_client:
