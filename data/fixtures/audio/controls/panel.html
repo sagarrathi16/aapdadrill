@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AapdaDrill — Blind Listening Panel</title>
+<style>
+  :root { color-scheme: light dark; --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { padding: 24px 20px 12px; max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 8px; }
+  .sub { color: var(--muted); max-width: 760px; }
+  main { max-width: 980px; margin: 0 auto; padding: 0 20px 80px; }
+  .bar { position: sticky; top: 0; z-index: 10; background: rgba(15,23,42,.95); backdrop-filter: blur(8px); border-bottom: 1px solid #334155; padding: 12px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .bar label { font-weight: 600; }
+  select, input[type=text], textarea { background: #0b1220; color: var(--text); border: 1px solid #475569; border-radius: 8px; padding: 8px 10px; font: inherit; }
+  button { background: var(--accent); color: #082f49; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+  button.secondary { background: #334155; color: var(--text); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .pair { background: var(--card); border: 1px solid #334155; border-radius: 14px; padding: 18px; margin: 18px 0; }
+  .pair h2 { font-size: 1.05rem; margin: 0 0 4px; }
+  .pair .meta { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
+  .clips { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .clip { background: #0b1220; border: 1px solid #334155; border-radius: 10px; padding: 10px; }
+  .clip strong { display: block; margin-bottom: 6px; }
+  audio { width: 100%; }
+  fieldset { border: 1px solid #334155; border-radius: 10px; margin: 10px 0; padding: 10px 12px; }
+  legend { padding: 0 6px; color: var(--muted); font-size: .9rem; }
+  .opts { display: flex; gap: 14px; flex-wrap: wrap; }
+  .opts label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .progress { color: var(--muted); }
+  .done { color: var(--ok); font-weight: 700; }
+  #output { width: 100%; min-height: 140px; margin-top: 12px; font-family: ui-monospace, monospace; font-size: .8rem; }
+  .note { background: #172554; border: 1px solid #1d4ed8; border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AapdaDrill — Blind Listening Panel</h1>
+  <p class="sub">12 blind A/B pairs. In each pair, one clip was synthesized with performance tags and one without; the tags are hidden. Listen with headphones, answer the four questions, then export your JSON. Do not inspect filenames or source to guess the condition.</p>
+</header>
+<div class="bar">
+  <label for="listener">Listener ID</label>
+  <select id="listener"></select>
+  <span id="progress" class="progress"></span>
+  <button id="export" class="secondary">Export JSON</button>
+</div>
+<main>
+  <div class="note">Estimated time: 5–8 minutes. If audio does not play from a double-clicked file, run <code>python -m http.server</code> from the repo root and open <code>http://127.0.0.1:8000/data/fixtures/audio/controls/panel.html</code>.</div>
+  <div id="pairs"></div>
+  <h2>Export</h2>
+  <p class="sub">Click <strong>Export JSON</strong> above to download <code>panel_&lt;listener&gt;.json</code>, or copy the JSON below.</p>
+  <textarea id="output" readonly aria-label="Exported panel JSON"></textarea>
+</main>
+<script>
+const PANEL_DATA = {"generated_at": "2026-12-28T15:33:26.769549+00:00", "model_label": "Sarvam's latest TTS model", "listeners": ["L1", "L2", "L3", "L4", "L5"], "pairs": [{"pair_id": "pair_en-IN_1", "language_code": "en-IN", "clip1": "panel/pair_en-IN_1_clip1.wav", "clip2": "panel/pair_en-IN_1_clip2.wav"}, {"pair_id": "pair_en-IN_2", "language_code": "en-IN", "clip1": "panel/pair_en-IN_2_clip1.wav", "clip2": "panel/pair_en-IN_2_clip2.wav"}, {"pair_id": "pair_en-IN_3", "language_code": "en-IN", "clip1": "panel/pair_en-IN_3_clip1.wav", "clip2": "panel/pair_en-IN_3_clip2.wav"}, {"pair_id": "pair_hi-IN_1", "language_code": "hi-IN", "clip1": "panel/pair_hi-IN_1_clip1.wav", "clip2": "panel/pair_hi-IN_1_clip2.wav"}, {"pair_id": "pair_hi-IN_2", "language_code": "hi-IN", "clip1": "panel/pair_hi-IN_2_clip1.wav", "clip2": "panel/pair_hi-IN_2_clip2.wav"}, {"pair_id": "pair_hi-IN_3", "language_code": "hi-IN", "clip1": "panel/pair_hi-IN_3_clip1.wav", "clip2": "panel/pair_hi-IN_3_clip2.wav"}, {"pair_id": "pair_ta-IN_1", "language_code": "ta-IN", "clip1": "panel/pair_ta-IN_1_clip1.wav", "clip2": "panel/pair_ta-IN_1_clip2.wav"}, {"pair_id": "pair_ta-IN_2", "language_code": "ta-IN", "clip1": "panel/pair_ta-IN_2_clip1.wav", "clip2": "panel/pair_ta-IN_2_clip2.wav"}, {"pair_id": "pair_ta-IN_3", "language_code": "ta-IN", "clip1": "panel/pair_ta-IN_3_clip1.wav", "clip2": "panel/pair_ta-IN_3_clip2.wav"}, {"pair_id": "pair_bn-IN_1", "language_code": "bn-IN", "clip1": "panel/pair_bn-IN_1_clip1.wav", "clip2": "panel/pair_bn-IN_1_clip2.wav"}, {"pair_id": "pair_bn-IN_2", "language_code": "bn-IN", "clip1": "panel/pair_bn-IN_2_clip1.wav", "clip2": "panel/pair_bn-IN_2_clip2.wav"}, {"pair_id": "pair_bn-IN_3", "language_code": "bn-IN", "clip1": "panel/pair_bn-IN_3_clip1.wav", "clip2": "panel/pair_bn-IN_3_clip2.wav"}], "assignments": {"L1": [{"pair_id": "pair_hi-IN_2", "swap": true}, {"pair_id": "pair_bn-IN_3", "swap": true}, {"pair_id": "pair_ta-IN_1", "swap": true}, {"pair_id": "pair_ta-IN_3", "swap": true}, {"pair_id": "pair_en-IN_1", "swap": false}, {"pair_id": "pair_en-IN_3", "swap": false}, {"pair_id": "pair_bn-IN_1", "swap": false}, {"pair_id": "pair_en-IN_2", "swap": true}, {"pair_id": "pair_hi-IN_3", "swap": true}, {"pair_id": "pair_ta-IN_2", "swap": true}, {"pair_id": "pair_hi-IN_1", "swap": false}, {"pair_id": "pair_bn-IN_2", "swap": true}], "L2": [{"pair_id": "pair_hi-IN_3", "swap": true}, {"pair_id": "pair_ta-IN_2", "swap": true}, {"pair_id": "pair_ta-IN_3", "swap": true}, {"pair_id": "pair_bn-IN_1", "swap": true}, {"pair_id": "pair_en-IN_2", "swap": false}, {"pair_id": "pair_en-IN_3", "swap": false}, {"pair_id": "pair_ta-IN_1", "swap": false}, {"pair_id": "pair_en-IN_1", "swap": false}, {"pair_id": "pair_bn-IN_2", "swap": true}, {"pair_id": "pair_hi-IN_2", "swap": false}, {"pair_id": "pair_bn-IN_3", "swap": true}, {"pair_id": "pair_hi-IN_1", "swap": false}], "L3": [{"pair_id": "pair_bn-IN_3", "swap": true}, {"pair_id": "pair_hi-IN_2", "swap": false}, {"pair_id": "pair_en-IN_1", "swap": true}, {"pair_id": "pair_ta-IN_1", "swap": false}, {"pair_id": "pair_ta-IN_2", "swap": true}, {"pair_id": "pair_hi-IN_1", "swap": true}, {"pair_id": "pair_bn-IN_2", "swap": false}, {"pair_id": "pair_bn-IN_1", "swap": true}, {"pair_id": "pair_hi-IN_3", "swap": true}, {"pair_id": "pair_en-IN_3", "swap": false}, {"pair_id": "pair_ta-IN_3", "swap": false}, {"pair_id": "pair_en-IN_2", "swap": false}], "L4": [{"pair_id": "pair_en-IN_1", "swap": true}, {"pair_id": "pair_ta-IN_1", "swap": false}, {"pair_id": "pair_hi-IN_1", "swap": true}, {"pair_id": "pair_bn-IN_1", "swap": false}, {"pair_id": "pair_bn-IN_3", "swap": true}, {"pair_id": "pair_en-IN_2", "swap": false}, {"pair_id": "pair_hi-IN_3", "swap": true}, {"pair_id": "pair_ta-IN_2", "swap": false}, {"pair_id": "pair_ta-IN_3", "swap": true}, {"pair_id": "pair_bn-IN_2", "swap": false}, {"pair_id": "pair_en-IN_3", "swap": false}, {"pair_id": "pair_hi-IN_2", "swap": true}], "L5": [{"pair_id": "pair_hi-IN_1", "swap": true}, {"pair_id": "pair_ta-IN_2", "swap": true}, {"pair_id": "pair_hi-IN_2", "swap": false}, {"pair_id": "pair_en-IN_1", "swap": false}, {"pair_id": "pair_ta-IN_1", "swap": false}, {"pair_id": "pair_bn-IN_2", "swap": true}, {"pair_id": "pair_hi-IN_3", "swap": true}, {"pair_id": "pair_ta-IN_3", "swap": false}, {"pair_id": "pair_bn-IN_3", "swap": true}, {"pair_id": "pair_en-IN_2", "swap": false}, {"pair_id": "pair_bn-IN_1", "swap": true}, {"pair_id": "pair_en-IN_3", "swap": false}]}};
+const listenerSelect = document.getElementById("listener");
+const pairsEl = document.getElementById("pairs");
+const progressEl = document.getElementById("progress");
+const outputEl = document.getElementById("output");
+const exportBtn = document.getElementById("export");
+const pairById = Object.fromEntries(PANEL_DATA.pairs.map(p => [p.pair_id, p]));
+PANEL_DATA.listeners.forEach(id => {
+  const opt = document.createElement("option");
+  opt.value = id; opt.textContent = id;
+  listenerSelect.appendChild(opt);
+});
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function render() {
+  const listener = listenerSelect.value;
+  const assignment = PANEL_DATA.assignments[listener] || [];
+  pairsEl.innerHTML = "";
+  assignment.forEach((item, idx) => {
+    const pair = pairById[item.pair_id];
+    if (!pair) return;
+    const aUrl = item.swap ? pair.clip2 : pair.clip1;
+    const bUrl = item.swap ? pair.clip1 : pair.clip2;
+    const card = document.createElement("section");
+    card.className = "pair";
+    card.dataset.pairId = pair.pair_id;
+    card.dataset.aClip = aUrl;
+    card.dataset.bClip = bUrl;
+    card.innerHTML = `
+      <h2>Pair ${idx + 1} of ${assignment.length} · ${esc(pair.language_code)}</h2>
+      <div class="meta">Listen to both clips, then answer all four questions.</div>
+      <div class="clips">
+        <div class="clip"><strong>Clip A</strong><audio controls preload="none" src="${esc(aUrl)}"></audio></div>
+        <div class="clip"><strong>Clip B</strong><audio controls preload="none" src="${esc(bUrl)}"></audio></div>
+      </div>
+      <fieldset><legend>1. Which clip has a cough or breathy burst?</legend><div class="opts">
+        ${["A","B","both","neither"].map(v => `<label><input type="radio" name="cough_${pair.pair_id}" value="${v}">${v}</label>`).join("")}
+      </div></fieldset>
+      <fieldset><legend>2. Which clip sounds more shouted / urgent?</legend><div class="opts">
+        ${["A","B","same","neither"].map(v => `<label><input type="radio" name="shout_${pair.pair_id}" value="${v}">${v}</label>`).join("")}
+      </div></fieldset>
+      <fieldset><legend>3. Did you hear a tag word spoken aloud (e.g., "cough", "shout", "fear")?</legend><div class="opts">
+        ${["A","B","both","neither"].map(v => `<label><input type="radio" name="tag_${pair.pair_id}" value="${v}">${v}</label>`).join("")}
+      </div></fieldset>
+      <fieldset><legend>4. Which clip is better for an emergency drill?</legend><div class="opts">
+        ${["A","B","same"].map(v => `<label><input type="radio" name="pref_${pair.pair_id}" value="${v}">${v}</label>`).join("")}
+      </div></fieldset>
+      <fieldset><legend>Optional comment</legend><textarea rows="2" style="width:100%" name="comment_${pair.pair_id}"></textarea></fieldset>
+    `;
+    pairsEl.appendChild(card);
+  });
+  pairsEl.querySelectorAll("input[type=radio]").forEach(el => el.addEventListener("change", updateProgress));
+  updateProgress();
+}
+function collect() {
+  const listener = listenerSelect.value;
+  const responses = [];
+  pairsEl.querySelectorAll(".pair").forEach(card => {
+    const pairId = card.dataset.pairId;
+    const get = name => {
+      const el = card.querySelector(`input[name="${name}_${pairId}"]:checked`);
+      return el ? el.value : null;
+    };
+    const commentEl = card.querySelector(`textarea[name="comment_${pairId}"]`);
+    responses.push({
+      pair_id: pairId,
+      a_clip: card.dataset.aClip,
+      b_clip: card.dataset.bClip,
+      cough_choice: get("cough"),
+      shout_choice: get("shout"),
+      tag_spoken_choice: get("tag"),
+      preference: get("pref"),
+      comment: commentEl ? commentEl.value.trim() : ""
+    });
+  });
+  return { listener_id: listener, submitted_at: new Date().toISOString(), responses };
+}
+function answeredCount() {
+  let n = 0;
+  pairsEl.querySelectorAll(".pair").forEach(card => {
+    const pairId = card.dataset.pairId;
+    const ok = ["cough","shout","tag","pref"].every(name => card.querySelector(`input[name="${name}_${pairId}"]:checked`));
+    if (ok) n++;
+  });
+  return n;
+}
+function updateProgress() {
+  const total = pairsEl.querySelectorAll(".pair").length;
+  const done = answeredCount();
+  progressEl.textContent = `${done} / ${total} pairs complete`;
+  progressEl.className = done === total && total > 0 ? "progress done" : "progress";
+}
+exportBtn.addEventListener("click", () => {
+  const payload = collect();
+  const text = JSON.stringify(payload, null, 2);
+  outputEl.value = text;
+  const blob = new Blob([text], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `panel_${payload.listener_id}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+listenerSelect.addEventListener("change", render);
+render();
+</script>
+</body>
+</html>
