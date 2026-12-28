@@ -3,15 +3,47 @@
 [![CI](https://github.com/sagarrathi16/aapdadrill/actions/workflows/ci.yml/badge.svg)](https://github.com/sagarrathi16/aapdadrill/actions/workflows/ci.yml)
 [![Sarvam Year-End Hackathon 2026](https://img.shields.io/badge/Sarvam%20Year--End%20Hackathon%202026-Track%2009%20Beta%20Testers-ff8a1f)](#track-09-beta-testers)
 [![Beta feedback](https://img.shields.io/badge/BETA_FEEDBACK.md-live%20telemetry-3ecf8e)](BETA_FEEDBACK.md)
+[![Tests](https://img.shields.io/badge/tests-131%20passed-3ecf8e)](tests/)
 
 **Turn any office, hostel, or kitchen safety poster into a 60-second voice emergency drill with realistic shouted panic and smoke coughs — so you practice making the right call before the clock runs out.**
 
-- **Live demo:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) — keyless offline demo boots with pre-audited drills; add `SARVAM_API_KEY`, `SARVAM_TTS_MODEL`, and `SARVAM_PREVIEW_DOCS_HOST` in Vercel project settings to switch to live Sarvam APIs.
-- **Demo video:** _Day-2 recording placeholder (≤ 2:30, 1080p, zero confidential preview identifiers)._
-- **Beta feedback for Team Sarvam:** [BETA_FEEDBACK.md](BETA_FEEDBACK.md) · **Hour 0–4 spike report:** [docs/spike-results.md](docs/spike-results.md)
-- **Training simulation only** — follow certified local emergency protocols & dial `112` in any real emergency.
+**Live demo:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) · **Repo:** [github.com/sagarrathi16/aapdadrill](https://github.com/sagarrathi16/aapdadrill) · **Beta feedback for Team Sarvam:** [BETA_FEEDBACK.md](BETA_FEEDBACK.md)
+
+> **Training simulation only** — follow certified local emergency protocols & dial `112` in any real emergency.
+
+## Judge 60-second tour
+
+| Time | Click | What you see |
+|---|---|---|
+| 0–15 s | [Open the live demo](https://aapdadrill.vercel.app) → pick **Hostel Kitchen Grease Fire** → press **Play alert** | A 2-second siren, then an alert-only panic clip from **Sarvam's latest TTS model** (`<shout>`, `[COUGH]`, `<fear>`) that never speaks the solution; the 60-second clock starts. |
+| 15–35 s | Hold **Hold to Call** (Push-to-Call) and say what you would do — or tap a SOP action card / type a call | All drill audio pauses before the mic opens. Spoken calls go through **Sarvam Dictate** (`transcript` vs cleaned `text`); **Sarvam Prism** classifies the cleaned action against the verified SOP, and a deterministic `critical_donts` blocklist overrides any unsafe reflex. |
+| 35–45 s | Read the **verdict card** → **Compare voices** | Stamped verdict + calm **Bulbul v4 Flash** coach feedback (Mayura-translated across the 11-language allowlist). Compare the flat Flash readout with the panic alert. |
+| 45–55 s | Open **Beta Lab** (footer, or **Details for judges** on the verdict card) → **Export `BETA_FEEDBACK.md`** | `[COUGH]` multi-take yield, raw `<shout>` clipping matrix, Dictate recovery cards, Prism/Extract/Mayura probes, regional parity table, append-only audit rows. |
+| 55–60 s | [BETA_FEEDBACK.md](BETA_FEEDBACK.md) · [Request-ID evidence](#request-id-evidence-all-7-products) · [docs/spike-results.md](docs/spike-results.md) | Every number traces to a logged `request_id`, Extract job ID, or measured telemetry; pending IDs are marked. |
+
+- **Demo video:** _Link coming before submission (≤ 2:30, 1080p, NDA-clean; no confidential preview identifiers)._
+- **Try the poster gate:** upload [Kitchen grease-fire poster](docs/assets/test-poster-kitchen-fire.png) or [Electrical-panel poster](docs/assets/test-poster-electrical-safety.png) → **Document AI Extract** returns `bbox_norm` highlights and negation warnings → the poster stays **UNVERIFIED** until you confirm the rules → **Start Drill** unlocks.
+- **Submission pack:** [docs/submission/final-submission.md](docs/submission/final-submission.md) · **Full request-ID evidence:** [docs/submission/request-id-evidence.md](docs/submission/request-id-evidence.md)
+- **Keyless offline demo:** `AAPDA_OFFLINE_FALLBACK=true` boots pre-audited drills and captured poster fixtures with no API key; add `SARVAM_API_KEY`, `SARVAM_TTS_MODEL`, and `SARVAM_PREVIEW_DOCS_HOST` in Vercel project settings to switch to live Sarvam APIs.
 
 ![AapdaDrill landing page](docs/assets/hero.png)
+
+## Request-ID evidence (all 7 products)
+
+Seven product tiles are checked on the leaderboard: **Sarvam 105B, Sarvam Prism, Saaras, Bulbul, Mayura / Sarvam Translate, Dictate, Document AI**. The Beta TTS model is counted under **Bulbul**, so it gets its own row alongside **Bulbul v4 Flash**. Every identifier below is an unmodified `request_id` or Extract `job_id` from [BETA_FEEDBACK.md](BETA_FEEDBACK.md), [docs/spike-results.md](docs/spike-results.md), or `data/fixtures/*.json`; missing IDs are marked **pending** with what is needed in [docs/submission/request-id-evidence.md](docs/submission/request-id-evidence.md).
+
+| Product | Role in AapdaDrill | Exact `request_id`(s) / `job_id`(s) | Latency | Warnings | Artifact |
+|---|---|---|---|---|---|
+| **Bulbul** — Sarvam's latest TTS model (Beta TTS) | Alert-only panic clips (`<shout>`, `[COUGH]`, `<fear>`) in the 4 `suspense` languages (`hi/en/ta/bn`); 12 multi-take spike + 8 controls/cough-only clips + fixture clips + 6 break → fix → prove shield pairs | `20261226_de97a5a7-24fe-4a65-a683-746b8274337d` (en-IN), `20261226_a558dd5a-781c-402d-b42c-6d4b99ad2292` (hi-IN), `20261226_8d43765e-5206-4f76-aca8-4346b8a52cf5` (ta-IN), `20261226_eeeb5c7a-0c08-4271-9c04-ec44ffbbfbc1` (bn-IN); +8 more takes and 8 controls in [BETA_FEEDBACK.md §2–3](BETA_FEEDBACK.md); shield pairs in [§10](BETA_FEEDBACK.md) / [docs/BETA_SHIELD.md](docs/BETA_SHIELD.md) | `2213.8–3515.4 ms` across 12 takes; provisioning probe `1423.8 ms`; shield raw `1658.0–6965.8 ms` vs shielded `1942.1–9398.5 ms` | `[]` on all 12 takes and 8 controls; shield raw warnings `[]` except stacked-tag/SSML warnings, shielded `[]` (tags-only rejected by shield) | [BETA_FEEDBACK.md](BETA_FEEDBACK.md), [docs/spike-results.md](docs/spike-results.md), [docs/BETA_SHIELD.md](docs/BETA_SHIELD.md), [data/fixtures/drills.json](data/fixtures/drills.json) |
+| **Bulbul** — Bulbul v4 Flash | Calm coach/debrief voice, flat compare-voice baseline, regional fallback for 7 languages without a `suspense` voice | `20261226_6bfa882c-f08d-48bd-b5c2-c9e9b4480944` (en-IN), `20261226_f57738e7-be96-4f3d-a6dd-bb11782a3a07` (hi-IN), `20261226_115f26ce-4d4d-421f-bf22-010091e975a4` (ta-IN), `20261226_734370c7-9bcc-4028-b915-1977147b61bd` (bn-IN); +5 more rows in [BETA_FEEDBACK.md §3](BETA_FEEDBACK.md) | `712.4–1341.0 ms` (fixture synthesis) | `[]` on all 9 rows | [BETA_FEEDBACK.md §3](BETA_FEEDBACK.md), [data/fixtures/drills.json](data/fixtures/drills.json) |
+| **Dictate** | Panic self-correction cleanup (`POST /v2/dictate`, exact path); raw `transcript` vs cleaned `text` diff; `degraded !== null` → Saaras v4 fallback | `20261226_f78db710-16bf-4c68-a8e7-25776322a6a2` (Hinglish panic), `20261226_77cb3f27-8e6e-4ebf-a754-caca18b0c38d` (English panic) | `873.6 ms` / `1347.7 ms` | None reported; `degraded: null` | [BETA_FEEDBACK.md §4](BETA_FEEDBACK.md), [data/fixtures/drills.json](data/fixtures/drills.json) |
+| **Sarvam Prism** | Classifies the cleaned action against the verified SOP (`POST /v2/systemone`, `sarvam-prism`); deterministic `critical_donts` blocklist always overrides | **pending** — spike output and live probes returned no `request_id` (null) | `130.2 ms` (safe probe), `119.9 ms` (danger probe) | None reported | [BETA_FEEDBACK.md §5](BETA_FEEDBACK.md), [backend/sarvam_prism.py](backend/sarvam_prism.py), [tests/test_prism.py](tests/test_prism.py) |
+| **Saaras** | `saaras:v4` fallback when Dictate returns `degraded !== null` (`POST /speech-to-text`) | **pending** — no live Saaras call logged; fallback path is covered by a mocked unit test | **pending** | **pending** | [backend/sarvam_dictate.py](backend/sarvam_dictate.py), [tests/test_dictate.py](tests/test_dictate.py) |
+| **Mayura / Sarvam Translate** | Translates coach feedback/debrief across the 11-language allowlist (`mayura:v1`, `POST /translate`); `ur-IN` explicitly rejected | **pending** — spike output returned no `request_id` (null) | `886.0 ms` (hi-IN), `884.7 ms` (ta-IN), `1089.5 ms` (bn-IN), `287.2 ms` (ur-IN `400`) | None reported; `ur-IN` → `400` | [BETA_FEEDBACK.md §7](BETA_FEEDBACK.md), [backend/sarvam_debrief.py](backend/sarvam_debrief.py), [backend/sop_engine.py](backend/sop_engine.py) |
+| **Document AI** | `sarvam-vision-v1` Extract on uploaded safety posters (`POST /doc-ai/v1/job/extract`, poll ≥ 5 s) → structured hazards/Do's/Don'ts + `bbox_norm` regions; human verify gate before drill unlocks | `01a2b1e9-3a55-7986-a337-6e75bbccbbd9` (grease-fire poster), `01a2b1e9-3a75-769c-864d-eb225d2ab151` (choking poster), `01a2b1e9-3b7d-7b97-aef7-c3fcd1167706` (electrical-panel poster) — Extract `job_id`s | `5.4 s`, `5.4 s`, `5.8 s` elapsed | None reported | [BETA_FEEDBACK.md §6](BETA_FEEDBACK.md), [data/fixtures/posters.json](data/fixtures/posters.json) |
+| **Sarvam 105B** | `sarvam-105b-conversations` secondary fallback coach for noisy/unmatched calls; poster rule reasoner when extraction is incomplete; textless poster inference. Never changes the verdict | **pending** — no 105B `request_id` committed in the repo | **pending** in repo | **pending** | [backend/sarvam_coach.py](backend/sarvam_coach.py), [backend/sarvam_reasoner.py](backend/sarvam_reasoner.py), [tests/test_coach_fallback.py](tests/test_coach_fallback.py), [tests/test_reasoner.py](tests/test_reasoner.py) |
+
+Full per-take tables, controls, and the pending-evidence checklist: [docs/submission/request-id-evidence.md](docs/submission/request-id-evidence.md).
 
 ## What it does
 
@@ -41,8 +73,9 @@ The product is built around one contrast: **Sarvam's latest TTS model** shouts, 
 ## What's inside
 
 - **Voice contrast:** alert-only panic clips from Sarvam's latest TTS model vs calm Bulbul v4 Flash coach/compare-voice baselines, with raw `0.0 dBFS` clipping counted and every playback clip mastered to `-1.0 dBTP`.
+- **TTS preflight shield:** deterministic preflight guard before every synthesis call strips unknown tags/SSML, flattens stacked tags, rejects tags-only prompts, truncates over-length prompts to 420 chars, and flags clipping risk; live break → fix → prove evidence in [docs/BETA_SHIELD.md](docs/BETA_SHIELD.md).
 - **Echo-free Push-to-Call:** `pause()` runs synchronously before `getUserMedia` / browser speech opens; a live level meter shows the mic is hearing you. 1-tap SOP actions and a text input are always available.
-- **Panic self-correction:** `POST /v2/dictate` (exact path, no trailing slash) with a ≤ 30 s / 10 MB clip cap, `degraded !== null` → Saaras v4 fallback, and a word-level diff computed strictly between `transcript` (raw) and `text` (cleaned) — not `corrections[]`.
+- **Panic self-correction (backend + Beta Lab):** `POST /v2/dictate` (exact path, no trailing slash) with a ≤ 30 s / 10 MB clip cap, `degraded !== null` → Saaras v4 fallback, and a word-level diff computed strictly between `transcript` (raw) and `text` (cleaned) — not `corrections[]` — returned with the verdict and shown in the Beta Lab recovery cards.
 - **Deterministic safety:** Sarvam Prism classifies the cleaned action against the verified SOP, then a Python `critical_donts` blocklist (`water_on_grease_fire`, `water_on_electrical`, `touch_live_wire`, `give_water_choking`, `carry_burning_pan`) always overrides the LLM.
 - **Human SOP verify gate:** custom posters start `UNVERIFIED`; `POST /api/posters/{id}/verify` requires explicit confirmation and a non-empty Do/Don't list, hashes the final rules with SHA-256, and locks the run to that `rule_hash`. Unverified, stale, or duplicate submissions return `409`; coordinator edits require a PIN (`403` otherwise).
 - **Multilingual drills + spoken coaching:** Mayura translates the coach feedback across the 11-language allowlist (`ur-IN` explicitly rejected). The 4 `suspense` languages (`hi/en/ta/bn`) use Sarvam's latest TTS model; the other 7 (`te/gu/kn/ml/mr/pa/od`) ship pre-audited Bulbul v4 Flash fallback audio (alert-only panic + calm compare voice) and a visible fallback notice in the drill UI.
@@ -57,7 +90,7 @@ The product is built around one contrast: **Sarvam's latest TTS model** shouts, 
 - **Simulation only:** every screen carries *"Training simulation only — follow certified local emergency protocols & dial 112 in any real emergency."*
 - **No unverified drills:** custom posters cannot start until a human confirms the extracted rules; rule edits rotate the `rule_hash` and stale runs are rejected.
 - **Append-only evidence:** `drill_audit` and `beta_telemetry` rows are never mutated or deleted by `New Drill`; session rotation only creates a new `session_id`.
-- **No placement claims:** every metric in this repo and in `BETA_FEEDBACK.md` comes from logged `request_id`s and measured telemetry.
+- **No placement claims:** every metric in this repo and in `BETA_FEEDBACK.md` comes from logged request IDs, Extract job IDs, or measured telemetry; missing IDs are marked **pending** with what is needed.
 
 ## Architecture (≤ 2 runtime units)
 
@@ -186,9 +219,9 @@ The repo is configured for Vercel's FastAPI runtime (`pyproject.toml` + `vercel.
 
 ## Verification
 
-- **Backend:** `93 passed` in `pytest -q` covering audio DSP, SOP blocklist, Dictate diff/fallback, Prism override/threshold, NDA guard, API safety (`409` unverified/stale/duplicate, `403` PIN, `413` > 30 s), offline flow, Extract, TTS, feedback, spoken coach/hints/session-end, poster-aware custom coaching, 105B fallback coach triggers/validation, alert-only prompts, 11-language fallback packs, and Vercel frontend serving.
-- **Frontend:** `npm run build` succeeds (TypeScript strict + Vite production bundle); headless Chrome smoke tests passed `34/34` local flow checks and `37/37` theme/layout checks at 360/768/1440 across landing, alert-first drill, safe/partial/unsafe verdicts, spoken coach, Beta Lab, poster upload → verify gate → poster drill, and mobile overflow checks.
-- **Live deployment:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) tested end-to-end (drill start → respond → duplicate `409`, poster upload → verify → start → respond, audio, telemetry) in `LIVE` mode with Sarvam APIs; the keyless `OFFLINE_FALLBACK` path is covered by `pytest`. The 11-language fallback flow (Gujarati fallback notice, Gujarati panic clip, safe verdict + Mayura debrief, 360 px mobile) passed `15/15` headless Chrome checks on the live URL.
+- **Backend:** `131 passed` in `pytest -q` covering audio DSP, SOP blocklist, Dictate diff/fallback, Prism override/threshold, NDA guard, API safety (`409` unverified/stale/duplicate, `403` PIN, `413` > 30 s), offline flow, Extract, TTS, TTS preflight shield, feedback, spoken coach/hints/session-end, poster-aware custom coaching, 105B fallback coach triggers/validation, alert-only prompts, 11-language fallback packs, and Vercel frontend serving.
+- **Frontend:** `npm run build` succeeds (TypeScript strict + Vite production bundle).
+- **Live deployment:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) tested end-to-end (drill start → respond → duplicate `409`, poster upload → verify → start → respond, audio, telemetry) in `LIVE` mode with Sarvam APIs; the keyless `OFFLINE_FALLBACK` path is covered by `pytest`. `python scripts/verify.py live` passes `10/10` HTTP smoke checks against the live URL (verified 2026-12-28).
 - **NDA guard:** `scripts/nda_guard.py` passes with 0 leaks across source, docs, fixtures, compiled `frontend/dist/`, and git history.
 - **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `pytest` + `nda_guard.py` on the backend and builds the SPA + re-runs the guard on `frontend/dist/`.
 
@@ -203,6 +236,7 @@ From the Hour 0–4 live spike (`LOCK_AAPDADRILL`, all gates true) and the shipp
 | Breathy-segment evidence vs controls | `5/12` |
 | Isolated `[COUGH]` clip durations | `1.36 s`, `1.04 s`, `1.84 s`, `1.68 s` |
 | Raw `<shout>` takes hitting `0.0 dBFS` | `9/12` (max 3 clipped samples; `warnings: []`) |
+| TTS preflight shield traps | `6/6` raw vs `5/6` shielded; raw tag words spoken in `2` traps vs `0` shielded |
 | Mastered playback peaks | all `-1.0 dBTP` |
 | Document AI Extract posters | `3/3` completed in `5.4–5.8 s`, 10 `bbox_norm` regions each |
 | Dictate Hinglish panic recovery | raw `पानी डालो। नहीं नहीं, wait। Metal lid…` → cleaned `पानी डालो। Wait, metal lid…` |
@@ -221,7 +255,7 @@ backend/            FastAPI app, config, SQLite WAL, NumPy DSP, SOP engine, Sarv
 frontend/           React 19 + TypeScript + Vite SPA (served from frontend/dist)
 scripts/            NDA guard, poster generator, live spike, fixture builder, feedback exporter
 data/fixtures/      Mastered WAVs, drill metadata, poster images + Extract bbox fixtures
-tests/              pytest suite (93 tests)
+tests/              pytest suite (131 tests)
 docs/               PRD, architecture, execution plan, red-team review, spike results, screenshots
 BETA_FEEDBACK.md    Reproducible beta telemetry for Team Sarvam
 ```
@@ -234,5 +268,9 @@ Built for **Sarvam Year-End Hackathon 2026 — Track 09: Beta Testers**. The sub
 - [docs/engineering/architecture.md](docs/engineering/architecture.md)
 - [docs/engineering/final-red-team-review.md](docs/engineering/final-red-team-review.md)
 - [docs/go-to-market/pitch-and-demo.md](docs/go-to-market/pitch-and-demo.md)
+- [docs/submission/final-submission.md](docs/submission/final-submission.md)
+- [docs/submission/request-id-evidence.md](docs/submission/request-id-evidence.md)
 - [docs/submission/compliance-checklist.md](docs/submission/compliance-checklist.md)
+- [docs/posts/social-posts.md](docs/posts/social-posts.md)
+- [docs/BETA_SHIELD.md](docs/BETA_SHIELD.md)
 - [docs/spike-results.md](docs/spike-results.md)
