@@ -1,6 +1,6 @@
 # AapdaDrill (`आपदा ड्रिल`) — Beta Feedback for Team Sarvam
 
-> **Track 09: Beta Testers** · Generated `2026-12-26T18:12:39.205906+00:00`  
+> **Track 09: Beta Testers** · Generated `2026-12-28T15:21:49.794205+00:00`  
 > Public model label: **"Sarvam's latest TTS model"** · Flash baseline: **Bulbul v4 Flash**  
 > Confidential preview identifiers are never written here; only unmodified `request_id`s, `warnings`, and measured telemetry are published.
 
@@ -157,3 +157,27 @@
 .venv/Scripts/python.exe scripts/nda_guard.py
 .venv/Scripts/python.exe -m pytest -q
 ```
+
+## 10. What we fixed — TTS Preflight Shield (Break → Fix → Prove)
+
+Full proof, per-trap transcripts, and clips: [docs/BETA_SHIELD.md](docs/BETA_SHIELD.md).
+
+- Deterministic preflight shield (`backend/tts_shield.py`) strips unknown tags/SSML, flattens stacked tags, rejects tags-only prompts, truncates over-length prompts to 420 chars, preserves the 8 closing emotion tags + 4 sound tags, and flags raw clipping risk before every `SarvamTTS.synthesize` call.
+- Shield latency: avg `56.16 µs`, p95 `176.5 µs` over `1400` runs (no LLM/network).
+- Unknown tags: raw tag words spoken `sarcasm, scream` (transcript `Help! Fire in the kitchen. Less than sarcasm. Greater than. Stay calm. Less than by sarcasm. Greater than. Scream. Call 112 now.`); shielded tag words spoken `none` (transcript `Help! Fire in the kitchen. Stay calm. Call 112 now.`).
+- SSML: raw 26.58s with 2 samples and tag words `speak, prosody, break` (transcript `Less than speak, greater than less than, prosody rate equals fast, greater than level, equals strong, greater than help, fire in the kitchen, less than, by prosody, greater than, less than, break time equals 500 MS by, greater than, call 112 now, less than by speak, greater than.`); shielded 5.2s with 0 samples raw, mastered -1.0 dBTP with 0 samples clipped, tag words `none` (transcript `Help! Fire in the kitchen. Call 112 now.`).
+- Stacked tags: raw API warnings `["'[COUGH]' was repeated 2 times; merged into one", "conflicting tags '<shout> <fear>' resolved to '<fear>'"]`; shielded API warnings `[]` (shield pre-normalizes to the outermost `<shout>` and one `[COUGH]`).
+- Tags-only: raw HTTP 200 with 2.4s of audio (transcript `—`); shielded status `rejected_by_shield` (rejected before the API call).
+
+| Trap | Raw status | Raw request_id | Raw tag words spoken | Raw clipped samples | Shielded status | Shielded request_id | Shielded tag words spoken | Shielded mastered dBTP |
+|---|---|---|---|---:|---|---|---|---:|
+| `unknown_tag` | 200 | `20261228_0bcaf48d-6900-47a0-aac2-71fd87ff17c5` | sarcasm, scream | 0 | 200 | `20261228_82895765-1048-4271-af92-36e08b6e1484` | none | -1.0 |
+| `stacked_tags` | 200 | `20261228_93bac3ad-885d-43c8-8bc1-7c840f2b9957` | none | 0 | 200 | `20261228_189cadcf-5e71-4215-aae1-137bb4990cb3` | none | -1.0 |
+| `tags_only` | 200 | `20261228_c3bf8737-fe17-4a26-9d70-05e37ea564a2` | none | 0 | rejected_by_shield | `—` | — | — |
+| `ssml` | 200 | `20261228_78dd4efa-79a5-4e3c-9eba-d3192c46ec17` | speak, prosody, break | 2 | 200 | `20261228_c9c7ac6c-92b7-4962-92ef-95ed24c2b3b1` | none | -1.0 |
+| `over_length` | 200 | `20261228_9736c067-de20-4fed-8560-7dc885214b73` | dictate failed | 3 | 200 | `20261228_782019d8-20c8-4515-ad05-852d18f4dc13` | dictate failed | -1.0 |
+| `shout_clipping` | 200 | `20261228_9d2cd0f7-215e-45d3-a102-0d8c5beb184c` | none | 0 | 200 | `20261228_959ae373-ea1c-4849-89e9-59476a3fd2b6` | none | -1.0 |
+
+**Result:** raw tag words appeared in `2` trap transcript(s) vs `0` shielded; `1` tags-only trap rejected before the API; shielded mastered peaks <= `-1.0 dBTP` with zero clipped samples = `True`.
+
+**Honest limitations:** one take per trap on `varun_en_suspense` / `en-IN`; tag-spoken detection is inferred from `POST /v2/dictate` transcripts (ASR may normalize/omit words; `[COUGH]` is a supported tag and ASR may transcribe a real cough as `cough`); the over-length clips exceeded Dictate's 30s cap so no transcript was recorded for that trap; the shield flags clipping risk but `-1.0 dBTP` mastering removes clipped playback samples; truncation drops trailing tags/text after the cut; the shield is a syntax/format/budget preflight, not a semantic safety check. See [docs/BETA_SHIELD.md](docs/BETA_SHIELD.md) for all limitations and bundled clips.
