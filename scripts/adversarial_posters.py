@@ -1340,8 +1340,13 @@ def run_suite(args: argparse.Namespace) -> int:
         "posters": records,
     }
     payload = sanitize_payload(payload, suite_settings)
+    results_json = json.dumps(payload, ensure_ascii=False, indent=2)
     results_path = out_dir / "suite-results.json"
-    results_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    results_path.write_text(results_json, encoding="utf-8")
+    if out_dir.resolve() == OUT_DIR.resolve():
+        fixture_results_path = ROOT / "data" / "fixtures" / "adversarial_suite_results.json"
+        fixture_results_path.write_text(results_json, encoding="utf-8")
+        print(f"[adversarial] wrote {fixture_results_path.relative_to(ROOT)}", flush=True)
     render_contact_sheet(records, out_dir / "suite-contact-sheet.png", poster_dir)
     render_gate_matrix(records, out_dir / "gate-matrix.png")
     print(f"[adversarial] wrote {_display_path(results_path)}", flush=True)

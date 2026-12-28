@@ -68,5 +68,23 @@
     "problem": "Vercel functions are ephemeral per instance; custom poster audio URLs and uploaded poster images could 404 on a fresh instance.",
     "fix": "Signed poster token carries panic/dispatcher WAV data URLs and a 320px JPEG poster thumbnail data URL when settings.is_vercel; local keeps URL fallback.",
     "caveat": "Two custom WAV data URLs in the signed token can be several hundred KB to ~1 MB; a persistent store (Blob/KV or single host) remains the better long-term fix."
+  },
+  "coach_fallback_probe": {
+    "captured_at": "2026-12-29T03:00:00+05:30",
+    "product": "Sarvam 105B (fallback coach)",
+    "slot": "coach_fallback",
+    "model": "sarvam-105b-conversations",
+    "action_text": "I will call my supervisor and wait for instructions",
+    "verdict": "PARTIAL",
+    "request_id": "20261228_69285ed8-1034-4f96-a4f9-c3fbf1e7dc06",
+    "latency_ms": 3168.8,
+    "hint": "Did you turn off the stove and cover the pan?",
+    "why": "The user only called a supervisor and waited.",
+    "matched_steps": [],
+    "missing_steps": [
+      "Turn off the stove and gas knob immediately",
+      "Cover the pan with a metal lid or metal tray to smother the fire"
+    ],
+    "usage": {"prompt_tokens": 307, "completion_tokens": 94, "total_tokens": 401}
   }
 }
