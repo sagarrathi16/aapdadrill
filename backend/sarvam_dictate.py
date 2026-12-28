@@ -22,6 +22,17 @@ MAX_CLIP_BYTES = 10_000_000
 DICTATE_PATH = "/v2/dictate"
 SAARAS_PATH = "/speech-to-text"
 
+# The app uses od-IN for Odia everywhere; Dictate's API expects or-IN.
+DICTATE_LANGUAGE_ALIASES = {"od-in": "or-IN"}
+
+
+def dictate_language_code(language_code: str) -> str:
+    """Map app language codes to the codes accepted by Dictate/Saaras."""
+    code = (language_code or "").strip()
+    if not code:
+        return code
+    return DICTATE_LANGUAGE_ALIASES.get(code.lower(), code)
+
 
 class ClipTooLongError(ValueError):
     pass
@@ -121,9 +132,10 @@ async def _saaras_fallback(
     language_code: str,
     mode: str,
 ) -> dict[str, Any]:
+    api_language = dictate_language_code(language_code)
     data: dict[str, str] = {"model": SAARAS_MODEL_ID, "mode": mode}
-    if language_code and language_code != "auto":
-        data["language_code"] = language_code
+    if api_language and api_language != "auto":
+        data["language_code"] = api_language
     files = {"file": (filename, audio_bytes, _mime_for(filename))}
     resp = await client.post(SAARAS_PATH, data=data, files=files)
     if resp.status_code != 200:
@@ -136,8 +148,8 @@ async def _saaras_fallback(
         "degraded": "saaras_fallback",
         "fallback_used": SAARAS_MODEL_ID,
         "corrections": [],
-        "request_id": body.get("request_id") or resp.headers.get("x-request-id"),
-        "language_code": body.get("language_code") or language_code,
+        "request_id": body.get("request_id") or getattr(resp, "headers", {}).get("x-request-id"),
+        "language_code": body.get("language_code") or api_language,
         "raw": body,
     }
 
@@ -168,8 +180,9 @@ async def dictate_audio(
         )
     try:
         started = time.perf_counter()
+        api_language = dictate_language_code(language_code)
         data: dict[str, str] = {
-            "language_code": language_code,
+            "language_code": api_language,
             "mode": mode,
             "model": DICTATE_MODEL_ID,
         }
@@ -183,7 +196,7 @@ async def dictate_audio(
         transcript = body.get("transcript") or ""
         text = body.get("text") or transcript
         degraded = body.get("degraded")
-        request_id = body.get("request_id") or resp.headers.get("x-request-id")
+        request_id = body.get("request_id") or getattr(resp, "headers", {}).get("x-request-id")
         result: dict[str, Any] = {
             "transcript": transcript,
             "text": text,
@@ -191,7 +204,9 @@ async def dictate_audio(
             "fallback_used": None,
             "corrections": body.get("corrections") or [],
             "request_id": request_id,
-            "language_code": body.get("language_code") or language_code,
+            "language_code": language_code,
+            "api_language_code": api_language,
+            "provider_language_code": body.get("language_code"),
             "usage": body.get("usage") or {},
             "raw": body,
         }

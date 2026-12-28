@@ -14,6 +14,7 @@ from backend.sarvam_dictate import (
     ClipTooLongError,
     compute_backtrack_diff,
     dictate_audio,
+    dictate_language_code,
     validate_clip,
 )
 
@@ -92,6 +93,54 @@ def test_dictate_audio_calls_exact_path_and_parses_diff():
     assert result["latency_ms"] >= 0.0
 
 
+def test_dictate_language_code_maps_odia_to_or_in():
+    assert dictate_language_code("od-IN") == "or-IN"
+    assert dictate_language_code("OD-IN") == "or-IN"
+    assert dictate_language_code("or-IN") == "or-IN"
+    assert dictate_language_code("hi-IN") == "hi-IN"
+    assert dictate_language_code("auto") == "auto"
+
+
+def test_dictate_audio_sends_or_in_for_odia_and_keeps_app_code():
+    captured = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["path"] = request.url.path
+        captured["body"] = request.content
+        return httpx.Response(
+            200,
+            json={
+                "request_id": "req-odia-1",
+                "transcript": "ପାଣି ଢାଳନ୍ତୁ ନାହିଁ",
+                "text": "ପାଣି ଢାଳନ୍ତୁ ନାହିଁ",
+                "degraded": None,
+                "corrections": [],
+            },
+        )
+
+    transport = httpx.MockTransport(handler)
+    settings = get_settings()
+
+    async def run():
+        async with httpx.AsyncClient(transport=transport, base_url="https://api.sarvam.ai") as client:
+            return await dictate_audio(
+                _wav(1.0),
+                "clip.wav",
+                "od-IN",
+                client=client,
+                api_key="test-key",
+                settings=settings,
+            )
+
+    result = asyncio.run(run())
+    assert captured["path"] == "/v2/dictate"
+    assert b"or-IN" in captured["body"]
+    assert b"od-IN" not in captured["body"]
+    assert result["language_code"] == "od-IN"
+    assert result["api_language_code"] == "or-IN"
+    assert result["request_id"] == "req-odia-1"
+
+
 def test_dictate_degraded_falls_back_to_saaras_v4():
     paths = []
 
@@ -131,3 +180,44 @@ def test_dictate_degraded_falls_back_to_saaras_v4():
     assert result["degraded"] == "finishing_timeout"
     assert result["fallback_used"] == "saaras:v4"
     assert result["text"] == "paani daalo"
+
+
+def test_dictate_degraded_fallback_maps_odia_language_code():
+    captured = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/v2/dictate":
+            return httpx.Response(
+                200,
+                json={
+                    "request_id": "req-odia-degraded",
+                    "transcript": "ପାଣି",
+                    "text": "ପାଣି",
+                    "degraded": "finishing_timeout",
+                    "corrections": [],
+                },
+            )
+        if request.url.path == "/speech-to-text":
+            captured["fallback_body"] = request.content
+            return httpx.Response(200, json={"request_id": "req-saaras-odia", "transcript": "ପାଣି"})
+        return httpx.Response(404)
+
+    transport = httpx.MockTransport(handler)
+    settings = get_settings()
+
+    async def run():
+        async with httpx.AsyncClient(transport=transport, base_url="https://api.sarvam.ai") as client:
+            return await dictate_audio(
+                _wav(1.0),
+                "clip.wav",
+                "od-IN",
+                client=client,
+                api_key="test-key",
+                settings=settings,
+            )
+
+    result = asyncio.run(run())
+    assert b"or-IN" in captured["fallback_body"]
+    assert b"od-IN" not in captured["fallback_body"]
+    assert result["fallback_used"] == "saaras:v4"
+    assert result["fallback_request_id"] == "req-saaras-odia"
