@@ -347,7 +347,7 @@ class SarvamRuleReasoner:
             "critical_donts": normalized["critical_donts"],
             "hints": normalized["hints"],
             "latency_ms": latency_ms,
-            "request_id": body.get("id"),
+            "request_id": body.get("id") or body.get("request_id") or getattr(resp, "headers", {}).get("x-request-id"),
             "usage": body.get("usage"),
             "model": body.get("model") or COACH_MODEL_ID,
             "source": "sarvam_105b_reasoner",

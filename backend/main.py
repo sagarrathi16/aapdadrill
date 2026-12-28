@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
+import logging
 import uuid
 from contextlib import asynccontextmanager
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +28,7 @@ from backend.config import (
     Settings,
     get_settings,
 )
+from backend.rate_limit import RateLimiter, enforce_rate_limit
 from backend.drills import DRILLS, get_drill
 from backend.feedback_coach import apply_ai_feedback, build_feedback
 from backend.sarvam_coach import SarvamCoach
@@ -99,10 +103,27 @@ def _resolve_session(conn, request: Request, body_sid: str | None = None) -> str
 def _poster_public(poster: dict[str, Any]) -> dict[str, Any]:
     data = dict(poster)
     data["image_url"] = f"/api/posters/{poster['id']}/image" if poster.get("source_image_url") else None
+    data["image_data_url"] = (poster.get("extract_meta") or {}).get("image_thumb_data_url")
     data["negation_warnings"] = poster.get("negation_warnings") or []
     data["audio"] = poster.get("audio") or {}
     data["reasoned_rules"] = (poster.get("extract_meta") or {}).get("reasoned_rules") or None
     return data
+
+
+def _poster_thumbnail_data_url(image_bytes: bytes, max_side: int = 320) -> str | None:
+    """Small JPEG thumbnail carried in the signed poster token for cross-instance recovery."""
+    try:
+        from PIL import Image
+
+        with Image.open(BytesIO(image_bytes)) as image:
+            rgb = image.convert("RGB")
+            rgb.thumbnail((max_side, max_side))
+            buffer = BytesIO()
+            rgb.save(buffer, format="JPEG", quality=60, optimize=True)
+        encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+        return f"data:image/jpeg;base64,{encoded}"
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def _poster_token(settings: Settings, poster: dict[str, Any]) -> str:
@@ -234,6 +255,7 @@ def _seed_telemetry_from_fixtures(conn, settings: Settings) -> None:
             request_id=take.get("request_id"),
             warnings_json=take.get("warnings") or [],
             extra_json={
+                "source_kind": "seeded_fixture",
                 "cough_evidence": take.get("cough_evidence"),
                 "duration_delta_s": take.get("duration_delta_s"),
                 "max_clipped_run": take.get("max_clipped_run"),
@@ -255,7 +277,7 @@ def _seed_telemetry_from_fixtures(conn, settings: Settings) -> None:
             ttfa_ms=rec.get("latency_ms"),
             request_id=rec.get("request_id"),
             warnings_json=rec.get("warnings") or [],
-            extra_json={"tag": rec.get("tag")},
+            extra_json={"source_kind": "seeded_fixture", "tag": rec.get("tag")},
         )
     for rec in fixtures.get("dictate") or []:
         db.insert_telemetry(
@@ -267,6 +289,7 @@ def _seed_telemetry_from_fixtures(conn, settings: Settings) -> None:
             dictate_degraded=str(rec.get("degraded")) if rec.get("degraded") is not None else None,
             request_id=rec.get("request_id"),
             extra_json={
+                "source_kind": "seeded_fixture",
                 "tag": rec.get("tag"),
                 "cleaned_text": rec.get("text"),
                 "backtrack_summary": (rec.get("backtrack_diff") or {}).get("summary"),
@@ -281,7 +304,11 @@ def _seed_telemetry_from_fixtures(conn, settings: Settings) -> None:
             tags_used="",
             ttfa_ms=rec.get("latency_ms"),
             request_id=rec.get("request_id"),
-            extra_json={"choice": rec.get("choice"), "probabilities": rec.get("probabilities")},
+            extra_json={
+                "source_kind": "seeded_fixture",
+                "choice": rec.get("choice"),
+                "probabilities": rec.get("probabilities"),
+            },
         )
     for rec in fixtures.get("extract") or []:
         db.insert_telemetry(
@@ -291,27 +318,52 @@ def _seed_telemetry_from_fixtures(conn, settings: Settings) -> None:
             tags_used="",
             ttfa_ms=(rec.get("elapsed_s") or 0) * 1000.0,
             request_id=rec.get("job_id"),
-            extra_json={"status": rec.get("status"), "regions": len(rec.get("parsed_regions") or [])},
+            extra_json={
+                "source_kind": "seeded_fixture",
+                "status": rec.get("status"),
+                "regions": len(rec.get("parsed_regions") or []),
+            },
         )
+
+
+def _clip_telemetry(res: dict[str, Any]) -> dict[str, Any]:
+    analysis = res.get("analysis") or {}
+    master_info = res.get("master_info") or {}
+    return {
+        "raw_clipped_samples": analysis.get("raw_clipped_samples"),
+        "raw_clipped_runs": analysis.get("raw_clipped_runs"),
+        "max_clipped_run": analysis.get("max_clipped_run"),
+        "raw_peak_dbfs": analysis.get("raw_peak_dbfs"),
+        "true_peak_dbtp": analysis.get("true_peak_dbtp"),
+        "mastered_peak_dbtp": master_info.get("mastered_peak_dbtp"),
+        "mastered_lufs": master_info.get("mastered_lufs"),
+        "cough_detected": analysis.get("cough_detected"),
+    }
 
 
 async def _synthesize_custom_audio(app: FastAPI, poster: dict[str, Any]) -> dict[str, Any]:
     settings: Settings = app.state.settings
     panic_text = _custom_panic_text(poster)
     dispatcher_text = _custom_dispatcher_text(poster)
+    lang = poster.get("language_code") or "en-IN"
+    suspense_speaker = SUSPENSE_VOICES.get(lang, "varun_en_suspense")
+    dispatcher_speaker = DEFAULT_FLASH_SPEAKERS.get(lang, "aparna_en_edtech")
     result: dict[str, Any] = {
         "panic_text": panic_text,
         "dispatcher_text": dispatcher_text,
         "panic_url": None,
         "dispatcher_url": None,
+        "panic_data_url": None,
+        "dispatcher_data_url": None,
+        "panic_speaker": suspense_speaker,
+        "dispatcher_speaker": dispatcher_speaker,
+        "panic_prompt_text": panic_text,
+        "dispatcher_prompt_text": dispatcher_text,
         "source": "browser_speech_fallback",
         "rule_hash": poster.get("rule_hash"),
     }
     if not settings.use_live:
         return result
-    lang = poster.get("language_code") or "en-IN"
-    suspense_speaker = SUSPENSE_VOICES.get(lang, "varun_en_suspense")
-    dispatcher_speaker = DEFAULT_FLASH_SPEAKERS.get(lang, "aparna_en_edtech")
     try:
         panic_res, dispatcher_res = await asyncio.gather(
             app.state.tts.synthesize(
@@ -335,26 +387,131 @@ async def _synthesize_custom_audio(app: FastAPI, poster: dict[str, Any]) -> dict
             result["panic_url"] = f"/api/audio/cache/custom/{path.name}"
             result["panic_request_id"] = panic_res.get("request_id")
             result["panic_warnings"] = panic_res.get("warnings") or []
-            result["panic_telemetry"] = {
-                "raw_clipped_samples": (panic_res.get("analysis") or {}).get("raw_clipped_samples"),
-                "raw_peak_dbfs": (panic_res.get("analysis") or {}).get("raw_peak_dbfs"),
-                "mastered_peak_dbtp": (panic_res.get("master_info") or {}).get("mastered_peak_dbtp"),
-                "cough_detected": (panic_res.get("analysis") or {}).get("cough_detected"),
-            }
+            result["panic_tags_used"] = panic_res.get("tags_used") or []
+            result["panic_ttfa_ms"] = panic_res.get("ttfa_ms")
+            result["panic_telemetry"] = _clip_telemetry(panic_res)
+            if settings.is_vercel:
+                encoded = base64.b64encode(panic_res["mastered_wav"]).decode("ascii")
+                result["panic_data_url"] = f"data:audio/wav;base64,{encoded}"
             if panic_res.get("shield"):
                 result["panic_shield"] = panic_res["shield"]
+        else:
+            result["panic_error"] = panic_res.get("error")
         if dispatcher_res.get("ok"):
             path = cache_dir / f"{poster['id']}_dispatcher.wav"
             path.write_bytes(dispatcher_res["mastered_wav"])
             result["dispatcher_url"] = f"/api/audio/cache/custom/{path.name}"
             result["dispatcher_request_id"] = dispatcher_res.get("request_id")
+            result["dispatcher_warnings"] = dispatcher_res.get("warnings") or []
+            result["dispatcher_tags_used"] = dispatcher_res.get("tags_used") or []
+            result["dispatcher_ttfa_ms"] = dispatcher_res.get("ttfa_ms")
+            result["dispatcher_telemetry"] = _clip_telemetry(dispatcher_res)
+            if settings.is_vercel:
+                encoded = base64.b64encode(dispatcher_res["mastered_wav"]).decode("ascii")
+                result["dispatcher_data_url"] = f"data:audio/wav;base64,{encoded}"
             if dispatcher_res.get("shield"):
                 result["dispatcher_shield"] = dispatcher_res["shield"]
+        else:
+            result["dispatcher_error"] = dispatcher_res.get("error")
         if result["panic_url"] or result["dispatcher_url"]:
             result["source"] = "latest_tts"
     except Exception as exc:  # noqa: BLE001
         result["error"] = settings.sanitize(str(exc))
     return result
+
+
+def _insert_custom_audio_telemetry(
+    conn, settings: Settings, poster: dict[str, Any], audio: dict[str, Any]
+) -> None:
+    if not settings.use_live:
+        return
+    lang = poster.get("language_code") or "en-IN"
+    for clip in ("panic", "dispatcher"):
+        request_id = audio.get(f"{clip}_request_id")
+        error = audio.get(f"{clip}_error")
+        telemetry = audio.get(f"{clip}_telemetry") or {}
+        if not request_id and not error:
+            continue
+        db.insert_telemetry(
+            conn,
+            model_slot="latest_tts",
+            speaker_id=audio.get(f"{clip}_speaker"),
+            language_code=lang,
+            prompt_text=(audio.get(f"{clip}_prompt_text") or "")[:500],
+            tags_used=",".join(audio.get(f"{clip}_tags_used") or []),
+            raw_peak_dbfs=telemetry.get("raw_peak_dbfs"),
+            raw_clipped_samples=telemetry.get("raw_clipped_samples"),
+            mastered_lufs=telemetry.get("mastered_lufs"),
+            mastered_peak_dbtp=telemetry.get("mastered_peak_dbtp"),
+            ttfa_ms=audio.get(f"{clip}_ttfa_ms"),
+            request_id=request_id,
+            warnings_json=audio.get(f"{clip}_warnings") or [],
+            extra_json={
+                "source_kind": "live",
+                "clip": clip,
+                "poster_id": poster.get("id"),
+                "rule_hash": poster.get("rule_hash"),
+                "cough_detected": telemetry.get("cough_detected"),
+                "raw_clipped_runs": telemetry.get("raw_clipped_runs"),
+                "max_clipped_run": telemetry.get("max_clipped_run"),
+                "true_peak_dbtp": telemetry.get("true_peak_dbtp"),
+                "error": error,
+            },
+        )
+
+
+def _insert_debrief_telemetry(
+    conn,
+    settings: Settings,
+    *,
+    language_code: str,
+    source_text: str,
+    debrief: dict[str, Any],
+) -> None:
+    if not settings.use_live:
+        return
+    if debrief.get("translate_attempted"):
+        db.insert_telemetry(
+            conn,
+            model_slot="mayura_translate",
+            language_code=language_code,
+            prompt_text=(source_text or "")[:500],
+            ttfa_ms=debrief.get("translate_latency_ms"),
+            request_id=debrief.get("translate_request_id"),
+            extra_json={
+                "source_kind": "live",
+                "target": language_code,
+                "source_language": "en-IN",
+                "translated": bool(debrief.get("translated")),
+                "error": debrief.get("translate_error"),
+            },
+        )
+    if debrief.get("tts_attempted"):
+        analysis = debrief.get("tts_analysis") or {}
+        master_info = debrief.get("tts_master_info") or {}
+        db.insert_telemetry(
+            conn,
+            model_slot="bulbul_v4_flash",
+            speaker_id=debrief.get("speaker"),
+            language_code=language_code,
+            prompt_text=(debrief.get("text") or source_text or "")[:500],
+            raw_peak_dbfs=analysis.get("raw_peak_dbfs"),
+            raw_clipped_samples=analysis.get("raw_clipped_samples"),
+            mastered_lufs=master_info.get("mastered_lufs"),
+            mastered_peak_dbtp=master_info.get("mastered_peak_dbtp"),
+            ttfa_ms=debrief.get("ttfa_ms"),
+            request_id=debrief.get("tts_request_id"),
+            warnings_json=debrief.get("tts_warnings") or [],
+            extra_json={
+                "source_kind": "live",
+                "text_hash": debrief.get("text_hash"),
+                "translated": bool(debrief.get("translated")),
+                "error": debrief.get("tts_error"),
+                "raw_clipped_runs": analysis.get("raw_clipped_runs"),
+                "max_clipped_run": analysis.get("max_clipped_run"),
+                "true_peak_dbtp": analysis.get("true_peak_dbtp"),
+            },
+        )
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -365,6 +522,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         db.init_db(settings.db_path)
         settings.cache_dir.mkdir(parents=True, exist_ok=True)
         settings.uploads_dir.mkdir(parents=True, exist_ok=True)
+        if settings.coordinator_pin_is_default:
+            logging.getLogger("aapdadrill").warning(
+                "COORDINATOR_PIN is using the public demo default; set a private COORDINATOR_PIN before production."
+            )
         shared_client: httpx.AsyncClient | None = None
         if settings.use_live:
             shared_client = httpx.AsyncClient(
@@ -372,12 +533,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 headers={"api-subscription-key": settings.sarvam_api_key},
                 timeout=httpx.Timeout(settings.tts_timeout_s, connect=20.0),
             )
+        tts_semaphore = asyncio.Semaphore(max(1, settings.tts_concurrency))
         app.state.settings = settings
         app.state.shared_client = shared_client
-        app.state.tts = SarvamTTS(settings=settings, client=shared_client)
+        app.state.tts_semaphore = tts_semaphore
+        app.state.rate_limiter = RateLimiter()
+        app.state.tts = SarvamTTS(settings=settings, client=shared_client, semaphore=tts_semaphore)
         app.state.prism = SarvamPrism(settings=settings, client=shared_client)
         app.state.extract = SarvamExtract(settings=settings, client=shared_client)
-        app.state.debrief = SarvamDebrief(settings=settings, client=shared_client)
+        app.state.debrief = SarvamDebrief(
+            settings=settings, client=shared_client, tts_semaphore=tts_semaphore
+        )
         app.state.coach = SarvamCoach(settings=settings, client=shared_client)
         app.state.reasoner = SarvamRuleReasoner(settings=settings, client=shared_client)
         conn = db.connect(settings.db_path)
@@ -414,7 +580,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:
-        return {"status": "ok", "version": __version__, **settings.public_config()}
+        return {
+            "status": "ok",
+            "version": __version__,
+            **settings.public_config(),
+            "warnings": settings.security_warnings(),
+        }
 
     @app.get("/api/config")
     def config() -> dict[str, Any]:
@@ -472,6 +643,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         language_code: str = Form("en-IN"),
         session_id: str | None = Form(None),
     ) -> dict[str, Any]:
+        enforce_rate_limit(
+            app.state.rate_limiter,
+            request,
+            "upload",
+            capacity=settings.upload_limit_per_10min,
+            window_seconds=600,
+        )
         data = await file.read()
         if not data:
             raise HTTPException(status_code=400, detail="Empty file")
@@ -590,6 +768,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                             ttfa_ms=reasoned.get("latency_ms"),
                             request_id=reasoned.get("request_id"),
                             extra_json={
+                                "source_kind": "live",
                                 "added_hazards": merged["added_hazards"],
                                 "added_dos": merged["added_dos"],
                                 "added_donts": merged["added_donts"],
@@ -606,6 +785,55 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 best_hazard = _most_descriptive_hazard(extract_result.get("hazards") or [])
                 if best_hazard:
                     extract_result["title"] = best_hazard[0].upper() + best_hazard[1:]
+            thumb = _poster_thumbnail_data_url(image_bytes)
+            if thumb:
+                meta = dict(extract_result.get("extract_meta") or {})
+                meta["image_thumb_data_url"] = thumb
+                extract_result["extract_meta"] = meta
+            if used_live_extract:
+                meta = extract_result.get("extract_meta") or {}
+                db.insert_telemetry(
+                    conn,
+                    model_slot="document_ai_extract",
+                    language_code=language_code,
+                    prompt_text=filename[:500],
+                    ttfa_ms=(extract_result.get("elapsed_s") or 0) * 1000.0
+                    if extract_result.get("elapsed_s") is not None
+                    else None,
+                    request_id=extract_result.get("request_id")
+                    or extract_result.get("job_id")
+                    or meta.get("job_id"),
+                    extra_json={
+                        "source_kind": "live",
+                        "source": meta.get("source"),
+                        "job_id": extract_result.get("job_id") or meta.get("job_id"),
+                        "elapsed_s": extract_result.get("elapsed_s"),
+                        "regions": len(extract_result.get("bbox_regions") or []),
+                        "status": extract_result.get("status") or meta.get("status"),
+                        "polls": extract_result.get("polls"),
+                    },
+                )
+                first_pass = meta.get("first_pass")
+                if used_vision_infer and isinstance(first_pass, dict):
+                    db.insert_telemetry(
+                        conn,
+                        model_slot="document_ai_extract",
+                        language_code=language_code,
+                        prompt_text=filename[:500],
+                        ttfa_ms=(first_pass.get("elapsed_s") or 0) * 1000.0
+                        if first_pass.get("elapsed_s") is not None
+                        else None,
+                        request_id=first_pass.get("request_id") or first_pass.get("job_id"),
+                        extra_json={
+                            "source_kind": "live",
+                            "source": first_pass.get("source") or "document_ai_extract",
+                            "job_id": first_pass.get("job_id"),
+                            "elapsed_s": first_pass.get("elapsed_s"),
+                            "regions": 0,
+                            "status": first_pass.get("status"),
+                            "first_pass": True,
+                        },
+                    )
             settings.uploads_dir.mkdir(parents=True, exist_ok=True)
             image_path = settings.uploads_dir / f"{poster_id}{ext}"
             image_path.write_bytes(image_bytes)
@@ -670,7 +898,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         raise HTTPException(status_code=404, detail="Poster image not found")
 
     @app.post("/api/posters/{poster_id}/verify")
-    async def verify_poster(poster_id: str, body: VerifyBody) -> dict[str, Any]:
+    async def verify_poster(poster_id: str, request: Request, body: VerifyBody) -> dict[str, Any]:
+        enforce_rate_limit(
+            app.state.rate_limiter,
+            request,
+            "verify",
+            capacity=settings.rate_limit_per_minute,
+            window_seconds=60,
+        )
         if not body.confirmed:
             raise HTTPException(status_code=422, detail="Explicit confirmation of verified SOP rules is required")
         if body.verified_by == "coordinator":
@@ -713,6 +948,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
             audio = await _synthesize_custom_audio(app, updated)
             updated = db.update_poster(conn, poster_id, audio=audio)
+            _insert_custom_audio_telemetry(conn, settings, updated, audio)
             return {
                 "poster": _poster_public(updated),
                 "audio": audio,
@@ -762,6 +998,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
             audio = await _synthesize_custom_audio(app, updated)
             updated = db.update_poster(conn, poster_id, audio=audio)
+            _insert_custom_audio_telemetry(conn, settings, updated, audio)
             return {
                 "poster": _poster_public(updated),
                 "audio": audio,
@@ -904,7 +1141,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/drills/{run_id}/respond")
     async def respond(run_id: str, request: Request) -> dict[str, Any]:
+        enforce_rate_limit(
+            app.state.rate_limiter,
+            request,
+            "respond",
+            capacity=settings.rate_limit_per_minute,
+            window_seconds=60,
+        )
         payload = await _parse_respond_request(request)
+        if payload.get("audio_bytes"):
+            enforce_rate_limit(
+                app.state.rate_limiter,
+                request,
+                "dictate",
+                capacity=settings.rate_limit_per_minute,
+                window_seconds=60,
+            )
         conn = db.connect(settings.db_path)
         try:
             run = _recover_run(conn, settings, run_id, payload.get("run_token"))
@@ -969,6 +1221,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         "fallback_request_id": dict_res.get("fallback_request_id"),
                         "corrections": dict_res.get("corrections"),
                         "language_code": dict_res.get("language_code"),
+                        "api_language_code": dict_res.get("api_language_code"),
                         "latency_ms": dict_res.get("latency_ms"),
                     }
                 except ClipTooLongError as exc:
@@ -1030,6 +1283,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         "request_id": ai.get("request_id"),
                         "ttfa_ms": ai.get("latency_ms"),
                         "extra_json": {
+                            "source_kind": "live",
                             "verdict": verdict,
                             "hint": feedback["hint"],
                             "why": ai.get("why"),
@@ -1080,6 +1334,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 )
             except db.ConflictError as exc:
                 raise HTTPException(status_code=409, detail=str(exc)) from exc
+            prism_attempted = bool(settings.use_live) and (
+                eval_result.get("prism_latency_ms") is not None or bool(eval_result.get("prism_error"))
+            )
+            if prism_attempted:
+                db.insert_telemetry(
+                    conn,
+                    model_slot="sarvam_prism",
+                    language_code=payload["language_code"],
+                    prompt_text=(eval_result.get("final_action_text") or cleaned)[:500],
+                    tags_used="",
+                    ttfa_ms=eval_result.get("prism_latency_ms"),
+                    request_id=eval_result.get("prism_request_id"),
+                    extra_json={
+                        "source_kind": "live",
+                        "choice": eval_result.get("choice"),
+                        "raw_choice": eval_result.get("prism_choice"),
+                        "prob": eval_result.get("prism_prob"),
+                        "probabilities": eval_result.get("probabilities") or {},
+                        "thresholded": eval_result.get("thresholded"),
+                        "source": eval_result.get("source"),
+                        "deterministic_block_hit": bool(eval_result.get("deterministic_block_hit")),
+                        "overridden_choice": eval_result.get("overridden_prism_choice"),
+                        "error": eval_result.get("prism_error"),
+                    },
+                )
             if dictate_meta:
                 db.insert_telemetry(
                     conn,
@@ -1089,7 +1368,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     tags_used="",
                     dictate_degraded=str(dictate_meta.get("degraded")) if dictate_meta.get("degraded") is not None else None,
                     request_id=dictate_meta.get("request_id"),
-                    extra_json=dictate_meta,
+                    extra_json={**dictate_meta, "source_kind": "live"},
                 )
             if ai_telemetry:
                 db.insert_telemetry(conn, **ai_telemetry)
@@ -1119,6 +1398,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     )
             except Exception as exc:  # noqa: BLE001
                 debrief["error"] = settings.sanitize(str(exc))
+            _insert_debrief_telemetry(
+                conn,
+                settings,
+                language_code=payload["language_code"],
+                source_text=feedback["spoken_text"],
+                debrief=debrief,
+            )
             feedback = {
                 **feedback,
                 "text": debrief.get("text") or feedback["spoken_text"],
@@ -1235,6 +1521,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 )
             except Exception as exc:  # noqa: BLE001
                 debrief["error"] = settings.sanitize(str(exc))
+            _insert_debrief_telemetry(
+                conn,
+                settings,
+                language_code=language_code,
+                source_text=feedback["spoken_text"],
+                debrief=debrief,
+            )
             feedback = {
                 **feedback,
                 "text": debrief.get("text") or feedback["spoken_text"],

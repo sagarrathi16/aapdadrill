@@ -73,6 +73,9 @@ def build_telemetry_payload(conn, settings=None) -> dict[str, Any]:
     settings = settings or get_settings()
     fixtures = load_drill_fixtures(settings.fixtures_dir)
     db_rows = db.list_telemetry(conn, limit=300)
+    for row in db_rows:
+        extra = row.get("extra") if isinstance(row.get("extra"), dict) else {}
+        row["row_source"] = "live" if extra.get("source_kind") == "live" else "seeded_fixture"
     spike_a = fixtures.get("spike_a") or {}
     takes = spike_a.get("takes") or []
     clipping_rows = []
@@ -151,6 +154,8 @@ def build_telemetry_payload(conn, settings=None) -> dict[str, Any]:
             "sessions": db.count_rows(conn, "sessions"),
         },
         "db_telemetry": db_rows,
+        "live_telemetry_count": sum(1 for row in db_rows if row.get("row_source") == "live"),
+        "seeded_telemetry_count": sum(1 for row in db_rows if row.get("row_source") == "seeded_fixture"),
         "disclaimer": settings.public_config()["disclaimer"],
     }
 

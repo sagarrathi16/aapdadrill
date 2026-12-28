@@ -28,6 +28,8 @@ def offline_settings(tmp_path):
         fixtures_dir=ROOT / "data" / "fixtures",
         force_offline=True,
         offline_fallback=True,
+        rate_limit_per_minute=1000,
+        upload_limit_per_10min=1000,
     )
 
 
@@ -46,6 +48,8 @@ def live_mock_settings(tmp_path):
         sarvam_preview_docs_host="https://preview-secret-host.example.test/docs",
         force_offline=False,
         offline_fallback=True,
+        rate_limit_per_minute=1000,
+        upload_limit_per_10min=1000,
     )
 
 

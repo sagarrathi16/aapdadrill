@@ -57,7 +57,12 @@ def chunk_text(text: str, max_chars: int = MAX_CHARS_CHUNK) -> list[str]:
 
 
 class SarvamTTS:
-    def __init__(self, settings=None, client: httpx.AsyncClient | None = None):
+    def __init__(
+        self,
+        settings=None,
+        client: httpx.AsyncClient | None = None,
+        semaphore: asyncio.Semaphore | None = None,
+    ):
         self.settings = settings or get_settings()
         self._own_client = client is None
         self.client = client or httpx.AsyncClient(
@@ -65,7 +70,7 @@ class SarvamTTS:
             headers={"api-subscription-key": self.settings.sarvam_api_key},
             timeout=httpx.Timeout(self.settings.tts_timeout_s, connect=20.0),
         )
-        self.semaphore = asyncio.Semaphore(self.settings.tts_concurrency)
+        self.semaphore = semaphore or asyncio.Semaphore(self.settings.tts_concurrency)
 
     async def aclose(self) -> None:
         if self._own_client:
@@ -139,7 +144,7 @@ class SarvamTTS:
         record.update(
             {
                 "ok": True,
-                "request_id": body.get("request_id"),
+                "request_id": body.get("request_id") or getattr(resp, "headers", {}).get("x-request-id"),
                 "warnings": body.get("warnings") or [],
                 "raw_wav": raw_wav,
                 "mastered_wav": mastered_wav,
