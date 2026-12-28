@@ -7,9 +7,20 @@
 
 **Turn any office, hostel, or kitchen safety poster into a 60-second voice emergency drill with realistic shouted panic and smoke coughs — so you practice making the right call before the clock runs out.**
 
-**Live demo:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) · **Repo:** [github.com/sagarrathi16/aapdadrill](https://github.com/sagarrathi16/aapdadrill) · **Beta feedback for Team Sarvam:** [BETA_FEEDBACK.md](BETA_FEEDBACK.md)
+**Watch the 2-minute demo:** [docs/assets/demo.mp4](docs/assets/demo.mp4) · **Live demo:** [https://aapdadrill.vercel.app](https://aapdadrill.vercel.app) · **Repo:** [github.com/sagarrathi16/aapdadrill](https://github.com/sagarrathi16/aapdadrill) · **Beta feedback for Team Sarvam:** [BETA_FEEDBACK.md](BETA_FEEDBACK.md)
 
 > **Training simulation only** — follow certified local emergency protocols & dial `112` in any real emergency.
+
+[![Watch the 2-minute AapdaDrill demo](docs/assets/demo-poster.png)](docs/assets/demo.mp4)
+
+*2:21 · 1080p · real live UI captures and Sarvam TTS audio · captions for mute viewing · no confidential preview identifiers.*
+
+<details>
+<summary>15-second teaser GIF</summary>
+
+![AapdaDrill 15-second teaser](docs/assets/demo-teaser.gif)
+
+</details>
 
 ## Judge 60-second tour
 
@@ -21,7 +32,7 @@
 | 45–55 s | Open **Beta Lab** (footer, or **Details for judges** on the verdict card) → **Export `BETA_FEEDBACK.md`** | `[COUGH]` multi-take yield, raw `<shout>` clipping matrix, Dictate recovery cards, Prism/Extract/Mayura probes, regional parity table, append-only audit rows. |
 | 55–60 s | [BETA_FEEDBACK.md](BETA_FEEDBACK.md) · [Request-ID evidence](#request-id-evidence-all-7-products) · [docs/spike-results.md](docs/spike-results.md) | Every number traces to a logged `request_id`, Extract job ID, or measured telemetry; pending IDs are marked. |
 
-- **Demo video:** _Link coming before submission (≤ 2:30, 1080p, NDA-clean; no confidential preview identifiers)._
+- **Demo video (2:21, 1080p):** [docs/assets/demo.mp4](docs/assets/demo.mp4) · [poster](docs/assets/demo-poster.png) · [15-second teaser GIF](docs/assets/demo-teaser.gif) — real live UI captures and Sarvam TTS audio, captioned for mute viewing, NDA-clean (no confidential preview identifiers).
 - **Try the poster gate:** upload [Kitchen grease-fire poster](docs/assets/test-poster-kitchen-fire.png) or [Electrical-panel poster](docs/assets/test-poster-electrical-safety.png) → **Document AI Extract** returns `bbox_norm` highlights and negation warnings → the poster stays **UNVERIFIED** until you confirm the rules → **Start Drill** unlocks.
 - **Submission pack:** [docs/submission/final-submission.md](docs/submission/final-submission.md) · **Full request-ID evidence:** [docs/submission/request-id-evidence.md](docs/submission/request-id-evidence.md)
 - **Evidence artifacts:** [docs/VISUAL_CONTRAST.md](docs/VISUAL_CONTRAST.md) (same-line waveform/pitch/pace contrast) · [docs/ADVERSARIAL_POSTERS.md](docs/ADVERSARIAL_POSTERS.md) (10 adversarial posters, 140/140 gate invariants) · [docs/BETA_SHIELD.md](docs/BETA_SHIELD.md) (TTS preflight shield)
