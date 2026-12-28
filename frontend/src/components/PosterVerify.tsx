@@ -226,6 +226,7 @@ export function PosterVerify({
   };
 
   const isVerified = poster.status === "VERIFIED" && Boolean(poster.rule_hash);
+  const reasoned = poster.reasoned_rules ?? null;
   const langLabel = config?.language_labels?.[poster.language_code] ?? poster.language_code;
 
   const renderRuleSection = (
@@ -419,6 +420,17 @@ export function PosterVerify({
             </div>
           )}
 
+          {reasoned && !isVerified ? (
+            <div className="warning-banner">
+              <AlertTriangleIcon size={17} />
+              <div>
+                <strong>AI-suggested rules:</strong> the poster did not clearly list Do&apos;s and
+                Don&apos;ts, so Sarvam 105B reasoned them from the poster text. Check every rule
+                against the printed poster before confirming.
+              </div>
+            </div>
+          ) : null}
+
           {allWarnings.length ? (
             <div className="warning-banner">
               <AlertTriangleIcon size={17} />
@@ -459,6 +471,20 @@ export function PosterVerify({
             true,
           )}
 
+          {reasoned?.hints?.length ? (
+            <details className="coordinator-details">
+              <summary>AI-suggested hints ({reasoned.hints.length})</summary>
+              <ul className="reasoned-hints">
+                {reasoned.hints.map((item, index) => (
+                  <li key={`${item.rule}-${index}`}>
+                    <strong>{item.rule}</strong>
+                    <span>{item.hint}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+
           <div className="confirm-box">
             <label className="checkbox-row">
               <input
@@ -467,8 +493,9 @@ export function PosterVerify({
                 onChange={(event) => setConfirmed(event.target.checked)}
               />
               <span>
-                I have read this poster and verified that these hazards, Do&apos;s, and Don&apos;ts match
-                what is printed. I understand this is a training simulation only.
+                {reasoned
+                  ? "I have read this poster and verified that these AI-suggested hazards, Do's, and Don'ts are safe and appropriate for this poster. I understand this is a training simulation only."
+                  : "I have read this poster and verified that these hazards, Do's, and Don'ts match what is printed. I understand this is a training simulation only."}
               </span>
             </label>
 

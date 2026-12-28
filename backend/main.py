@@ -34,9 +34,15 @@ from backend.sarvam_extract import (
     ExtractUnavailableError,
     SarvamExtract,
     build_negation_warnings,
+    has_negation,
     pick_fixture_poster,
 )
 from backend.sarvam_prism import SarvamPrism, evaluate_action
+from backend.sarvam_reasoner import (
+    SarvamRuleReasoner,
+    merge_reasoned_rules,
+    poster_text_from_extract,
+)
 from backend.sarvam_tts import SarvamTTS
 from backend.sop_engine import compute_rule_hash, infer_hazard_tags
 from backend.tokens import sign_state, verify_state
@@ -94,6 +100,7 @@ def _poster_public(poster: dict[str, Any]) -> dict[str, Any]:
     data["image_url"] = f"/api/posters/{poster['id']}/image" if poster.get("source_image_url") else None
     data["negation_warnings"] = poster.get("negation_warnings") or []
     data["audio"] = poster.get("audio") or {}
+    data["reasoned_rules"] = (poster.get("extract_meta") or {}).get("reasoned_rules") or None
     return data
 
 
@@ -173,11 +180,13 @@ def _custom_panic_text(poster: dict[str, Any]) -> str:
 
 
 def _custom_dispatcher_text(poster: dict[str, Any]) -> str:
-    first_do = (poster.get("critical_dos") or ["Follow the safety poster"])[0]
-    first_dont = (poster.get("critical_donts") or [""])[0]
-    text = f"Stay calm. {first_do}."
-    if first_dont:
-        text += f" {first_dont}."
+    dos = [str(d).strip().rstrip(".") for d in (poster.get("critical_dos") or []) if str(d).strip()]
+    donts = [str(d).strip().rstrip(".") for d in (poster.get("critical_donts") or []) if str(d).strip()]
+    if not dos:
+        dos = ["Follow the safety poster"]
+    text = "Stay calm. " + ". ".join(dos[:3]) + "."
+    if donts:
+        text += f" {donts[0]}."
     return text[:360]
 
 
@@ -345,6 +354,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.extract = SarvamExtract(settings=settings, client=shared_client)
         app.state.debrief = SarvamDebrief(settings=settings, client=shared_client)
         app.state.coach = SarvamCoach(settings=settings, client=shared_client)
+        app.state.reasoner = SarvamRuleReasoner(settings=settings, client=shared_client)
         conn = db.connect(settings.db_path)
         try:
             _seed_telemetry_from_fixtures(conn, settings)
@@ -353,7 +363,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
-            for service in (app.state.tts, app.state.prism, app.state.extract, app.state.debrief, app.state.coach):
+            for service in (
+                app.state.tts,
+                app.state.prism,
+                app.state.extract,
+                app.state.debrief,
+                app.state.coach,
+                app.state.reasoner,
+            ):
                 try:
                     await service.aclose()
                 except Exception:  # noqa: BLE001
@@ -447,6 +464,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     extract_result = await app.state.extract.extract(data, filename, language_code)
                 except Exception as exc:  # noqa: BLE001
                     extract_error = settings.sanitize(str(exc))
+            used_live_extract = extract_result is not None
             if extract_result is None:
                 fixture = pick_fixture_poster(settings.fixtures_dir, filename)
                 fixture_image = settings.fixtures_dir / str(fixture.get("image") or "")
@@ -475,6 +493,67 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             else:
                 image_bytes = data
                 ext = Path(filename).suffix or ".png"
+            extracted_dos = list(extract_result.get("critical_dos") or [])
+            extracted_donts = list(extract_result.get("critical_donts") or [])
+            needs_reasoning = (
+                not extracted_dos
+                or not extracted_donts
+                or any(not has_negation(item) for item in extracted_donts)
+                or any(has_negation(item) for item in extracted_dos)
+                or len(extracted_dos) + len(extracted_donts) < 3
+            )
+            if used_live_extract and needs_reasoning:
+                meta = dict(extract_result.get("extract_meta") or {})
+                if settings.use_live:
+                    try:
+                        reasoned = await app.state.reasoner.infer_rules(
+                            title=str(extract_result.get("title") or "Uploaded Safety Poster"),
+                            hazards=list(extract_result.get("hazards") or []),
+                            critical_dos=list(extract_result.get("critical_dos") or []),
+                            critical_donts=list(extract_result.get("critical_donts") or []),
+                            poster_text=poster_text_from_extract(
+                                extract_result.get("raw_result"),
+                                extract_result.get("raw_annotations"),
+                            ),
+                            language_code=language_code,
+                        )
+                        merged = merge_reasoned_rules(extract_result, reasoned)
+                        extract_result["hazards"] = merged["hazards"]
+                        extract_result["critical_dos"] = merged["critical_dos"]
+                        extract_result["critical_donts"] = merged["critical_donts"]
+                        extract_result["negation_warnings"] = build_negation_warnings(
+                            merged["hazards"], merged["critical_dos"], merged["critical_donts"]
+                        )
+                        meta["reasoned_rules"] = {
+                            "source": reasoned.get("source"),
+                            "model": reasoned.get("model"),
+                            "request_id": reasoned.get("request_id"),
+                            "latency_ms": reasoned.get("latency_ms"),
+                            "hints": merged["hints"],
+                            "added_hazards": merged["added_hazards"],
+                            "added_dos": merged["added_dos"],
+                            "added_donts": merged["added_donts"],
+                        }
+                        db.insert_telemetry(
+                            conn,
+                            model_slot="poster_rule_reasoner",
+                            language_code=language_code,
+                            prompt_text=str(extract_result.get("title") or "")[:500],
+                            ttfa_ms=reasoned.get("latency_ms"),
+                            request_id=reasoned.get("request_id"),
+                            extra_json={
+                                "added_hazards": merged["added_hazards"],
+                                "added_dos": merged["added_dos"],
+                                "added_donts": merged["added_donts"],
+                                "hints": len(merged["hints"]),
+                                "usage": reasoned.get("usage"),
+                            },
+                        )
+                    except Exception as exc:  # noqa: BLE001
+                        meta["reasoning_error"] = settings.sanitize(str(exc))
+                else:
+                    meta["reasoning_error"] = "Live Sarvam credentials are not configured"
+                extract_result["extract_meta"] = meta
             settings.uploads_dir.mkdir(parents=True, exist_ok=True)
             image_path = settings.uploads_dir / f"{poster_id}{ext}"
             image_path.write_bytes(image_bytes)
@@ -507,7 +586,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 event_type="POSTER_UPLOADED",
                 prev_state=None,
                 new_state="UNVERIFIED",
-                detail={"source": (extract_result.get("extract_meta") or {}).get("source")},
+                detail={
+                    "source": (extract_result.get("extract_meta") or {}).get("source"),
+                    "reasoned_rules": bool((extract_result.get("extract_meta") or {}).get("reasoned_rules")),
+                },
             )
             return {
                 "poster": _poster_public(poster),
@@ -781,10 +863,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     raise HTTPException(status_code=404, detail="Poster not found")
                 if poster.get("status") != "VERIFIED" or not poster.get("rule_hash"):
                     raise HTTPException(status_code=409, detail="Poster SOP is UNVERIFIED")
+                reasoned = (poster.get("extract_meta") or {}).get("reasoned_rules") or {}
                 rules = {
                     "hazards": poster.get("hazards") or [],
                     "critical_dos": poster.get("critical_dos") or [],
                     "critical_donts": poster.get("critical_donts") or [],
+                    "hints": reasoned.get("hints") or [],
                 }
                 current_hash = compute_rule_hash(rules)
                 hazard_tags = infer_hazard_tags(
@@ -1030,10 +1114,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 poster = _recover_poster(conn, settings, run["poster_id"], body.poster_token)
                 if poster is None:
                     raise HTTPException(status_code=404, detail="Poster not found")
+                reasoned = (poster.get("extract_meta") or {}).get("reasoned_rules") or {}
                 rules = {
                     "hazards": poster.get("hazards") or [],
                     "critical_dos": poster.get("critical_dos") or [],
                     "critical_donts": poster.get("critical_donts") or [],
+                    "hints": reasoned.get("hints") or [],
                 }
                 current_hash = compute_rule_hash(rules)
                 feedback = build_feedback(

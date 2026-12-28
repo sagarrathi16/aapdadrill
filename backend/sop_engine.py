@@ -48,6 +48,7 @@ class BlockRule:
     id: str
     hazard_tags: tuple[str, ...]
     patterns: tuple[re.Pattern[str], ...]
+    rule: str
     explanation: str
     hint: str
 
@@ -66,6 +67,7 @@ BLOCK_RULES: tuple[BlockRule, ...] = (
             _rx(WATER_WORDS),
         ),
         explanation="Never pour water on a grease or oil fire — it causes a fireball. Turn off the stove and cover the pan with a metal lid.",
+        rule="Do NOT pour water on a grease or oil fire",
         hint="What should you switch off first, and what should you cover the pan with instead of water?",
     ),
     BlockRule(
@@ -77,6 +79,7 @@ BLOCK_RULES: tuple[BlockRule, ...] = (
             _rx(WATER_WORDS),
         ),
         explanation="Never pour water on an electrical fire or panel — water conducts electricity. Switch off the main breaker from a dry distance and use a CO2 extinguisher.",
+        rule="Do NOT pour water on an electrical fire or panel",
         hint="What should you switch off from a dry distance, and what should you never pour on an electrical fire?",
     ),
     BlockRule(
@@ -88,6 +91,7 @@ BLOCK_RULES: tuple[BlockRule, ...] = (
             _rx(r"(?:bare hand|wet hand|gila haath|geele haath|गीला हाथ|खाली हाथ|நனைந்த கை|ভেজা হাত)"),
         ),
         explanation="Never touch an electrical panel or bare wires, especially with wet hands. Switch off the main breaker from a dry, safe distance.",
+        rule="Do NOT touch live wires or an electrical panel, especially with wet hands",
         hint="What should you switch off before going near the panel, and what should you never touch?",
     ),
     BlockRule(
@@ -98,6 +102,7 @@ BLOCK_RULES: tuple[BlockRule, ...] = (
             _rx(rf"(?:{WATER_WORDS}|food|khana|खाना)[^.!?।]{{0,25}}{GIVE_VERBS}"),
         ),
         explanation="Never give water or food to a choking person. Give five firm back blows and call 112.",
+        rule="Do NOT give water or food to a choking person",
         hint="What should you do to their back to help clear the airway?",
     ),
     BlockRule(
@@ -108,9 +113,20 @@ BLOCK_RULES: tuple[BlockRule, ...] = (
             _rx(rf"{PAN_WORDS}[^.!?।]{{0,25}}(?:carry|take outside|move|bahar|बाहर|வெளியே|বাইরে)"),
         ),
         explanation="Never carry a burning pan — hot oil can spill and spread the fire. Turn off the stove and cover it with a metal lid.",
+        rule="Do NOT carry a burning pan outside",
         hint="What should you do to the stove and the pan instead of moving it?",
     ),
 )
+
+
+def deterministic_donts_for_tags(hazard_tags: Iterable[str]) -> list[str]:
+    """Canonical forbidden actions for known hazard tags (always override LLM output)."""
+    tags = set(hazard_tags)
+    rules: list[str] = []
+    for block in BLOCK_RULES:
+        if tags.intersection(block.hazard_tags) and block.rule not in rules:
+            rules.append(block.rule)
+    return rules
 
 
 def is_negated(text: str, match_start: int) -> bool:

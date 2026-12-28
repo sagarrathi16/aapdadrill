@@ -49,7 +49,28 @@ def _pick_hazard(rules: dict[str, Any], *texts: str) -> str:
     return best
 
 
+def _hint_for_rule(rules: dict[str, Any], *texts: str) -> str:
+    hints = rules.get("hints") or []
+    if not isinstance(hints, list):
+        return ""
+    wanted = [str(t).strip().lower() for t in texts if str(t).strip()]
+    for item in hints:
+        if not isinstance(item, dict):
+            continue
+        rule = str(item.get("rule") or "").strip().lower()
+        hint = str(item.get("hint") or "").strip()
+        if not rule or not hint:
+            continue
+        for text in wanted:
+            if rule == text or rule in text or text in rule:
+                return hint
+    return ""
+
+
 def _custom_hint(rules: dict[str, Any], *texts: str) -> str:
+    hint = _hint_for_rule(rules, *texts)
+    if hint:
+        return hint
     hazard = _pick_hazard(rules, *texts)
     if hazard:
         return f"What does the poster say to do about {hazard}?"
@@ -91,12 +112,12 @@ def _custom_feedback(
         missed = _join_steps(missing_dos) or "a critical step"
         if missing_dos and total_dos:
             step_word = "step" if total_dos == 1 else "steps"
-            hint = (
+            hint = _hint_for_rule(rules, *missing_dos) or (
                 f"The poster lists {total_dos} critical {step_word} and you covered "
                 f"{len(matched_dos)}. Which one is still missing?"
             )
         else:
-            hint = _custom_hint(rules, final_action_text, *missing_dos)
+            hint = _custom_hint(rules, *missing_dos, final_action_text)
         spoken = f"Almost. You got {got}. You missed {missed}. Hint: {hint}"
         return {
             "headline": "Almost there",
@@ -120,7 +141,7 @@ def _custom_feedback(
         else:
             why = "That action is on the poster's never-do list."
         short_why = _first_sentence(why) or why
-        hint = _custom_hint(rules, final_action_text, *matched_donts)
+        hint = _custom_hint(rules, *matched_donts, final_action_text)
         spoken = f"That's unsafe. {short_why} Hint: {hint}"
         return {
             "headline": "Unsafe",
@@ -133,7 +154,7 @@ def _custom_feedback(
             "next_action": "retry",
         }
 
-    hint = _custom_hint(rules)
+    hint = _custom_hint(rules, *canonical["critical_dos"])
     return {
         "headline": "Time's up",
         "spoken_text": f"Time ran out. Hint: {hint}",

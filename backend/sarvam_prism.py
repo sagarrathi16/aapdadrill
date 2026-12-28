@@ -114,9 +114,14 @@ async def evaluate_action(
     if settings.use_live:
         own = prism is None
         prism_client = prism or SarvamPrism(settings=settings)
+        prism_rules = {
+            "hazards": rules.get("hazards") or [],
+            "critical_dos": rules.get("critical_dos") or [],
+            "critical_donts": rules.get("critical_donts") or [],
+        }
         try:
             prism_result = await prism_client.evaluate(
-                rules=rules, action_text=final_action, raw_transcript=raw_transcript
+                rules=prism_rules, action_text=final_action, raw_transcript=raw_transcript
             )
         except Exception as exc:  # noqa: BLE001
             prism_error = settings.sanitize(str(exc))

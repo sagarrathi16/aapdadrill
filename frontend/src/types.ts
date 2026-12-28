@@ -86,6 +86,22 @@ export interface NegationWarning {
   reason: string;
 }
 
+export interface ReasonedHint {
+  rule: string;
+  hint: string;
+}
+
+export interface ReasonedRules {
+  source?: string;
+  model?: string;
+  request_id?: string;
+  latency_ms?: number;
+  hints?: ReasonedHint[];
+  added_hazards?: number;
+  added_dos?: number;
+  added_donts?: number;
+}
+
 export interface Poster {
   id: string;
   session_id: string;
@@ -102,6 +118,7 @@ export interface Poster {
   rule_hash: string | null;
   verified_by: string | null;
   extract_meta: Record<string, unknown>;
+  reasoned_rules?: ReasonedRules | null;
   audio: Record<string, unknown>;
   image_url: string | null;
   created_at: string;

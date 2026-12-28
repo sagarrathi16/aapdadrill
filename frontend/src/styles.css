@@ -4071,6 +4071,33 @@ h4,
   color: var(--ink);
 }
 
+.reasoned-hints {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.reasoned-hints li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-soft);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.reasoned-hints li strong {
+  color: var(--ink);
+}
+
+.reasoned-hints li span {
+  color: var(--ink-soft);
+}
+
 .success-banner {
   background: var(--green-soft);
   border: 1.5px solid var(--safety-green);
