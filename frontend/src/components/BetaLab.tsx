@@ -425,7 +425,9 @@ export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, o
               <div className="lab-note">
                 <strong>Method:</strong> panic self-correction diffs are computed strictly between{" "}
                 <span className="mono">transcript</span> (raw) and <span className="mono">text</span>{" "}
-                (cleaned). <span className="mono">corrections[]</span> logs custom vocabulary rules, not
+                (cleaned). In our 20-utterance benchmark, cleaned-text recovery was 8/20 (40.0%), so the
+                raw transcript is kept as the record of what was said and the cleaned text is shown for
+                confirmation. <span className="mono">corrections[]</span> logs custom vocabulary rules, not
                 spoken backtracks. <span className="mono">degraded !== null</span> triggers the Saaras v4
                 fallback; clips are capped at 30s / 10MB.
               </div>
@@ -441,13 +443,13 @@ export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, o
                           {row.ok ? "200 OK" : `status ${asString(row.status)}`}
                         </span>
                       </h4>
-                      <div className="probe-label">Raw transcript</div>
+                      <div className="probe-label">Dictate transcript (raw)</div>
                       <div className="probe-raw">{asString(row.transcript)}</div>
-                      <div className="probe-label">Cleaned text</div>
+                      <div className="probe-label">Cleaned text — confirm before acting</div>
                       <div className="probe-clean">{asString(row.text)}</div>
-                      <div className="probe-label">Backtrack diff summary</div>
+                      <div className="probe-label">Transcript vs cleaned diff summary</div>
                       <div className="mono" style={{ color: "var(--ink-soft)" }}>
-                        {asString(diff.summary, "No self-correction detected")}
+                        {asString(diff.summary, "No transcript/text change detected")}
                       </div>
                       <div className="probe-meta">
                         <span className="pill gray">degraded: {row.degraded === null || row.degraded === undefined ? "null" : asString(row.degraded)}</span>

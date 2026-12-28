@@ -53,26 +53,26 @@ export function PanicCorrectionCard({ result }: Props) {
   const dictateFallback = Boolean(dictate?.error || dictate?.fallback);
 
   return (
-    <section className="panic-card" aria-label="Panic self-correction">
+    <section className="panic-card" aria-label="Dictate transcript vs cleaned text">
       <div className="panic-head">
         <div className="panic-title">
-          <SparklesIcon size={15} /> Panic Self-Correction
+          <SparklesIcon size={15} /> Panic Self-Correction (Dictate)
         </div>
         <span className={`pill ${changed ? "amber" : "gray"}`}>
-          {changed ? "Backtrack cleaned" : "No backtrack"}
+          {changed ? "Cleaned text differs" : "No text change"}
         </span>
       </div>
       <p className="panic-sub">
         {changed
-          ? "Sarvam Dictate heard your panicked words and cleaned the self-correction before the SOP check."
+          ? "Sarvam Dictate returned a cleaned text that differs from the raw transcript. Cleanup is not guaranteed — compare both before acting."
           : hasDictate
-            ? "Sarvam Dictate heard your call cleanly — no self-correction to remove."
-            : "Typed or one-tap call — no spoken backtrack to clean."}
+            ? "Sarvam Dictate returned the same raw transcript and cleaned text — no self-correction was removed."
+            : "Typed or one-tap call — no spoken transcript to compare."}
       </p>
 
       {changed ? (
         <div className="panic-diff">
-          <div className="diff-label">Heard → cleaned</div>
+          <div className="diff-label">Dictate transcript → cleaned text</div>
           <p className="diff-text">
             {tokens.map((token, index) =>
               token.kind === "removed" ? (
@@ -90,10 +90,10 @@ export function PanicCorrectionCard({ result }: Props) {
           </p>
           <div className="panic-legend">
             <span>
-              <span className="diff-del">struck</span> = removed backtrack
+              <span className="diff-del">struck</span> = removed in cleaned text
             </span>
             <span>
-              <span className="diff-ins">highlighted</span> = cleaned call
+              <span className="diff-ins">highlighted</span> = added in cleaned text
             </span>
           </div>
         </div>
@@ -102,11 +102,11 @@ export function PanicCorrectionCard({ result }: Props) {
       {changed ? (
         <div className="panic-raw-grid">
           <div>
-            <div className="diff-label">Raw transcript</div>
+            <div className="diff-label">Dictate transcript (raw)</div>
             <p className="panic-raw">{raw || "—"}</p>
           </div>
           <div>
-            <div className="diff-label">Cleaned call</div>
+            <div className="diff-label">Cleaned text — confirm before acting</div>
             <p className="panic-raw">{cleaned || "—"}</p>
           </div>
         </div>

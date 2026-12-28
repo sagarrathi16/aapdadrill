@@ -49,7 +49,7 @@
 - **Latency:** median latest TTS 2663.1 ms vs Flash 1955.4 ms across successful takes.
 - **WER:** median latest TTS 0.0000 vs Flash 0.0476 across 33/33 takes with Dictate; degraded fallbacks: 0.
 - **Regional voices:** latest TTS accepted the repo's fallback voice for 21/21 regional-language takes (te/gu/kn/ml/mr/pa/od).
-- **Odia Dictate:** Dictate rejected `od-IN` with HTTP 400; the matrix runner used `or-IN` for 8 Odia clips (all succeeded). The repo's `backend/sarvam_dictate.py` still passes `od-IN` unchanged.
+- **Odia Dictate:** Dictate rejected `od-IN` with HTTP 400; the matrix runner used `or-IN` for 8 Odia clips (all succeeded). The app now maps `od-IN` -> `or-IN` in `backend/sarvam_dictate.py` (shipped after this matrix run).
 
 ## Per-clip TTS telemetry (takes)
 
@@ -236,7 +236,7 @@
 - **Single prompt, 3 takes.** One `grease-fire` alert-only prompt per language and 3 takes per cell is a small sample; no confidence intervals or human listening panel are included.
 - **`[COUGH]` evidence is a DSP heuristic.** Duration delta ≥ 0.35 s, breathy segments, and transient counts are proxies, not proof of an audible cough. The 7 regional prompts were wrapped with tags deterministically, which may not be linguistically optimal.
 - **WER is normalization-sensitive.** Native-script ASR, transliteration, and punctuation handling affect WER; `mode=transcribe` was used for all languages. Some clips may degrade to Saaras v4; `degraded` and `fallback_used` are recorded per clip.
-- **Odia Dictate code mismatch.** Dictate returns HTTP 400 for `od-IN` and lists `or-IN` as the supported Odia code. The matrix runner maps `od-IN` -> `or-IN` so Odia gets a WER row; the repo's `backend/sarvam_dictate.py` currently passes `od-IN` unchanged, so the app's live Dictate path for Odia will 400 until that mapping is added.
+- **Odia Dictate code mismatch.** Dictate returns HTTP 400 for `od-IN` and lists `or-IN` as the supported Odia code. The matrix runner maps `od-IN` -> `or-IN` so Odia gets a WER row; the app now maps `od-IN` -> `or-IN` in `backend/sarvam_dictate.py` (shipped after this matrix run).
 - **Latency is per successful attempt.** `latency_ms` is the successful request's latency; retry sleeps are not included. Rate limits can inflate wall-clock time.
 - **Regional voices are not suspense voices.** If the latest TTS model accepts a repo regional fallback voice, that is an API observation, not a claim that the voice is a suspense voice; the repo still ships suspense voices for only 4 languages.
 - **NDA.** Confidential preview identifiers are never written; only the public label **"Sarvam's latest TTS model"** is used. Request IDs are unmodified; errors are sanitized.
