@@ -17,7 +17,7 @@
 | **Saaras** | `saaras:v4` fallback when Dictate returns `degraded !== null` (`POST /speech-to-text`); also the raw-transcript baseline in the Dictate benchmark | `20261228_0b128c4e-1e5d-402d-81ff-c9027c0a9334` (benchmark item 1) + 19 more in §15; degraded-fallback trigger path covered by a mocked unit test (`req-saaras` is a mock, not evidence; `0/20` live `degraded` events) | p50 `5064.4 ms`, p95 `9438.7 ms`, max `11174.2 ms` (20 benchmark calls) | None reported; raw recovery `0/20` | [docs/DICTATE_BENCHMARK.md](../DICTATE_BENCHMARK.md), [backend/sarvam_dictate.py](../../backend/sarvam_dictate.py), [tests/test_dictate.py](../../tests/test_dictate.py) |
 | **Mayura / Sarvam Translate** | Translates coach feedback/debrief across the 11-language allowlist (`mayura:v1`, `POST /translate`); `ur-IN` explicitly rejected | `20261228_841b99b3-cef1-4e7f-9805-db66b3945e07` (live `hi-IN`, `3323.2 ms`); Hour 0–4 spike probes returned `request_id: null` | `3323.2 ms` (live); `886.0 ms` (hi-IN), `884.7 ms` (ta-IN), `1089.5 ms` (bn-IN), `287.2 ms` (ur-IN `400`) — `data/fixtures/drills.json` | None reported; `ur-IN` → `400` | [BETA_FEEDBACK.md §7, §15](../../BETA_FEEDBACK.md), [docs/spike-results.md](../spike-results.md), [backend/sarvam_debrief.py](../../backend/sarvam_debrief.py), [backend/sop_engine.py](../../backend/sop_engine.py) |
 | **Document AI** | `sarvam-vision-v1` Extract on uploaded safety posters (`POST /doc-ai/v1/job/extract`, poll ≥ 5 s) → structured hazards/Do's/Don'ts + `bbox_norm` regions; human verify gate before drill unlocks | `01a2b1e9-3a55-7986-a337-6e75bbccbbd9` (grease-fire poster), `01a2b1e9-3a75-769c-864d-eb225d2ab151` (choking poster), `01a2b1e9-3b7d-7b97-aef7-c3fcd1167706` (electrical-panel poster); **+10 adversarial poster job IDs in §12** — these are Extract `job_id`s | `5.4 s`, `5.4 s`, `5.8 s` elapsed (polling); adversarial suite `292.8 s` for 10 posters | None reported | [BETA_FEEDBACK.md §6](../../BETA_FEEDBACK.md), [docs/spike-results.md](../spike-results.md), [docs/ADVERSARIAL_POSTERS.md](../ADVERSARIAL_POSTERS.md), [data/fixtures/posters.json](../../data/fixtures/posters.json) |
-| **Sarvam 105B** | `sarvam-105b-conversations` secondary fallback coach for noisy/unmatched calls; poster rule reasoner when extraction is incomplete; textless poster inference. Never changes the verdict | `20261228_f492ea73-97bc-4661-94e8-ac1eeaa6a021` (Hinglish poster reasoner, §12); fallback-coach live `request_id` still **pending** | `2930.4 ms` (reasoner); coach fallback **pending** | None reported | [docs/ADVERSARIAL_POSTERS.md](../ADVERSARIAL_POSTERS.md), [backend/sarvam_coach.py](../../backend/sarvam_coach.py), [backend/sarvam_reasoner.py](../../backend/sarvam_reasoner.py), [tests/test_coach_fallback.py](../../tests/test_coach_fallback.py), [tests/test_reasoner.py](../../tests/test_reasoner.py) |
+| **Sarvam 105B** | `sarvam-105b-conversations` secondary fallback coach for noisy/unmatched calls; poster rule reasoner when extraction is incomplete; textless poster inference. Never changes the verdict | `20261228_f492ea73-97bc-4661-94e8-ac1eeaa6a021` (Hinglish poster reasoner, §12); `20261228_69285ed8-1034-4f96-a4f9-c3fbf1e7dc06` (live fallback coach, §12/§16) | `2930.4 ms` (reasoner); `3168.8 ms` (fallback coach) | None reported | [BETA_FEEDBACK.md §15](../../BETA_FEEDBACK.md), [docs/ADVERSARIAL_POSTERS.md](../ADVERSARIAL_POSTERS.md), [backend/sarvam_coach.py](../../backend/sarvam_coach.py), [backend/sarvam_reasoner.py](../../backend/sarvam_reasoner.py), [tests/test_coach_fallback.py](../../tests/test_coach_fallback.py), [tests/test_reasoner.py](../../tests/test_reasoner.py) |
 
 ## 2. Sarvam's latest TTS model — 12 multi-take probes (`hi/en/ta/bn` `suspense` voices)
 
@@ -129,14 +129,14 @@ Source: `BETA_FEEDBACK.md` §7, `docs/spike-results.md`, `data/fixtures/drills.j
 
 ## 9. Pending request IDs — what is needed
 
-Only request IDs that exist in the repo are used above. Live IDs are now captured for Prism, Mayura, debrief TTS, Odia Dictate, and Saaras (benchmark baseline); the remaining pending items are the Hour 0–4 spike probes that returned `request_id: null` and the 105B fallback-coach live ID:
+Only request IDs that exist in the repo are used above. Live IDs are now captured for Prism, Mayura, debrief TTS, Odia Dictate, Saaras (benchmark baseline), and the 105B fallback coach; the remaining pending items are the Hour 0–4 spike probes that returned `request_id: null` and the optional live Saaras degraded-fallback path:
 
 | Product | Current state | What is needed |
 |---|---|---|
 | **Sarvam Prism** | Live ID `20261228_580d1da0-cb07-4b48-923b-1e42779f3f94` captured (§6, §16); Hour 0–4 spike probes returned `request_id: null`. | Optional: re-run the two spike probes with request-ID capture if per-probe IDs are required. |
 | **Mayura / Sarvam Translate** | Live ID `20261228_841b99b3-cef1-4e7f-9805-db66b3945e07` captured (§8, §16); Hour 0–4 spike probes returned `request_id: null`. | Optional: re-run the spike probes with request-ID capture if per-probe IDs are required. |
 | **Saaras** | 20 live benchmark calls with request IDs in §15 (e.g. `20261228_0b128c4e-1e5d-402d-81ff-c9027c0a9334`); the degraded-fallback trigger path is covered by a mocked unit test (`req-saaras` is a mock, not evidence; `0/20` live `degraded` events). | Optional: trigger a live `degraded !== null` Dictate response to log a fallback-path request ID. |
-| **Sarvam 105B** | Reasoner request ID `20261228_f492ea73-97bc-4661-94e8-ac1eeaa6a021` is committed in §12; fallback-coach live request ID is still pending. | Commit a live 105B fallback-coach probe with `request_id` + latency to `BETA_FEEDBACK.md` / fixtures. |
+| **Sarvam 105B** | Reasoner request ID `20261228_f492ea73-97bc-4661-94e8-ac1eeaa6a021` (§12) and fallback-coach live request ID `20261228_69285ed8-1034-4f96-a4f9-c3fbf1e7dc06` (`3168.8 ms`, §12/§16) are captured. | None — both 105B paths now have live request IDs. |
 
 ## 10. TTS preflight shield — break → fix → prove (Dec 28)
 
@@ -185,6 +185,8 @@ Source: `docs/ADVERSARIAL_POSTERS.md`. Live run: `10/10` posters passed, `140/14
 
 The suite also logged 10 verify panic TTS request IDs and 10 verify dispatcher TTS request IDs; the full table is in `docs/ADVERSARIAL_POSTERS.md` ("Request IDs (highlights)"). Prism `request_id` remained `null` on all 10 dangerous actions (existing telemetry gap).
 
+**105B fallback-coach live probe (2026-12-29):** unmatched action `"I will call my supervisor and wait for instructions"` on the grease-fire rules (`verdict: PARTIAL`) → `sarvam-105b-conversations` request ID `20261228_69285ed8-1034-4f96-a4f9-c3fbf1e7dc06`, latency `3168.8 ms`, hint `"Did you turn off the stove and cover the pan?"`, why `"The user only called a supervisor and waited."`, usage `307` prompt / `94` completion / `401` total tokens. Secondary only; it never changes the verdict.
+
 ## 13. 11-language panic matrix — 88 TTS + 88 Dictate request IDs
 
 Source: [docs/PANIC_MATRIX.md](../PANIC_MATRIX.md) and `data/fixtures/panic_matrix.json` (full 88-row TTS + Dictate request-ID index). Coverage: `88/88` TTS clips, `66/66` takes, `88/88` Dictate calls; `warnings: []` on all 88 clips; all mastered peaks `-1.00 dBTP`; `attempts == 1` for all 88 clips.
@@ -225,7 +227,7 @@ Source: [docs/DICTATE_BENCHMARK.md](../DICTATE_BENCHMARK.md) and `data/fixtures/
 
 ## 16. Live telemetry rows (2026-12-28)
 
-Source: `data/fixtures/live_telemetry_evidence.json`, `BETA_FEEDBACK.md` §15. Live health: mode `LIVE`, `coordinator_pin_default: true` (set a non-default PIN before submission). After the live smoke, `/api/telemetry` returned 3 live rows (`sarvam_prism`, `mayura_translate`, `bulbul_v4_flash`) and 28 seeded rows; Beta Lab labels **Live this instance** vs **Seeded spike fixtures**.
+Source: `data/fixtures/live_telemetry_evidence.json`, `BETA_FEEDBACK.md` §15. Live health: mode `LIVE`, `coordinator_pin_default: true` (set a non-default PIN before submission). After the live smoke, `/api/telemetry` returned 3 live rows (`sarvam_prism`, `mayura_translate`, `bulbul_v4_flash`) and 28 seeded rows; Beta Lab labels **Live this instance** vs **Seeded spike fixtures**. Deployed Vercel `/tmp` resets per function instance, so a fresh instance can show `0` live / `28` seeded rows; this table is a static capture.
 
 | Product | Slot | Request ID | Latency ms | Result |
 |---|---|---|---:|---|
@@ -233,6 +235,7 @@ Source: `data/fixtures/live_telemetry_evidence.json`, `BETA_FEEDBACK.md` §15. L
 | Sarvam Prism | `sarvam_prism` | `20261228_580d1da0-cb07-4b48-923b-1e42779f3f94` | 2846.2 | `safe_correct`, prob `0.9644` |
 | Mayura | `mayura_translate` | `20261228_841b99b3-cef1-4e7f-9805-db66b3945e07` | 3323.2 | ok `true`, target `hi-IN`, text_len `68` |
 | Bulbul v4 Flash (debrief TTS) | `bulbul_v4_flash` | `20261228_2eb8dc88-747e-4e09-ac34-84f838245912` | 5039.3 | translated `false`, speaker `aparna_en_edtech`, tts_error `null`, audio_url `true` |
+| Sarvam 105B (fallback coach) | `coach_fallback` | `20261228_69285ed8-1034-4f96-a4f9-c3fbf1e7dc06` | 3168.8 | verdict `PARTIAL`; action `"I will call my supervisor and wait for instructions"`; hint `"Did you turn off the stove and cover the pan?"`; why `"The user only called a supervisor and waited."`; usage `307/94/401` |
 
 **Rate limits shipped:** upload `3/10 min`; verify/respond/dictate `10/min` per instance (in-memory token buckets; `429` + `Retry-After`; resets on cold start, not shared across Vercel instances). **Vercel data-URL finding:** custom poster audio and a 320px poster thumbnail travel as data URLs in the signed token when `settings.is_vercel`; local keeps URL fallback; two WAV data URLs can reach several hundred KB to ~1 MB.
 

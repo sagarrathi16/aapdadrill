@@ -1,6 +1,6 @@
 # AapdaDrill (`आपदा ड्रिल`) — Beta Feedback for Team Sarvam
 
-> **Track 09: Beta Testers** · Generated `2026-12-28T20:26:57.037904+00:00`  
+> **Track 09: Beta Testers** · Generated `2026-12-28T21:28:02.007091+00:00`  
 > **Status:** Live evidence window Dec 26–29, 2026 · 11-language panic matrix (88 TTS + 88 Dictate) · untagged control (24 clips) · 20-utterance Dictate benchmark · live telemetry rows · rate limits shipped  
 > Public model label: **"Sarvam's latest TTS model"** · Flash baseline: **Bulbul v4 Flash**  
 > Confidential preview identifiers are never written here; only unmodified `request_id`s, `warnings`, and measured telemetry are published.
@@ -19,7 +19,7 @@
 - **Dictate benchmark (20 rushed utterances):** cleaned-text recovery `8/20` (`40.0%`), raw transcript `0/20`, Saaras v4 `0/20`; English `3/3`, Hinglish `5/10`, Hindi/Tamil/Bengali `0/7`; `corrections[]` non-empty `0/20`; Dictate p50 `7103.9 ms`, p95 `13968.7 ms`.
 - **Visual contrast (same line):** `en-IN` `1.96×` longer and `1.66×` median F0 vs Bulbul v4 Flash; `hi-IN` `1.69×` longer and `2.48×` median F0.
 - **Adversarial poster verify gate:** `10/10` posters passed, `140/140` invariant slots, `10/10` dangerous actions blocked by the deterministic blocklist.
-- **Live telemetry & rate limits:** Prism, Mayura, debrief TTS, and Odia Dictate live `request_id`s captured in §15; upload `3/10 min`, verify/respond/dictate `10/min` token buckets shipped; Vercel custom audio/poster data-URL recovery shipped.
+- **Live telemetry & rate limits:** Prism, Mayura, debrief TTS, Odia Dictate, and 105B fallback-coach live `request_id`s captured in §15; upload `3/10 min`, verify/respond/dictate `10/min` token buckets shipped; Vercel custom audio/poster data-URL recovery shipped.
 
 ## 2. `[COUGH]` Multi-Take Yield (`hi/en/ta/bn` suspense voices)
 
@@ -359,7 +359,9 @@ Captured `2026-12-28T22:35:00+05:30`: Live client calls on local untracked .env 
 | Bulbul v4 Flash (debrief TTS) | `bulbul_v4_flash` | `20261228_2eb8dc88-747e-4e09-ac34-84f838245912` | 5039.3 | translated `False`, speaker `aparna_en_edtech`, tts_error `null`, audio_url `True` |
 
 - **Live health:** mode `LIVE`, `coordinator_pin_default` `True`, warning present `True` (set a non-default `COORDINATOR_PIN` in Vercel before submission).
+- **Sarvam 105B fallback-coach live probe:** `20261228_69285ed8-1034-4f96-a4f9-c3fbf1e7dc06` (`3168.8 ms`, verdict `PARTIAL`, action "I will call my supervisor and wait for instructions") → hint "Did you turn off the stove and cover the pan?"; why "The user only called a supervisor and waited.". Secondary only; never changes the verdict.
 - **Live vs seeded telemetry:** after the live smoke, `/api/telemetry` returned `3` live rows (`sarvam_prism`, `mayura_translate`, `bulbul_v4_flash`) and `28` seeded rows. Live rows carry `source_kind: live`; seeded fixture rows carry `source_kind: seeded_fixture`, and the Beta Lab labels each row **Live this instance** vs **Seeded spike fixtures**.
+- **Deployed telemetry is ephemeral:** on Vercel, SQLite lives in `/tmp/aapdadrill`, which resets per function instance. A fresh instance can show `0` live rows / `28` seeded rows in `/api/telemetry`; the live rows and request IDs in this section are a static capture from the 2026-12-28 smoke run (`data/fixtures/live_telemetry_evidence.json`), not a live query of the deployed instance.
 - **Rate limits shipped:** upload `3 requests / 10 min`; verify `10 requests / min`; respond `10 requests / min`; dictate `10 requests / min (multipart audio)`. `HTTP 429 with Retry-After header and JSON detail`. Implementation: in-memory token bucket per instance; resets on cold start; not shared across Vercel instances.
 - **Vercel data-URL finding:** Vercel functions are ephemeral per instance; custom poster audio URLs and uploaded poster images could 404 on a fresh instance. Fix: Signed poster token carries panic/dispatcher WAV data URLs and a 320px JPEG poster thumbnail data URL when settings.is_vercel; local keeps URL fallback. Caveat: Two custom WAV data URLs in the signed token can be several hundred KB to ~1 MB; a persistent store (Blob/KV or single host) remains the better long-term fix.
 

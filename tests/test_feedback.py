@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from backend import db, feedback
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_regional_parity_rows_cover_eleven_languages():
@@ -40,3 +45,29 @@ def test_generate_beta_feedback_md_sections_and_no_secrets(offline_settings):
         assert offline_settings.sarvam_tts_model not in md
     if offline_settings.sarvam_preview_docs_host:
         assert offline_settings.sarvam_preview_docs_host not in md
+
+
+def test_visual_adversarial_section_renders_without_docs_dir(offline_settings, tmp_path, monkeypatch):
+    monkeypatch.setattr(feedback, "ROOT_DIR", tmp_path)
+    db.init_db(offline_settings.db_path)
+    conn = db.connect(offline_settings.db_path)
+    try:
+        md = feedback.generate_beta_feedback_md(conn, offline_settings)
+    finally:
+        conn.close()
+    assert "## 14. Visual Contrast & Adversarial Poster Verify Gate" in md
+    assert "Same-line visual contrast" in md
+    assert "Adversarial poster verify-gate suite" in md
+    assert "`10/10` posters passed" in md
+    assert md.index("## 13.") < md.index("## 14.") < md.index("## 15.")
+
+
+def test_fixture_evidence_copies_match_docs():
+    pairs = [
+        ("data/fixtures/visual_contrast_metrics.json", "docs/assets/visual-contrast/metrics.json"),
+        ("data/fixtures/adversarial_suite_results.json", "docs/assets/adversarial-posters/suite-results.json"),
+    ]
+    for fixture_rel, docs_rel in pairs:
+        fixture_data = json.loads((ROOT / fixture_rel).read_text(encoding="utf-8"))
+        docs_data = json.loads((ROOT / docs_rel).read_text(encoding="utf-8"))
+        assert fixture_data == docs_data, f"{fixture_rel} drifted from {docs_rel}"

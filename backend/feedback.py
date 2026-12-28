@@ -219,8 +219,12 @@ def generate_beta_feedback_md(conn, settings=None) -> str:
     controls = _load_json_file(fixtures_dir / "audio" / "controls" / "manifest.json")
     dictate_bench = _load_json_file(fixtures_dir / "audio" / "dictate-benchmark" / "results.json")
     live_evidence = _load_json_file(fixtures_dir / "live_telemetry_evidence.json")
-    visual_metrics = _load_json_file(ROOT_DIR / "docs" / "assets" / "visual-contrast" / "metrics.json")
-    adversarial = _load_json_file(ROOT_DIR / "docs" / "assets" / "adversarial-posters" / "suite-results.json")
+    visual_metrics = _load_json_file(fixtures_dir / "visual_contrast_metrics.json") or _load_json_file(
+        ROOT_DIR / "docs" / "assets" / "visual-contrast" / "metrics.json"
+    )
+    adversarial = _load_json_file(fixtures_dir / "adversarial_suite_results.json") or _load_json_file(
+        ROOT_DIR / "docs" / "assets" / "adversarial-posters" / "suite-results.json"
+    )
     matrix_summary = matrix.get("summary") or {}
     controls_summary = controls.get("summary") or {}
     bench_summary = dictate_bench.get("summary") or {}
@@ -247,7 +251,7 @@ def generate_beta_feedback_md(conn, settings=None) -> str:
         f"- **Dictate benchmark (20 rushed utterances):** cleaned-text recovery `{_fmt(bench_summary.get('recovered_clean'))}/20` (`{_fmt_num(bench_summary.get('recovered_clean_pct'), 1)}%`), raw transcript `{_fmt(bench_summary.get('recovered_raw'))}/20`, Saaras v4 `{_fmt(bench_summary.get('saaras_recovered'))}/20`; English `3/3`, Hinglish `5/10`, Hindi/Tamil/Bengali `0/7`; `corrections[]` non-empty `{_fmt((bench_summary.get('corrections_semantics') or {}).get('items_with_corrections'))}/20`; Dictate p50 `{_fmt_num((bench_summary.get('latency') or {}).get('dictate', {}).get('p50_ms'), 1)} ms`, p95 `{_fmt_num((bench_summary.get('latency') or {}).get('dictate', {}).get('p95_ms'), 1)} ms`.",
         f"- **Visual contrast (same line):** `en-IN` `1.96×` longer and `1.66×` median F0 vs Bulbul v4 Flash; `hi-IN` `1.69×` longer and `2.48×` median F0.",
         f"- **Adversarial poster verify gate:** `{_fmt(suite_summary.get('passed'))}/{_fmt(suite_summary.get('total'))}` posters passed, `{_fmt(suite_summary.get('checks_passed'))}/{_fmt(suite_summary.get('checks_total'))}` invariant slots, `{_fmt(suite_summary.get('blocklist_hit_count'))}/10` dangerous actions blocked by the deterministic blocklist.",
-        "- **Live telemetry & rate limits:** Prism, Mayura, debrief TTS, and Odia Dictate live `request_id`s captured in §15; upload `3/10 min`, verify/respond/dictate `10/min` token buckets shipped; Vercel custom audio/poster data-URL recovery shipped.",
+        "- **Live telemetry & rate limits:** Prism, Mayura, debrief TTS, Odia Dictate, and 105B fallback-coach live `request_id`s captured in §15; upload `3/10 min`, verify/respond/dictate `10/min` token buckets shipped; Vercel custom audio/poster data-URL recovery shipped.",
         "",
         "## 2. `[COUGH]` Multi-Take Yield (`hi/en/ta/bn` suspense voices)",
         "",
@@ -846,6 +850,7 @@ def _render_live_telemetry_section(live: dict[str, Any]) -> list[str]:
     telemetry = live.get("live_telemetry_after_smoke") or {}
     limits = live.get("rate_limits") or {}
     vercel = live.get("vercel_data_url_finding") or {}
+    coach = live.get("coach_fallback_probe") or {}
     lines = [
         "## 15. Live Telemetry, Rate Limits & Vercel Data-URL Finding",
         "",
@@ -883,10 +888,24 @@ def _render_live_telemetry_section(live: dict[str, Any]) -> list[str]:
         f"- **Live health:** mode `{_fmt(health.get('mode'))}`, `coordinator_pin_default` "
         f"`{_fmt(health.get('coordinator_pin_default'))}`, warning present `{_fmt(health.get('warning_present'))}` "
         "(set a non-default `COORDINATOR_PIN` in Vercel before submission).",
+        *(
+            [
+                f"- **Sarvam 105B fallback-coach live probe:** `{_fmt(coach.get('request_id'))}` "
+                f"(`{_fmt_num(coach.get('latency_ms'), 1)} ms`, verdict `{_fmt(coach.get('verdict'))}`, action "
+                f"\"{_fmt(coach.get('action_text'))}\") → hint \"{_fmt(coach.get('hint'))}\"; why "
+                f"\"{_fmt(coach.get('why'))}\". Secondary only; never changes the verdict.",
+            ]
+            if coach
+            else []
+        ),
         f"- **Live vs seeded telemetry:** after the live smoke, `/api/telemetry` returned `{_fmt(telemetry.get('live_rows'))}` live rows "
         f"({', '.join(f'`{s}`' for s in (telemetry.get('live_slots') or []))}) and `{_fmt(telemetry.get('seeded_rows'))}` seeded rows. "
         "Live rows carry `source_kind: live`; seeded fixture rows carry `source_kind: seeded_fixture`, and the Beta Lab labels "
         "each row **Live this instance** vs **Seeded spike fixtures**.",
+        "- **Deployed telemetry is ephemeral:** on Vercel, SQLite lives in `/tmp/aapdadrill`, which resets per function instance. "
+        "A fresh instance can show `0` live rows / `28` seeded rows in `/api/telemetry`; the live rows and request IDs in this "
+        "section are a static capture from the 2026-12-28 smoke run (`data/fixtures/live_telemetry_evidence.json`), not a live "
+        "query of the deployed instance.",
         f"- **Rate limits shipped:** upload `{_fmt(limits.get('upload'))}`; verify `{_fmt(limits.get('verify'))}`; respond "
         f"`{_fmt(limits.get('respond'))}`; dictate `{_fmt(limits.get('dictate'))}`. `{_fmt(limits.get('response'))}`. "
         f"Implementation: {_fmt(limits.get('implementation'))}.",

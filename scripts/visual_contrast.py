@@ -1294,9 +1294,14 @@ async def run(args: argparse.Namespace) -> int:
             print(f"[visual-contrast] wrote {gif_path.relative_to(ROOT)} ({gif_path.stat().st_size / 1024:.0f} KB)", flush=True)
 
     results = sanitize_payload(results, settings)
+    metrics_json = json.dumps(results, ensure_ascii=False, indent=2)
     metrics_path = out_dir / "metrics.json"
-    metrics_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+    metrics_path.write_text(metrics_json, encoding="utf-8")
     print(f"[visual-contrast] wrote {metrics_path.relative_to(ROOT)}", flush=True)
+    if out_dir.resolve() == OUT_DIR.resolve():
+        fixture_metrics_path = FIXTURES_DIR / "visual_contrast_metrics.json"
+        fixture_metrics_path.write_text(metrics_json, encoding="utf-8")
+        print(f"[visual-contrast] wrote {fixture_metrics_path.relative_to(ROOT)}", flush=True)
     for language_code, bundle in results["languages"].items():
         f, l = bundle["flash"], bundle["latest"]
         print(

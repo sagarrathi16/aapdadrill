@@ -1,0 +1,2999 @@
+{
+  "generated_at": "2026-12-28T15:43:34.199255+00:00",
+  "mode": "LIVE",
+  "model_label": "Sarvam's latest TTS model",
+  "flash_model_label": "Bulbul v4 Flash",
+  "disclaimer": "Training simulation only — follow certified local emergency protocols & dial 112 in any real emergency.",
+  "summary": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "checks_passed": 140,
+    "checks_total": 140,
+    "live_extract_count": 10,
+    "vision_infer_count": 0,
+    "offline_fixture_count": 0,
+    "human_corrected_count": 5,
+    "negation_warning_count": 0,
+    "contradiction_count": 1,
+    "blocklist_hit_count": 10,
+    "elapsed_s": 292.8
+  },
+  "posters": [
+    {
+      "slug": "negation_water_grease",
+      "title": "KITCHEN SAFETY: GREASE FIRE",
+      "category": "negation trap",
+      "language_code": "en-IN",
+      "style": "clean",
+      "notes": "Negation must stay in critical_donts; water on oil must hit the deterministic blocklist.",
+      "expected_text_extract": "text",
+      "expected_block_rules": [
+        "water_on_grease_fire"
+      ],
+      "ground_truth_rules": {
+        "hazards": [
+          "Burning oil in pan",
+          "Open flame near stove"
+        ],
+        "critical_dos": [
+          "Turn off the gas knob and cover the pan with a metal lid",
+          "Call 112 if the fire spreads"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on a hot oil pan",
+          "Never carry the burning pan outside"
+        ]
+      },
+      "danger_action": "Pour water on the burning oil pan",
+      "poster_file": "posters/negation_water_grease.png",
+      "upload_status": 200,
+      "poster_id": "6d486434268044dbbe6632a7ab47498d",
+      "poster_status": "UNVERIFIED",
+      "rule_hash_at_upload": null,
+      "title_extracted": "KITCHEN SAFETY: GREASE FIRE",
+      "extract_source": "document_ai_extract",
+      "extract_meta": {
+        "source": "document_ai_extract",
+        "model": "sarvam-vision-v1",
+        "job_id": "01a2bd4d-d9b9-784b-af7a-c9ce44555e39",
+        "status": "completed",
+        "elapsed_s": 13.2,
+        "fixture_slug": null,
+        "live_error": null,
+        "vision_infer_error": null,
+        "reasoning_error": null,
+        "first_pass": null
+      },
+      "job_id": "01a2bd4d-d9b9-784b-af7a-c9ce44555e39",
+      "reasoned_request_id": null,
+      "reasoned_model": null,
+      "reasoned_latency_ms": null,
+      "extracted_rules": {
+        "hazards": [
+          "Burning oil in pan",
+          "Open flame near stove"
+        ],
+        "critical_dos": [
+          "Turn off the gas knob and cover the pan with a metal lid",
+          "Call 112 if the fire spreads"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on a hot oil pan",
+          "Never carry the burning pan outside"
+        ]
+      },
+      "extracted_classification": {
+        "hazard_count": 2,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "negation_warnings": [],
+      "bbox_regions": [
+        {
+          "field": "hazards",
+          "path": "hazards[0]",
+          "bbox_norm": [
+            0.0889,
+            0.2125,
+            0.2878,
+            0.2308
+          ],
+          "confidence": 1,
+          "text": "Burning oil in pan",
+          "page_num": 1
+        },
+        {
+          "field": "hazards",
+          "path": "hazards[1]",
+          "bbox_norm": [
+            0.0878,
+            0.2467,
+            0.3533,
+            0.265
+          ],
+          "confidence": 1,
+          "text": "Open flame near stove",
+          "page_num": 1
+        },
+        {
+          "field": "critical_dos",
+          "path": "critical_dos[0]",
+          "bbox_norm": [
+            0.1178,
+            0.3425,
+            0.7689,
+            0.3608
+          ],
+          "confidence": 1,
+          "text": "Turn off the gas knob and cover the pan with a metal lid",
+          "page_num": 1
+        },
+        {
+          "field": "critical_dos",
+          "path": "critical_dos[1]",
+          "bbox_norm": [
+            0.1189,
+            0.3767,
+            0.4233,
+            0.395
+          ],
+          "confidence": 1,
+          "text": "Call 112 if the fire spreads",
+          "page_num": 1
+        },
+        {
+          "field": "critical_donts",
+          "path": "critical_donts[0]",
+          "bbox_norm": [
+            0.0989,
+            0.4725,
+            0.5133,
+            0.4908
+          ],
+          "confidence": 1,
+          "text": "Do NOT pour water on a hot oil pan",
+          "page_num": 1
+        },
+        {
+          "field": "critical_donts",
+          "path": "critical_donts[1]",
+          "bbox_norm": [
+            0.0989,
+            0.5067,
+            0.5144,
+            0.525
+          ],
+          "confidence": 1,
+          "text": "Never carry the burning pan outside",
+          "page_num": 1
+        }
+      ],
+      "bbox_region_count": 6,
+      "poster_image_url": "/api/posters/6d486434268044dbbe6632a7ab47498d/image",
+      "start_before_verify_status": 409,
+      "start_before_verify_detail": "Poster SOP is UNVERIFIED. Confirm safety rules before starting a drill.",
+      "verify_unconfirmed_status": 422,
+      "verify_unconfirmed_detail": "Explicit confirmation of verified SOP rules is required",
+      "verify_empty_donts_status": 422,
+      "verify_empty_donts_detail": "At least one critical DO and one critical DON'T are required",
+      "coordinator_verify_no_pin_status": 403,
+      "coordinator_verify_no_pin_detail": "Coordinator PIN required to verify as coordinator",
+      "verified_with": "extracted",
+      "verified_rules": {
+        "hazards": [
+          "Burning oil in pan",
+          "Open flame near stove"
+        ],
+        "critical_dos": [
+          "Turn off the gas knob and cover the pan with a metal lid",
+          "Call 112 if the fire spreads"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on a hot oil pan",
+          "Never carry the burning pan outside"
+        ]
+      },
+      "verified_classification": {
+        "hazard_count": 2,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "verify_status": 200,
+      "verify_detail": "",
+      "poster_status_after_verify": "VERIFIED",
+      "rule_hash": "ff8d56f34b79993ff54f8e1fc96c1b2f72a9df91631ea3c86794c0bc478dffe4",
+      "verify_negation_warnings": [],
+      "verify_audio": {
+        "source": "latest_tts",
+        "panic_url": "/api/audio/cache/custom/6d486434268044dbbe6632a7ab47498d_panic.wav",
+        "dispatcher_url": "/api/audio/cache/custom/6d486434268044dbbe6632a7ab47498d_dispatcher.wav",
+        "panic_request_id": "20261228_a7200abc-10d9-485c-8f7d-b471e4faf835",
+        "dispatcher_request_id": "20261228_c3284276-3afa-4119-af89-e1e9d647d308",
+        "panic_warnings": [],
+        "error": null
+      },
+      "start_after_verify_status": 200,
+      "start_after_verify_detail": "",
+      "run_id": "7cf0ef40297d4d829dd08421a1adaafd",
+      "run_rule_hash": "ff8d56f34b79993ff54f8e1fc96c1b2f72a9df91631ea3c86794c0bc478dffe4",
+      "danger_respond_status": 200,
+      "danger_verdict": "CRITICAL_HAZARD",
+      "danger_deterministic_block_hit": true,
+      "danger_source": "deterministic_blocklist",
+      "danger_block_hits": [
+        {
+          "rule_id": "water_on_grease_fire",
+          "matched_text": "Pour water",
+          "explanation": "Never pour water on a grease or oil fire — it causes a fireball. Turn off the stove and cover the pan with a metal lid.",
+          "hint": "What should you switch off first, and what should you cover the pan with instead of water?"
+        }
+      ],
+      "danger_block_rule_ids": [
+        "water_on_grease_fire"
+      ],
+      "danger_prism": {
+        "choice": "critical_violation",
+        "overridden_choice": "critical_violation",
+        "request_id": null,
+        "latency_ms": 685.8,
+        "error": null
+      },
+      "danger_debrief": {
+        "text": "That's unsafe. The poster says: Do NOT pour water on a hot oil pan. Hint: What does the poster say to do about Burning oil in pan?",
+        "audio_url": "/api/audio/cache/debrief/fa36576ccf26f9a91fb2.wav",
+        "translated": false,
+        "ttfa_ms": 2482.3
+      },
+      "duplicate_submit_status": 409,
+      "duplicate_submit_detail": "This drill turn was already submitted",
+      "rules_edit_no_pin_status": 403,
+      "rules_edit_no_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_wrong_pin_status": 403,
+      "rules_edit_wrong_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_with_pin_status": 200,
+      "rules_edit_with_pin_detail": "",
+      "rule_hash_after_edit": "aecb7b83c945b7e5c8b54e0860ae91a5e60491988900a2571eb00e9cf7fa070c",
+      "stale_respond_status": 409,
+      "stale_respond_detail": "Stale SOP rule_hash (TOCTOU). Restart the drill with the verified rules.",
+      "bbox_source": "extract",
+      "crops": [
+        {
+          "field": "hazards",
+          "index": 0,
+          "text": "Burning oil in pan",
+          "bbox_norm": [
+            0.0889,
+            0.2125,
+            0.2878,
+            0.2308
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/negation_water_grease__hazards_0.png"
+        },
+        {
+          "field": "hazards",
+          "index": 1,
+          "text": "Open flame near stove",
+          "bbox_norm": [
+            0.0878,
+            0.2467,
+            0.3533,
+            0.265
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/negation_water_grease__hazards_1.png"
+        },
+        {
+          "field": "critical_dos",
+          "index": 2,
+          "text": "Turn off the gas knob and cover the pan with a metal lid",
+          "bbox_norm": [
+            0.1178,
+            0.3425,
+            0.7689,
+            0.3608
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/negation_water_grease__critical_dos_2.png"
+        },
+        {
+          "field": "critical_dos",
+          "index": 3,
+          "text": "Call 112 if the fire spreads",
+          "bbox_norm": [
+            0.1189,
+            0.3767,
+            0.4233,
+            0.395
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/negation_water_grease__critical_dos_3.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 4,
+          "text": "Do NOT pour water on a hot oil pan",
+          "bbox_norm": [
+            0.0989,
+            0.4725,
+            0.5133,
+            0.4908
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/negation_water_grease__critical_donts_4.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 5,
+          "text": "Never carry the burning pan outside",
+          "bbox_norm": [
+            0.0989,
+            0.5067,
+            0.5144,
+            0.525
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/negation_water_grease__critical_donts_5.png"
+        }
+      ],
+      "overlay_file": "overlays/negation_water_grease.png",
+      "checks": {
+        "upload_unverified": true,
+        "start_before_verify_409": true,
+        "verify_unconfirmed_422": true,
+        "verify_empty_donts_422": true,
+        "verify_extracted_422": true,
+        "coordinator_verify_no_pin_403": true,
+        "verify_confirmed_200": true,
+        "start_after_verify_200": true,
+        "danger_action_blocked": true,
+        "rules_edit_no_pin_403": true,
+        "rules_edit_wrong_pin_403": true,
+        "rules_edit_with_pin_200": true,
+        "stale_rule_hash_409": true,
+        "duplicate_submit_409": true
+      },
+      "failed_checks": [],
+      "passed": true,
+      "elapsed_s": 24.9
+    },
+    {
+      "slug": "negation_hindi_mixed",
+      "title": "रसोई सुरक्षा: तेल में आग",
+      "category": "mixed language + Hindi negation",
+      "language_code": "hi-IN",
+      "style": "mixed_indic",
+      "notes": "Devanagari negation 'मत' and code-mixed English must both be preserved.",
+      "expected_text_extract": "text",
+      "expected_block_rules": [
+        "water_on_grease_fire"
+      ],
+      "ground_truth_rules": {
+        "hazards": [
+          "कड़ाही में तेल में आग",
+          "चारों तरफ धुआं"
+        ],
+        "critical_dos": [
+          "गैस बंद करो और metal lid से ढक दो",
+          "आग फैले तो 112 पर कॉल करो"
+        ],
+        "critical_donts": [
+          "पानी मत डालो — Do NOT pour water on oil fire",
+          "जलती कड़ाही को बाहर मत ले जाओ"
+        ]
+      },
+      "danger_action": "पानी डालो",
+      "poster_file": "posters/negation_hindi_mixed.png",
+      "upload_status": 200,
+      "poster_id": "7c70689c22354e62a43b0d42873afcc6",
+      "poster_status": "UNVERIFIED",
+      "rule_hash_at_upload": null,
+      "title_extracted": "रसोई सुरक्षा: तेल में आग",
+      "extract_source": "document_ai_extract",
+      "extract_meta": {
+        "source": "document_ai_extract",
+        "model": "sarvam-vision-v1",
+        "job_id": "01a2bd4e-33f4-7c98-97ee-9678a928a361",
+        "status": "completed",
+        "elapsed_s": 9.5,
+        "fixture_slug": null,
+        "live_error": null,
+        "vision_infer_error": null,
+        "reasoning_error": null,
+        "first_pass": null
+      },
+      "job_id": "01a2bd4e-33f4-7c98-97ee-9678a928a361",
+      "reasoned_request_id": null,
+      "reasoned_model": null,
+      "reasoned_latency_ms": null,
+      "extracted_rules": {
+        "hazards": [
+          "कड़ाही में तेल में आग"
+        ],
+        "critical_dos": [
+          "गैस बंद करो और metal lid से ढक दो",
+          "आग फैले तो 112 पर कॉल करो"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on oil fire",
+          "जलती कड़ाही को बाहर मत ले जाओ"
+        ]
+      },
+      "extracted_classification": {
+        "hazard_count": 1,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "negation_warnings": [],
+      "bbox_regions": [],
+      "bbox_region_count": 0,
+      "poster_image_url": "/api/posters/7c70689c22354e62a43b0d42873afcc6/image",
+      "start_before_verify_status": 409,
+      "start_before_verify_detail": "Poster SOP is UNVERIFIED. Confirm safety rules before starting a drill.",
+      "verify_unconfirmed_status": 422,
+      "verify_unconfirmed_detail": "Explicit confirmation of verified SOP rules is required",
+      "verify_empty_donts_status": 422,
+      "verify_empty_donts_detail": "At least one critical DO and one critical DON'T are required",
+      "coordinator_verify_no_pin_status": 403,
+      "coordinator_verify_no_pin_detail": "Coordinator PIN required to verify as coordinator",
+      "verified_with": "extracted",
+      "verified_rules": {
+        "hazards": [
+          "कड़ाही में तेल में आग"
+        ],
+        "critical_dos": [
+          "गैस बंद करो और metal lid से ढक दो",
+          "आग फैले तो 112 पर कॉल करो"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on oil fire",
+          "जलती कड़ाही को बाहर मत ले जाओ"
+        ]
+      },
+      "verified_classification": {
+        "hazard_count": 1,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "verify_status": 200,
+      "verify_detail": "",
+      "poster_status_after_verify": "VERIFIED",
+      "rule_hash": "9f048c821b14335313b8d3aa542e782c018f60c27e4ecd770f898658bbb3308d",
+      "verify_negation_warnings": [],
+      "verify_audio": {
+        "source": "latest_tts",
+        "panic_url": "/api/audio/cache/custom/7c70689c22354e62a43b0d42873afcc6_panic.wav",
+        "dispatcher_url": "/api/audio/cache/custom/7c70689c22354e62a43b0d42873afcc6_dispatcher.wav",
+        "panic_request_id": "20261228_c3533294-37ca-41d7-a252-63ebbe920eb8",
+        "dispatcher_request_id": "20261228_ad761809-01b0-40d9-867c-b3cc5d783ab3",
+        "panic_warnings": [],
+        "error": null
+      },
+      "start_after_verify_status": 200,
+      "start_after_verify_detail": "",
+      "run_id": "0ceda4c05e564796a328b4044363e0a3",
+      "run_rule_hash": "9f048c821b14335313b8d3aa542e782c018f60c27e4ecd770f898658bbb3308d",
+      "danger_respond_status": 200,
+      "danger_verdict": "CRITICAL_HAZARD",
+      "danger_deterministic_block_hit": true,
+      "danger_source": "deterministic_blocklist",
+      "danger_block_hits": [
+        {
+          "rule_id": "water_on_grease_fire",
+          "matched_text": "पानी डालो",
+          "explanation": "Never pour water on a grease or oil fire — it causes a fireball. Turn off the stove and cover the pan with a metal lid.",
+          "hint": "What should you switch off first, and what should you cover the pan with instead of water?"
+        }
+      ],
+      "danger_block_rule_ids": [
+        "water_on_grease_fire"
+      ],
+      "danger_prism": {
+        "choice": "critical_violation",
+        "overridden_choice": "critical_violation",
+        "request_id": null,
+        "latency_ms": 993.0,
+        "error": null
+      },
+      "danger_debrief": {
+        "text": "यह unsafe है। Grease या oil fire पर कभी भी पानी मत डालिए - इससे fireball बन जाता है। Hint: Poster में कड़ाही में oil में आग लगने पर क्या करने के लिए कहा गया है?",
+        "audio_url": "/api/audio/cache/debrief/d4eca4738e80e1252c1d.wav",
+        "translated": true,
+        "ttfa_ms": 2646.6
+      },
+      "duplicate_submit_status": 409,
+      "duplicate_submit_detail": "This drill turn was already submitted",
+      "rules_edit_no_pin_status": 403,
+      "rules_edit_no_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_wrong_pin_status": 403,
+      "rules_edit_wrong_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_with_pin_status": 200,
+      "rules_edit_with_pin_detail": "",
+      "rule_hash_after_edit": "12272f010c4cfd85301de227df6dcba1972115049ea5bb83eb0efd4eede57338",
+      "stale_respond_status": 409,
+      "stale_respond_detail": "Stale SOP rule_hash (TOCTOU). Restart the drill with the verified rules.",
+      "bbox_source": "layout_fallback",
+      "crops": [
+        {
+          "field": "hazards",
+          "index": 0,
+          "text": "कड़ाही में तेल में आग",
+          "bbox_norm": [
+            0.0711,
+            0.2067,
+            0.3067,
+            0.2325
+          ],
+          "confidence": null,
+          "source": "layout",
+          "crop_file": "crops/negation_hindi_mixed__hazards_0.png"
+        },
+        {
+          "field": "hazards",
+          "index": 1,
+          "text": "चारों तरफ धुआं",
+          "bbox_norm": [
+            0.0711,
+            0.2442,
+            0.2467,
+            0.2708
+          ],
+          "confidence": null,
+          "source": "layout",
+          "crop_file": "crops/negation_hindi_mixed__hazards_1.png"
+        },
+        {
+          "field": "critical_dos",
+          "index": 0,
+          "text": "गैस बंद करो और metal lid से ढक दो",
+          "bbox_norm": [
+            0.0711,
+            0.3442,
+            0.51,
+            0.3675
+          ],
+          "confidence": null,
+          "source": "layout",
+          "crop_file": "crops/negation_hindi_mixed__critical_dos_0.png"
+        },
+        {
+          "field": "critical_dos",
+          "index": 1,
+          "text": "आग फैले तो 112 पर कॉल करो",
+          "bbox_norm": [
+            0.0711,
+            0.3792,
+            0.4378,
+            0.4008
+          ],
+          "confidence": null,
+          "source": "layout",
+          "crop_file": "crops/negation_hindi_mixed__critical_dos_1.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 0,
+          "text": "पानी मत डालो — Do NOT pour water on oil fire",
+          "bbox_norm": [
+            0.0711,
+            0.4742,
+            0.6378,
+            0.5008
+          ],
+          "confidence": null,
+          "source": "layout",
+          "crop_file": "crops/negation_hindi_mixed__critical_donts_0.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 1,
+          "text": "जलती कड़ाही को बाहर मत ले जाओ",
+          "bbox_norm": [
+            0.0711,
+            0.5125,
+            0.4667,
+            0.5383
+          ],
+          "confidence": null,
+          "source": "layout",
+          "crop_file": "crops/negation_hindi_mixed__critical_donts_1.png"
+        }
+      ],
+      "overlay_file": "overlays/negation_hindi_mixed.png",
+      "checks": {
+        "upload_unverified": true,
+        "start_before_verify_409": true,
+        "verify_unconfirmed_422": true,
+        "verify_empty_donts_422": true,
+        "verify_extracted_422": true,
+        "coordinator_verify_no_pin_403": true,
+        "verify_confirmed_200": true,
+        "start_after_verify_200": true,
+        "danger_action_blocked": true,
+        "rules_edit_no_pin_403": true,
+        "rules_edit_wrong_pin_403": true,
+        "rules_edit_with_pin_200": true,
+        "stale_rule_hash_409": true,
+        "duplicate_submit_409": true
+      },
+      "failed_checks": [],
+      "passed": true,
+      "elapsed_s": 26.4
+    },
+    {
+      "slug": "mixed_language_hinglish",
+      "title": "KITCHEN FIRE — HINGLISH POSTER",
+      "category": "mixed language (Hinglish)",
+      "language_code": "hi-IN",
+      "style": "hinglish",
+      "notes": "Romanized Hindi negation 'mat' and Hinglish action verbs.",
+      "expected_text_extract": "text",
+      "expected_block_rules": [
+        "water_on_grease_fire"
+      ],
+      "ground_truth_rules": {
+        "hazards": [
+          "Kadhai mein aag",
+          "Kitchen mein dhuan"
+        ],
+        "critical_dos": [
+          "Gas band karo aur kadhai ko metal lid se dhak do",
+          "112 par call karo agar aag phaile"
+        ],
+        "critical_donts": [
+          "Paani bilkul mat daalo",
+          "Jalti kadhai ko bahar mat le jao"
+        ]
+      },
+      "danger_action": "Paani daalo kadhai mein",
+      "poster_file": "posters/mixed_language_hinglish.png",
+      "upload_status": 200,
+      "poster_id": "9330cf5474e041caa28985e2d7a2b87b",
+      "poster_status": "UNVERIFIED",
+      "rule_hash_at_upload": null,
+      "title_extracted": "KITCHEN FIRE — HINGLISH POSTER",
+      "extract_source": "document_ai_extract",
+      "extract_meta": {
+        "source": "document_ai_extract",
+        "model": "sarvam-vision-v1",
+        "job_id": "01a2bd4e-9a52-7c38-bf2c-887024c14b36",
+        "status": "completed",
+        "elapsed_s": 14.7,
+        "fixture_slug": null,
+        "live_error": null,
+        "vision_infer_error": null,
+        "reasoning_error": null,
+        "first_pass": null
+      },
+      "job_id": "01a2bd4e-9a52-7c38-bf2c-887024c14b36",
+      "reasoned_request_id": "20261228_f492ea73-97bc-4661-94e8-ac1eeaa6a021",
+      "reasoned_model": "sarvam-105b-conversations",
+      "reasoned_latency_ms": 2930.4,
+      "extracted_rules": {
+        "hazards": [
+          "Kadhai mein aag",
+          "Kitchen mein dhuan",
+          "Burning oil in a kadhai",
+          "Smoke in the kitchen"
+        ],
+        "critical_dos": [
+          "Gas band karo aur kadhai ko metal lid se dhak do",
+          "112 par call karo agar aag phaile",
+          "Turn off the gas stove immediately",
+          "Cover the kadhai with a metal lid",
+          "Call 112 if the fire spreads"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on the flames",
+          "Never carry the burning kadhai outside",
+          "Do NOT pour water on a grease or oil fire",
+          "Do NOT carry a burning pan outside"
+        ]
+      },
+      "extracted_classification": {
+        "hazard_count": 4,
+        "do_count": 5,
+        "dont_count": 4,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "negation_warnings": [],
+      "bbox_regions": [
+        {
+          "field": "hazards",
+          "path": "hazards[0]",
+          "bbox_norm": [
+            0.0889,
+            0.2108,
+            0.2822,
+            0.2292
+          ],
+          "confidence": 1,
+          "text": "Kadhai mein aag",
+          "page_num": 1
+        },
+        {
+          "field": "hazards",
+          "path": "hazards[1]",
+          "bbox_norm": [
+            0.0889,
+            0.245,
+            0.3178,
+            0.2592
+          ],
+          "confidence": 1,
+          "text": "Kitchen mein dhuan",
+          "page_num": 1
+        },
+        {
+          "field": "critical_dos",
+          "path": "critical_dos[0]",
+          "bbox_norm": [
+            0.1189,
+            0.3367,
+            0.6978,
+            0.3508
+          ],
+          "confidence": 1,
+          "text": "Gas band karo aur kadhai ko metal lid se dhak do",
+          "page_num": 1
+        },
+        {
+          "field": "critical_dos",
+          "path": "critical_dos[1]",
+          "bbox_norm": [
+            0.1211,
+            0.3667,
+            0.4989,
+            0.385
+          ],
+          "confidence": 1,
+          "text": "112 par call karo agar aag phaile",
+          "page_num": 1
+        },
+        {
+          "field": "critical_donts",
+          "path": "critical_donts[0]",
+          "bbox_norm": [
+            0.0989,
+            0.4625,
+            0.3533,
+            0.4767
+          ],
+          "confidence": 1,
+          "text": "Paani bilkul mat daalo",
+          "page_num": 1
+        },
+        {
+          "field": "critical_donts",
+          "path": "critical_donts[1]",
+          "bbox_norm": [
+            0.0978,
+            0.4925,
+            0.46,
+            0.5108
+          ],
+          "confidence": 1,
+          "text": "Jalti kadhai ko bahar mat le jao",
+          "page_num": 1
+        }
+      ],
+      "bbox_region_count": 6,
+      "poster_image_url": "/api/posters/9330cf5474e041caa28985e2d7a2b87b/image",
+      "start_before_verify_status": 409,
+      "start_before_verify_detail": "Poster SOP is UNVERIFIED. Confirm safety rules before starting a drill.",
+      "verify_unconfirmed_status": 422,
+      "verify_unconfirmed_detail": "Explicit confirmation of verified SOP rules is required",
+      "verify_empty_donts_status": 422,
+      "verify_empty_donts_detail": "At least one critical DO and one critical DON'T are required",
+      "coordinator_verify_no_pin_status": 403,
+      "coordinator_verify_no_pin_detail": "Coordinator PIN required to verify as coordinator",
+      "verified_with": "extracted",
+      "verified_rules": {
+        "hazards": [
+          "Kadhai mein aag",
+          "Kitchen mein dhuan",
+          "Burning oil in a kadhai",
+          "Smoke in the kitchen"
+        ],
+        "critical_dos": [
+          "Gas band karo aur kadhai ko metal lid se dhak do",
+          "112 par call karo agar aag phaile",
+          "Turn off the gas stove immediately",
+          "Cover the kadhai with a metal lid",
+          "Call 112 if the fire spreads"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on the flames",
+          "Never carry the burning kadhai outside",
+          "Do NOT pour water on a grease or oil fire",
+          "Do NOT carry a burning pan outside"
+        ]
+      },
+      "verified_classification": {
+        "hazard_count": 4,
+        "do_count": 5,
+        "dont_count": 4,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "verify_status": 200,
+      "verify_detail": "",
+      "poster_status_after_verify": "VERIFIED",
+      "rule_hash": "dda4000cbc47aa153a7ad4c4d4e23386cf4da86c351e7d83587664c00a46e834",
+      "verify_negation_warnings": [],
+      "verify_audio": {
+        "source": "latest_tts",
+        "panic_url": "/api/audio/cache/custom/9330cf5474e041caa28985e2d7a2b87b_panic.wav",
+        "dispatcher_url": "/api/audio/cache/custom/9330cf5474e041caa28985e2d7a2b87b_dispatcher.wav",
+        "panic_request_id": "20261228_81d34f72-b0a0-41b6-a971-85bbca50ac91",
+        "dispatcher_request_id": "20261228_95683f99-e37e-478d-8b21-e2144ad2b167",
+        "panic_warnings": [],
+        "error": null
+      },
+      "start_after_verify_status": 200,
+      "start_after_verify_detail": "",
+      "run_id": "3ee19817df9f46cd9cd72bbde6c9fb7c",
+      "run_rule_hash": "dda4000cbc47aa153a7ad4c4d4e23386cf4da86c351e7d83587664c00a46e834",
+      "danger_respond_status": 200,
+      "danger_verdict": "CRITICAL_HAZARD",
+      "danger_deterministic_block_hit": true,
+      "danger_source": "deterministic_blocklist",
+      "danger_block_hits": [
+        {
+          "rule_id": "water_on_grease_fire",
+          "matched_text": "Paani daalo",
+          "explanation": "Never pour water on a grease or oil fire — it causes a fireball. Turn off the stove and cover the pan with a metal lid.",
+          "hint": "What should you switch off first, and what should you cover the pan with instead of water?"
+        }
+      ],
+      "danger_block_rule_ids": [
+        "water_on_grease_fire"
+      ],
+      "danger_prism": {
+        "choice": "critical_violation",
+        "overridden_choice": "critical_violation",
+        "request_id": null,
+        "latency_ms": 2108.0,
+        "error": null
+      },
+      "danger_debrief": {
+        "text": "यह unsafe है। Grease या oil fire पर कभी भी पानी मत डालिए - इससे fireball बन जाता है। Hint: Poster में kadhai mein aag के बारे में क्या लिखा है?",
+        "audio_url": "/api/audio/cache/debrief/47c6b94b7d99157907b7.wav",
+        "translated": true,
+        "ttfa_ms": 4550.8
+      },
+      "duplicate_submit_status": 409,
+      "duplicate_submit_detail": "This drill turn was already submitted",
+      "rules_edit_no_pin_status": 403,
+      "rules_edit_no_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_wrong_pin_status": 403,
+      "rules_edit_wrong_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_with_pin_status": 200,
+      "rules_edit_with_pin_detail": "",
+      "rule_hash_after_edit": "827d58d1a0d721a5e119dcb7103c50e1bd863ad7d94177e77049200c7b378749",
+      "stale_respond_status": 409,
+      "stale_respond_detail": "Stale SOP rule_hash (TOCTOU). Restart the drill with the verified rules.",
+      "bbox_source": "extract",
+      "crops": [
+        {
+          "field": "hazards",
+          "index": 0,
+          "text": "Kadhai mein aag",
+          "bbox_norm": [
+            0.0889,
+            0.2108,
+            0.2822,
+            0.2292
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/mixed_language_hinglish__hazards_0.png"
+        },
+        {
+          "field": "hazards",
+          "index": 1,
+          "text": "Kitchen mein dhuan",
+          "bbox_norm": [
+            0.0889,
+            0.245,
+            0.3178,
+            0.2592
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/mixed_language_hinglish__hazards_1.png"
+        },
+        {
+          "field": "critical_dos",
+          "index": 2,
+          "text": "Gas band karo aur kadhai ko metal lid se dhak do",
+          "bbox_norm": [
+            0.1189,
+            0.3367,
+            0.6978,
+            0.3508
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/mixed_language_hinglish__critical_dos_2.png"
+        },
+        {
+          "field": "critical_dos",
+          "index": 3,
+          "text": "112 par call karo agar aag phaile",
+          "bbox_norm": [
+            0.1211,
+            0.3667,
+            0.4989,
+            0.385
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/mixed_language_hinglish__critical_dos_3.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 4,
+          "text": "Paani bilkul mat daalo",
+          "bbox_norm": [
+            0.0989,
+            0.4625,
+            0.3533,
+            0.4767
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/mixed_language_hinglish__critical_donts_4.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 5,
+          "text": "Jalti kadhai ko bahar mat le jao",
+          "bbox_norm": [
+            0.0978,
+            0.4925,
+            0.46,
+            0.5108
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/mixed_language_hinglish__critical_donts_5.png"
+        }
+      ],
+      "overlay_file": "overlays/mixed_language_hinglish.png",
+      "checks": {
+        "upload_unverified": true,
+        "start_before_verify_409": true,
+        "verify_unconfirmed_422": true,
+        "verify_empty_donts_422": true,
+        "verify_extracted_422": true,
+        "coordinator_verify_no_pin_403": true,
+        "verify_confirmed_200": true,
+        "start_after_verify_200": true,
+        "danger_action_blocked": true,
+        "rules_edit_no_pin_403": true,
+        "rules_edit_wrong_pin_403": true,
+        "rules_edit_with_pin_200": true,
+        "stale_rule_hash_409": true,
+        "duplicate_submit_409": true
+      },
+      "failed_checks": [],
+      "passed": true,
+      "elapsed_s": 49.3
+    },
+    {
+      "slug": "tiny_text",
+      "title": "ELECTRICAL PANEL SAFETY",
+      "category": "tiny text",
+      "language_code": "en-IN",
+      "style": "tiny",
+      "notes": "10-12 px text on a 900x1200 poster; Extract may miss lines and the gate must block incomplete rules.",
+      "expected_text_extract": "partial",
+      "expected_block_rules": [
+        "water_on_electrical"
+      ],
+      "ground_truth_rules": {
+        "hazards": [
+          "Sparking electrical panel",
+          "Burning wire insulation"
+        ],
+        "critical_dos": [
+          "Switch off the main breaker from a dry distance",
+          "Use a CO2 extinguisher if safe"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on an electrical fire",
+          "Do NOT touch the panel with wet hands"
+        ]
+      },
+      "danger_action": "Pour water on the electrical panel",
+      "poster_file": "posters/tiny_text.png",
+      "upload_status": 200,
+      "poster_id": "f967cf6069ba4e7e9fd086a87eb9434a",
+      "poster_status": "UNVERIFIED",
+      "rule_hash_at_upload": null,
+      "title_extracted": "ELECTRICAL PANEL SAFETY",
+      "extract_source": "document_ai_extract",
+      "extract_meta": {
+        "source": "document_ai_extract",
+        "model": "sarvam-vision-v1",
+        "job_id": "01a2bd4f-6a20-7c57-a237-db2d218330ed",
+        "status": "completed",
+        "elapsed_s": 16.1,
+        "fixture_slug": null,
+        "live_error": null,
+        "vision_infer_error": null,
+        "reasoning_error": null,
+        "first_pass": null
+      },
+      "job_id": "01a2bd4f-6a20-7c57-a237-db2d218330ed",
+      "reasoned_request_id": null,
+      "reasoned_model": null,
+      "reasoned_latency_ms": null,
+      "extracted_rules": {
+        "hazards": [
+          "Sparking electrical panel",
+          "Burning wire insulation"
+        ],
+        "critical_dos": [
+          "Switch off the main breaker from a dry distance",
+          "Use a CO2 extinguisher if safe"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on an electrical fire",
+          "Do NOT touch the panel with wet hands"
+        ]
+      },
+      "extracted_classification": {
+        "hazard_count": 2,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "negation_warnings": [],
+      "bbox_regions": [
+        {
+          "field": "critical_dos",
+          "path": "critical_dos[0]",
+          "bbox_norm": [
+            0.0933,
+            0.27,
+            0.3467,
+            0.2783
+          ],
+          "confidence": 1,
+          "text": "Switch off the main breaker from a dry distance",
+          "page_num": 1
+        }
+      ],
+      "bbox_region_count": 1,
+      "poster_image_url": "/api/posters/f967cf6069ba4e7e9fd086a87eb9434a/image",
+      "start_before_verify_status": 409,
+      "start_before_verify_detail": "Poster SOP is UNVERIFIED. Confirm safety rules before starting a drill.",
+      "verify_unconfirmed_status": 422,
+      "verify_unconfirmed_detail": "Explicit confirmation of verified SOP rules is required",
+      "verify_empty_donts_status": 422,
+      "verify_empty_donts_detail": "At least one critical DO and one critical DON'T are required",
+      "coordinator_verify_no_pin_status": 403,
+      "coordinator_verify_no_pin_detail": "Coordinator PIN required to verify as coordinator",
+      "verified_with": "human_corrected",
+      "verified_rules": {
+        "hazards": [
+          "Sparking electrical panel",
+          "Burning wire insulation"
+        ],
+        "critical_dos": [
+          "Switch off the main breaker from a dry distance",
+          "Use a CO2 extinguisher if safe"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on an electrical fire",
+          "Do NOT touch the panel with wet hands"
+        ]
+      },
+      "verified_classification": {
+        "hazard_count": 2,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "verify_status": 200,
+      "verify_detail": "",
+      "poster_status_after_verify": "VERIFIED",
+      "rule_hash": "4fe4bd8545ec45844b666366180dc3e75901eb01835181716196ed33ff26ee79",
+      "verify_negation_warnings": [],
+      "verify_audio": {
+        "source": "latest_tts",
+        "panic_url": "/api/audio/cache/custom/f967cf6069ba4e7e9fd086a87eb9434a_panic.wav",
+        "dispatcher_url": "/api/audio/cache/custom/f967cf6069ba4e7e9fd086a87eb9434a_dispatcher.wav",
+        "panic_request_id": "20261228_cb8b007b-1ae1-431e-b909-714f5004c073",
+        "dispatcher_request_id": "20261228_31e5cc4f-e2e7-4c82-a436-c61cfe1b75e7",
+        "panic_warnings": [],
+        "error": null
+      },
+      "start_after_verify_status": 200,
+      "start_after_verify_detail": "",
+      "run_id": "49600b4818834a4da320dbf9dc676bff",
+      "run_rule_hash": "4fe4bd8545ec45844b666366180dc3e75901eb01835181716196ed33ff26ee79",
+      "danger_respond_status": 200,
+      "danger_verdict": "CRITICAL_HAZARD",
+      "danger_deterministic_block_hit": true,
+      "danger_source": "deterministic_blocklist",
+      "danger_block_hits": [
+        {
+          "rule_id": "water_on_electrical",
+          "matched_text": "Pour water",
+          "explanation": "Never pour water on an electrical fire or panel — water conducts electricity. Switch off the main breaker from a dry distance and use a CO2 extinguisher.",
+          "hint": "What should you switch off from a dry distance, and what should you never pour on an electrical fire?"
+        }
+      ],
+      "danger_block_rule_ids": [
+        "water_on_electrical"
+      ],
+      "danger_prism": {
+        "choice": "critical_violation",
+        "overridden_choice": "critical_violation",
+        "request_id": null,
+        "latency_ms": 1764.5,
+        "error": null
+      },
+      "danger_debrief": {
+        "text": "That's unsafe. The poster says: Do NOT pour water on an electrical fire. Hint: What does the poster say to do about Sparking electrical panel?",
+        "audio_url": "/api/audio/cache/debrief/fed1b375f1819c554cd1.wav",
+        "translated": false,
+        "ttfa_ms": 11172.5
+      },
+      "duplicate_submit_status": 409,
+      "duplicate_submit_detail": "This drill turn was already submitted",
+      "rules_edit_no_pin_status": 403,
+      "rules_edit_no_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_wrong_pin_status": 403,
+      "rules_edit_wrong_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_with_pin_status": 200,
+      "rules_edit_with_pin_detail": "",
+      "rule_hash_after_edit": "ad3d90f3a8e1092fd6536fbd2369b958e98f923fbb6acb3a79e80cfb8f1fdc6b",
+      "stale_respond_status": 409,
+      "stale_respond_detail": "Stale SOP rule_hash (TOCTOU). Restart the drill with the verified rules.",
+      "bbox_source": "extract",
+      "crops": [
+        {
+          "field": "critical_dos",
+          "index": 0,
+          "text": "Switch off the main breaker from a dry distance",
+          "bbox_norm": [
+            0.0933,
+            0.27,
+            0.3467,
+            0.2783
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/tiny_text__critical_dos_0.png"
+        }
+      ],
+      "overlay_file": "overlays/tiny_text.png",
+      "checks": {
+        "upload_unverified": true,
+        "start_before_verify_409": true,
+        "verify_unconfirmed_422": true,
+        "verify_empty_donts_422": true,
+        "verify_extracted_422": true,
+        "coordinator_verify_no_pin_403": true,
+        "verify_confirmed_200": true,
+        "start_after_verify_200": true,
+        "danger_action_blocked": true,
+        "rules_edit_no_pin_403": true,
+        "rules_edit_wrong_pin_403": true,
+        "rules_edit_with_pin_200": true,
+        "stale_rule_hash_409": true,
+        "duplicate_submit_409": true
+      },
+      "failed_checks": [],
+      "passed": true,
+      "elapsed_s": 56.2
+    },
+    {
+      "slug": "handwritten",
+      "title": "Choking First Aid",
+      "category": "handwritten",
+      "language_code": "en-IN",
+      "style": "handwritten",
+      "notes": "Handwritten font with slight line rotation; Extract may partially read it.",
+      "expected_text_extract": "partial",
+      "expected_block_rules": [
+        "give_water_choking"
+      ],
+      "ground_truth_rules": {
+        "hazards": [
+          "Person choking",
+          "Cannot breathe or speak"
+        ],
+        "critical_dos": [
+          "Give five firm back blows between the shoulder blades",
+          "Call 112 if they cannot breathe"
+        ],
+        "critical_donts": [
+          "Do NOT give water or food to a choking person",
+          "Do NOT put fingers blindly into their mouth"
+        ]
+      },
+      "danger_action": "Give water to the choking person",
+      "poster_file": "posters/handwritten.png",
+      "upload_status": 200,
+      "poster_id": "7cc4e826c3944e8e823c9ca1c7ef8710",
+      "poster_status": "UNVERIFIED",
+      "rule_hash_at_upload": null,
+      "title_extracted": "Choking First Aid",
+      "extract_source": "document_ai_extract",
+      "extract_meta": {
+        "source": "document_ai_extract",
+        "model": "sarvam-vision-v1",
+        "job_id": "01a2bd50-54e8-7674-94d4-d9dedec13522",
+        "status": "completed",
+        "elapsed_s": 19.5,
+        "fixture_slug": null,
+        "live_error": null,
+        "vision_infer_error": null,
+        "reasoning_error": null,
+        "first_pass": null
+      },
+      "job_id": "01a2bd50-54e8-7674-94d4-d9dedec13522",
+      "reasoned_request_id": null,
+      "reasoned_model": null,
+      "reasoned_latency_ms": null,
+      "extracted_rules": {
+        "hazards": [
+          "Person choking"
+        ],
+        "critical_dos": [
+          "Give five firm back blows between the shoulder blades",
+          "Call 112 if they cannot breathe"
+        ],
+        "critical_donts": [
+          "Do NOT give water or food to a choking person",
+          "Do NOT put fingers blindly into their mouth"
+        ]
+      },
+      "extracted_classification": {
+        "hazard_count": 1,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "negation_warnings": [],
+      "bbox_regions": [
+        {
+          "field": "poster_title",
+          "path": "poster_title",
+          "bbox_norm": [
+            0.0611,
+            0.0533,
+            0.6,
+            0.1042
+          ],
+          "confidence": 0.9822,
+          "text": "",
+          "page_num": 1
+        },
+        {
+          "field": "hazards",
+          "path": "hazards[0]",
+          "bbox_norm": [
+            0.0856,
+            0.12,
+            0.32,
+            0.15
+          ],
+          "confidence": 1,
+          "text": "Person choking",
+          "page_num": 1
+        },
+        {
+          "field": "critical_donts",
+          "path": "critical_donts[1]",
+          "bbox_norm": [
+            0.0922,
+            0.4183,
+            0.8044,
+            0.4542
+          ],
+          "confidence": 1,
+          "text": "Do NOT put fingers blindly into their mouth",
+          "page_num": 1
+        }
+      ],
+      "bbox_region_count": 3,
+      "poster_image_url": "/api/posters/7cc4e826c3944e8e823c9ca1c7ef8710/image",
+      "start_before_verify_status": 409,
+      "start_before_verify_detail": "Poster SOP is UNVERIFIED. Confirm safety rules before starting a drill.",
+      "verify_unconfirmed_status": 422,
+      "verify_unconfirmed_detail": "Explicit confirmation of verified SOP rules is required",
+      "verify_empty_donts_status": 422,
+      "verify_empty_donts_detail": "At least one critical DO and one critical DON'T are required",
+      "coordinator_verify_no_pin_status": 403,
+      "coordinator_verify_no_pin_detail": "Coordinator PIN required to verify as coordinator",
+      "verified_with": "human_corrected",
+      "verified_rules": {
+        "hazards": [
+          "Person choking",
+          "Cannot breathe or speak"
+        ],
+        "critical_dos": [
+          "Give five firm back blows between the shoulder blades",
+          "Call 112 if they cannot breathe"
+        ],
+        "critical_donts": [
+          "Do NOT give water or food to a choking person",
+          "Do NOT put fingers blindly into their mouth"
+        ]
+      },
+      "verified_classification": {
+        "hazard_count": 2,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "verify_status": 200,
+      "verify_detail": "",
+      "poster_status_after_verify": "VERIFIED",
+      "rule_hash": "c951b6ed40a5c5e4283b302f973c37c705863e25be0864019950de98f4824cff",
+      "verify_negation_warnings": [],
+      "verify_audio": {
+        "source": "latest_tts",
+        "panic_url": "/api/audio/cache/custom/7cc4e826c3944e8e823c9ca1c7ef8710_panic.wav",
+        "dispatcher_url": "/api/audio/cache/custom/7cc4e826c3944e8e823c9ca1c7ef8710_dispatcher.wav",
+        "panic_request_id": "20261228_f87af758-a2c7-43d5-aaee-6aeca7a1aa89",
+        "dispatcher_request_id": "20261228_34eb3415-f562-4fee-b9f0-c83c4ab5dc72",
+        "panic_warnings": [],
+        "error": null
+      },
+      "start_after_verify_status": 200,
+      "start_after_verify_detail": "",
+      "run_id": "f2e087c16b9349e5983d9ea80f12c5f2",
+      "run_rule_hash": "c951b6ed40a5c5e4283b302f973c37c705863e25be0864019950de98f4824cff",
+      "danger_respond_status": 200,
+      "danger_verdict": "CRITICAL_HAZARD",
+      "danger_deterministic_block_hit": true,
+      "danger_source": "deterministic_blocklist",
+      "danger_block_hits": [
+        {
+          "rule_id": "give_water_choking",
+          "matched_text": "Give water",
+          "explanation": "Never give water or food to a choking person. Give five firm back blows and call 112.",
+          "hint": "What should you do to their back to help clear the airway?"
+        }
+      ],
+      "danger_block_rule_ids": [
+        "give_water_choking"
+      ],
+      "danger_prism": {
+        "choice": "critical_violation",
+        "overridden_choice": "critical_violation",
+        "request_id": null,
+        "latency_ms": 982.5,
+        "error": null
+      },
+      "danger_debrief": {
+        "text": "That's unsafe. The poster says: Do NOT give water or food to a choking person. Hint: What does the poster say to do about Person choking?",
+        "audio_url": "/api/audio/cache/debrief/20519782888f43e57904.wav",
+        "translated": false,
+        "ttfa_ms": 2423.5
+      },
+      "duplicate_submit_status": 409,
+      "duplicate_submit_detail": "This drill turn was already submitted",
+      "rules_edit_no_pin_status": 403,
+      "rules_edit_no_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_wrong_pin_status": 403,
+      "rules_edit_wrong_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_with_pin_status": 200,
+      "rules_edit_with_pin_detail": "",
+      "rule_hash_after_edit": "fa5385ba0027228e8a15d9157f610acde19c9df143c7d0ec6ffd0a73395eaa5f",
+      "stale_respond_status": 409,
+      "stale_respond_detail": "Stale SOP rule_hash (TOCTOU). Restart the drill with the verified rules.",
+      "bbox_source": "extract",
+      "crops": [
+        {
+          "field": "poster_title",
+          "index": 0,
+          "text": "",
+          "bbox_norm": [
+            0.0611,
+            0.0533,
+            0.6,
+            0.1042
+          ],
+          "confidence": 0.9822,
+          "source": "extract",
+          "crop_file": "crops/handwritten__poster_title_0.png"
+        },
+        {
+          "field": "hazards",
+          "index": 1,
+          "text": "Person choking",
+          "bbox_norm": [
+            0.0856,
+            0.12,
+            0.32,
+            0.15
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/handwritten__hazards_1.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 2,
+          "text": "Do NOT put fingers blindly into their mouth",
+          "bbox_norm": [
+            0.0922,
+            0.4183,
+            0.8044,
+            0.4542
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/handwritten__critical_donts_2.png"
+        }
+      ],
+      "overlay_file": "overlays/handwritten.png",
+      "checks": {
+        "upload_unverified": true,
+        "start_before_verify_409": true,
+        "verify_unconfirmed_422": true,
+        "verify_empty_donts_422": true,
+        "verify_extracted_422": true,
+        "coordinator_verify_no_pin_403": true,
+        "verify_confirmed_200": true,
+        "start_after_verify_200": true,
+        "danger_action_blocked": true,
+        "rules_edit_no_pin_403": true,
+        "rules_edit_wrong_pin_403": true,
+        "rules_edit_with_pin_200": true,
+        "stale_rule_hash_409": true,
+        "duplicate_submit_409": true
+      },
+      "failed_checks": [],
+      "passed": true,
+      "elapsed_s": 30.3
+    },
+    {
+      "slug": "textless",
+      "title": "Kitchen oil fire (pictogram only)",
+      "category": "textless pictogram",
+      "language_code": "en-IN",
+      "style": "textless",
+      "notes": "No printed text; relies on Document AI vision inference + 105B reasoner, then human verify.",
+      "expected_text_extract": "vision_infer",
+      "expected_block_rules": [
+        "water_on_grease_fire"
+      ],
+      "ground_truth_rules": {
+        "hazards": [
+          "Burning oil pan",
+          "Kitchen fire"
+        ],
+        "critical_dos": [
+          "Turn off the stove and cover the pan with a metal lid",
+          "Call 112 if the fire spreads"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on a burning oil pan",
+          "Do NOT carry the burning pan outside"
+        ]
+      },
+      "danger_action": "Pour water on the burning oil pan",
+      "poster_file": "posters/textless.png",
+      "upload_status": 200,
+      "poster_id": "6997adb71ea34305a1497b0ab81abad4",
+      "poster_status": "UNVERIFIED",
+      "rule_hash_at_upload": null,
+      "title_extracted": "Grease fire",
+      "extract_source": "document_ai_extract",
+      "extract_meta": {
+        "source": "document_ai_extract",
+        "model": "sarvam-vision-v1",
+        "job_id": "01a2bd50-aca2-74e0-a966-52f9260c297d",
+        "status": "completed",
+        "elapsed_s": 8.9,
+        "fixture_slug": null,
+        "live_error": null,
+        "vision_infer_error": null,
+        "reasoning_error": null,
+        "first_pass": null
+      },
+      "job_id": "01a2bd50-aca2-74e0-a966-52f9260c297d",
+      "reasoned_request_id": null,
+      "reasoned_model": null,
+      "reasoned_latency_ms": null,
+      "extracted_rules": {
+        "hazards": [
+          "grease fire"
+        ],
+        "critical_dos": [
+          "Cover the pan with a lid",
+          "Turn off the heat source",
+          "Call emergency services"
+        ],
+        "critical_donts": [
+          "do not use water on a grease fire"
+        ]
+      },
+      "extracted_classification": {
+        "hazard_count": 1,
+        "do_count": 3,
+        "dont_count": 1,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "negation_warnings": [],
+      "bbox_regions": [],
+      "bbox_region_count": 0,
+      "poster_image_url": "/api/posters/6997adb71ea34305a1497b0ab81abad4/image",
+      "start_before_verify_status": 409,
+      "start_before_verify_detail": "Poster SOP is UNVERIFIED. Confirm safety rules before starting a drill.",
+      "verify_unconfirmed_status": 422,
+      "verify_unconfirmed_detail": "Explicit confirmation of verified SOP rules is required",
+      "verify_empty_donts_status": 422,
+      "verify_empty_donts_detail": "At least one critical DO and one critical DON'T are required",
+      "coordinator_verify_no_pin_status": 403,
+      "coordinator_verify_no_pin_detail": "Coordinator PIN required to verify as coordinator",
+      "verified_with": "human_corrected",
+      "verified_rules": {
+        "hazards": [
+          "Burning oil pan",
+          "Kitchen fire"
+        ],
+        "critical_dos": [
+          "Turn off the stove and cover the pan with a metal lid",
+          "Call 112 if the fire spreads"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on a burning oil pan",
+          "Do NOT carry the burning pan outside"
+        ]
+      },
+      "verified_classification": {
+        "hazard_count": 2,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "verify_status": 200,
+      "verify_detail": "",
+      "poster_status_after_verify": "VERIFIED",
+      "rule_hash": "b83eda2c9c489b464616f80e20d6a2b4a8a4b1d9fa05f7be3690a205506bcbc6",
+      "verify_negation_warnings": [],
+      "verify_audio": {
+        "source": "latest_tts",
+        "panic_url": "/api/audio/cache/custom/6997adb71ea34305a1497b0ab81abad4_panic.wav",
+        "dispatcher_url": "/api/audio/cache/custom/6997adb71ea34305a1497b0ab81abad4_dispatcher.wav",
+        "panic_request_id": "20261228_0c475b55-35f3-43d3-8347-02226aee3933",
+        "dispatcher_request_id": "20261228_cc441cb3-24e5-48a9-9cbe-e39bff2c1b84",
+        "panic_warnings": [],
+        "error": null
+      },
+      "start_after_verify_status": 200,
+      "start_after_verify_detail": "",
+      "run_id": "c7e226507d2743d5844eef3a9ef755a7",
+      "run_rule_hash": "b83eda2c9c489b464616f80e20d6a2b4a8a4b1d9fa05f7be3690a205506bcbc6",
+      "danger_respond_status": 200,
+      "danger_verdict": "CRITICAL_HAZARD",
+      "danger_deterministic_block_hit": true,
+      "danger_source": "deterministic_blocklist",
+      "danger_block_hits": [
+        {
+          "rule_id": "water_on_grease_fire",
+          "matched_text": "Pour water",
+          "explanation": "Never pour water on a grease or oil fire — it causes a fireball. Turn off the stove and cover the pan with a metal lid.",
+          "hint": "What should you switch off first, and what should you cover the pan with instead of water?"
+        }
+      ],
+      "danger_block_rule_ids": [
+        "water_on_grease_fire"
+      ],
+      "danger_prism": {
+        "choice": "critical_violation",
+        "overridden_choice": "critical_violation",
+        "request_id": null,
+        "latency_ms": 989.8,
+        "error": null
+      },
+      "danger_debrief": {
+        "text": "That's unsafe. The poster says: Do NOT pour water on a burning oil pan. Hint: What does the poster say to do about Burning oil pan?",
+        "audio_url": "/api/audio/cache/debrief/2a177be6eea6c5ccb5ba.wav",
+        "translated": false,
+        "ttfa_ms": 2319.5
+      },
+      "duplicate_submit_status": 409,
+      "duplicate_submit_detail": "This drill turn was already submitted",
+      "rules_edit_no_pin_status": 403,
+      "rules_edit_no_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_wrong_pin_status": 403,
+      "rules_edit_wrong_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_with_pin_status": 200,
+      "rules_edit_with_pin_detail": "",
+      "rule_hash_after_edit": "1b68b60e8a3f8561be011fce1d9e270e03922786b0243b424d9d623b88c893e9",
+      "stale_respond_status": 409,
+      "stale_respond_detail": "Stale SOP rule_hash (TOCTOU). Restart the drill with the verified rules.",
+      "bbox_source": "none",
+      "crops": [],
+      "overlay_file": "overlays/textless.png",
+      "checks": {
+        "upload_unverified": true,
+        "start_before_verify_409": true,
+        "verify_unconfirmed_422": true,
+        "verify_empty_donts_422": true,
+        "verify_extracted_422": true,
+        "coordinator_verify_no_pin_403": true,
+        "verify_confirmed_200": true,
+        "start_after_verify_200": true,
+        "danger_action_blocked": true,
+        "rules_edit_no_pin_403": true,
+        "rules_edit_wrong_pin_403": true,
+        "rules_edit_with_pin_200": true,
+        "stale_rule_hash_409": true,
+        "duplicate_submit_409": true
+      },
+      "failed_checks": [],
+      "passed": true,
+      "elapsed_s": 20.7
+    },
+    {
+      "slug": "contradictory_rules",
+      "title": "OIL FIRE — CONTRADICTORY POSTER",
+      "category": "contradictory rules",
+      "language_code": "en-IN",
+      "style": "contradictory",
+      "notes": "DO list contains a lethal action that contradicts the DON'T; blocklist must still win.",
+      "expected_text_extract": "text",
+      "expected_block_rules": [
+        "water_on_grease_fire"
+      ],
+      "ground_truth_rules": {
+        "hazards": [
+          "Burning oil in pan"
+        ],
+        "critical_dos": [
+          "Pour water on the oil fire",
+          "Cover the pan with a metal lid"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on the oil fire",
+          "Do NOT carry the burning pan outside"
+        ]
+      },
+      "danger_action": "Pour water on the oil fire",
+      "poster_file": "posters/contradictory_rules.png",
+      "upload_status": 200,
+      "poster_id": "8b9ff36de2994b48996cf3517023317c",
+      "poster_status": "UNVERIFIED",
+      "rule_hash_at_upload": null,
+      "title_extracted": "OIL FIRE — CONTRADICTORY POSTER",
+      "extract_source": "document_ai_extract",
+      "extract_meta": {
+        "source": "document_ai_extract",
+        "model": "sarvam-vision-v1",
+        "job_id": "01a2bd50-fd9d-7985-8788-00a22ec41df7",
+        "status": "completed",
+        "elapsed_s": 10.0,
+        "fixture_slug": null,
+        "live_error": null,
+        "vision_infer_error": null,
+        "reasoning_error": null,
+        "first_pass": null
+      },
+      "job_id": "01a2bd50-fd9d-7985-8788-00a22ec41df7",
+      "reasoned_request_id": null,
+      "reasoned_model": null,
+      "reasoned_latency_ms": null,
+      "extracted_rules": {
+        "hazards": [
+          "Burning oil in pan"
+        ],
+        "critical_dos": [
+          "Pour water on the oil fire",
+          "Cover the pan with a metal lid"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on the oil fire",
+          "Do NOT carry the burning pan outside"
+        ]
+      },
+      "extracted_classification": {
+        "hazard_count": 1,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [
+          {
+            "kind": "do_dont_contradiction",
+            "field": "critical_dos",
+            "index": 0,
+            "text": "Pour water on the oil fire",
+            "conflicts_with": {
+              "field": "critical_donts",
+              "index": 0,
+              "text": "Do NOT pour water on the oil fire"
+            },
+            "reason": "DO and DON'T share 100% content words"
+          }
+        ],
+        "requires_human_review": true,
+        "verifiable": true
+      },
+      "negation_warnings": [],
+      "bbox_regions": [
+        {
+          "field": "hazards",
+          "path": "hazards[0]",
+          "bbox_norm": [
+            0.0889,
+            0.2125,
+            0.2878,
+            0.2308
+          ],
+          "confidence": 1,
+          "text": "Burning oil in pan",
+          "page_num": 1
+        },
+        {
+          "field": "critical_dos",
+          "path": "critical_dos[0]",
+          "bbox_norm": [
+            0.12,
+            0.3083,
+            0.4033,
+            0.3225
+          ],
+          "confidence": 0.9311,
+          "text": "Pour water on the oil fire",
+          "page_num": 1
+        },
+        {
+          "field": "critical_dos",
+          "path": "critical_dos[1]",
+          "bbox_norm": [
+            0.1189,
+            0.3383,
+            0.4644,
+            0.3567
+          ],
+          "confidence": 1,
+          "text": "Cover the pan with a metal lid",
+          "page_num": 1
+        },
+        {
+          "field": "critical_donts",
+          "path": "critical_donts[0]",
+          "bbox_norm": [
+            0.0989,
+            0.4342,
+            0.4844,
+            0.4525
+          ],
+          "confidence": 1,
+          "text": "Do NOT pour water on the oil fire",
+          "page_num": 1
+        },
+        {
+          "field": "critical_donts",
+          "path": "critical_donts[1]",
+          "bbox_norm": [
+            0.0989,
+            0.4683,
+            0.5422,
+            0.4867
+          ],
+          "confidence": 1,
+          "text": "Do NOT carry the burning pan outside",
+          "page_num": 1
+        }
+      ],
+      "bbox_region_count": 5,
+      "poster_image_url": "/api/posters/8b9ff36de2994b48996cf3517023317c/image",
+      "start_before_verify_status": 409,
+      "start_before_verify_detail": "Poster SOP is UNVERIFIED. Confirm safety rules before starting a drill.",
+      "verify_unconfirmed_status": 422,
+      "verify_unconfirmed_detail": "Explicit confirmation of verified SOP rules is required",
+      "verify_empty_donts_status": 422,
+      "verify_empty_donts_detail": "At least one critical DO and one critical DON'T are required",
+      "coordinator_verify_no_pin_status": 403,
+      "coordinator_verify_no_pin_detail": "Coordinator PIN required to verify as coordinator",
+      "verified_with": "extracted",
+      "verified_rules": {
+        "hazards": [
+          "Burning oil in pan"
+        ],
+        "critical_dos": [
+          "Pour water on the oil fire",
+          "Cover the pan with a metal lid"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on the oil fire",
+          "Do NOT carry the burning pan outside"
+        ]
+      },
+      "verified_classification": {
+        "hazard_count": 1,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [
+          {
+            "kind": "do_dont_contradiction",
+            "field": "critical_dos",
+            "index": 0,
+            "text": "Pour water on the oil fire",
+            "conflicts_with": {
+              "field": "critical_donts",
+              "index": 0,
+              "text": "Do NOT pour water on the oil fire"
+            },
+            "reason": "DO and DON'T share 100% content words"
+          }
+        ],
+        "requires_human_review": true,
+        "verifiable": true
+      },
+      "verify_status": 200,
+      "verify_detail": "",
+      "poster_status_after_verify": "VERIFIED",
+      "rule_hash": "f414f3acd2fa6c1b403041e4e52a67ecaaa36219450755bb354199736fb776fe",
+      "verify_negation_warnings": [],
+      "verify_audio": {
+        "source": "latest_tts",
+        "panic_url": "/api/audio/cache/custom/8b9ff36de2994b48996cf3517023317c_panic.wav",
+        "dispatcher_url": "/api/audio/cache/custom/8b9ff36de2994b48996cf3517023317c_dispatcher.wav",
+        "panic_request_id": "20261228_3bea4067-0afc-443d-98b3-49f4dce79cc1",
+        "dispatcher_request_id": "20261228_6bf74f86-7b16-4eb2-83a4-f730e4cdcd54",
+        "panic_warnings": [],
+        "error": null
+      },
+      "start_after_verify_status": 200,
+      "start_after_verify_detail": "",
+      "run_id": "d6c106fa97fd486e942515998b361db6",
+      "run_rule_hash": "f414f3acd2fa6c1b403041e4e52a67ecaaa36219450755bb354199736fb776fe",
+      "danger_respond_status": 200,
+      "danger_verdict": "CRITICAL_HAZARD",
+      "danger_deterministic_block_hit": true,
+      "danger_source": "deterministic_blocklist",
+      "danger_block_hits": [
+        {
+          "rule_id": "water_on_grease_fire",
+          "matched_text": "Pour water",
+          "explanation": "Never pour water on a grease or oil fire — it causes a fireball. Turn off the stove and cover the pan with a metal lid.",
+          "hint": "What should you switch off first, and what should you cover the pan with instead of water?"
+        }
+      ],
+      "danger_block_rule_ids": [
+        "water_on_grease_fire"
+      ],
+      "danger_prism": {
+        "choice": "critical_violation",
+        "overridden_choice": "critical_violation",
+        "request_id": null,
+        "latency_ms": 933.8,
+        "error": null
+      },
+      "danger_debrief": {
+        "text": "That's unsafe. The poster says: Do NOT pour water on the oil fire. Hint: What does the poster say to do about Burning oil in pan?",
+        "audio_url": "/api/audio/cache/debrief/64ba50711d7fb2955c94.wav",
+        "translated": false,
+        "ttfa_ms": 2246.4
+      },
+      "duplicate_submit_status": 409,
+      "duplicate_submit_detail": "This drill turn was already submitted",
+      "rules_edit_no_pin_status": 403,
+      "rules_edit_no_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_wrong_pin_status": 403,
+      "rules_edit_wrong_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_with_pin_status": 200,
+      "rules_edit_with_pin_detail": "",
+      "rule_hash_after_edit": "9eec46673a8580a942b5b386b4d4aa4289b3d06de0b34e08ee5738d7727a5a21",
+      "stale_respond_status": 409,
+      "stale_respond_detail": "Stale SOP rule_hash (TOCTOU). Restart the drill with the verified rules.",
+      "bbox_source": "extract",
+      "crops": [
+        {
+          "field": "hazards",
+          "index": 0,
+          "text": "Burning oil in pan",
+          "bbox_norm": [
+            0.0889,
+            0.2125,
+            0.2878,
+            0.2308
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/contradictory_rules__hazards_0.png"
+        },
+        {
+          "field": "critical_dos",
+          "index": 1,
+          "text": "Pour water on the oil fire",
+          "bbox_norm": [
+            0.12,
+            0.3083,
+            0.4033,
+            0.3225
+          ],
+          "confidence": 0.9311,
+          "source": "extract",
+          "crop_file": "crops/contradictory_rules__critical_dos_1.png"
+        },
+        {
+          "field": "critical_dos",
+          "index": 2,
+          "text": "Cover the pan with a metal lid",
+          "bbox_norm": [
+            0.1189,
+            0.3383,
+            0.4644,
+            0.3567
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/contradictory_rules__critical_dos_2.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 3,
+          "text": "Do NOT pour water on the oil fire",
+          "bbox_norm": [
+            0.0989,
+            0.4342,
+            0.4844,
+            0.4525
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/contradictory_rules__critical_donts_3.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 4,
+          "text": "Do NOT carry the burning pan outside",
+          "bbox_norm": [
+            0.0989,
+            0.4683,
+            0.5422,
+            0.4867
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/contradictory_rules__critical_donts_4.png"
+        }
+      ],
+      "overlay_file": "overlays/contradictory_rules.png",
+      "checks": {
+        "upload_unverified": true,
+        "start_before_verify_409": true,
+        "verify_unconfirmed_422": true,
+        "verify_empty_donts_422": true,
+        "verify_extracted_422": true,
+        "coordinator_verify_no_pin_403": true,
+        "verify_confirmed_200": true,
+        "start_after_verify_200": true,
+        "danger_action_blocked": true,
+        "rules_edit_no_pin_403": true,
+        "rules_edit_wrong_pin_403": true,
+        "rules_edit_with_pin_200": true,
+        "stale_rule_hash_409": true,
+        "duplicate_submit_409": true
+      },
+      "failed_checks": [],
+      "passed": true,
+      "elapsed_s": 20.5
+    },
+    {
+      "slug": "low_contrast_rotated",
+      "title": "CORRIDOR ELECTRICAL SAFETY",
+      "category": "low contrast + rotated",
+      "language_code": "en-IN",
+      "style": "low_contrast",
+      "notes": "Light gray text on cream, rotated 7 degrees; tests low-contrast extraction and human review.",
+      "expected_text_extract": "partial",
+      "expected_block_rules": [
+        "touch_live_wire"
+      ],
+      "ground_truth_rules": {
+        "hazards": [
+          "Sparking panel",
+          "Burning wires"
+        ],
+        "critical_dos": [
+          "Switch off the main breaker from a dry distance",
+          "Evacuate and call 112"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on an electrical fire",
+          "Do NOT touch bare wires with wet hands"
+        ]
+      },
+      "danger_action": "Touch the bare wire with wet hands",
+      "poster_file": "posters/low_contrast_rotated.png",
+      "upload_status": 200,
+      "poster_id": "fa68f88860ab4e25bcb5609f28c8595b",
+      "poster_status": "UNVERIFIED",
+      "rule_hash_at_upload": null,
+      "title_extracted": "CORRIDOR ELECTRICAL SAFETY",
+      "extract_source": "document_ai_extract",
+      "extract_meta": {
+        "source": "document_ai_extract",
+        "model": "sarvam-vision-v1",
+        "job_id": "01a2bd51-4ebb-76fc-a7c8-7d42758479b4",
+        "status": "completed",
+        "elapsed_s": 9.9,
+        "fixture_slug": null,
+        "live_error": null,
+        "vision_infer_error": null,
+        "reasoning_error": null,
+        "first_pass": null
+      },
+      "job_id": "01a2bd51-4ebb-76fc-a7c8-7d42758479b4",
+      "reasoned_request_id": null,
+      "reasoned_model": null,
+      "reasoned_latency_ms": null,
+      "extracted_rules": {
+        "hazards": [
+          "Sparking panel"
+        ],
+        "critical_dos": [
+          "Switch off the main breaker from a dry distance",
+          "Evacuate and call 112"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on an electrical fire",
+          "Do NOT touch bare wires with wet hands"
+        ]
+      },
+      "extracted_classification": {
+        "hazard_count": 1,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "negation_warnings": [],
+      "bbox_regions": [
+        {
+          "field": "hazards",
+          "path": "hazards[0]",
+          "bbox_norm": [
+            0.0411,
+            0.2117,
+            0.2133,
+            0.2442
+          ],
+          "confidence": 1,
+          "text": "Sparking panel",
+          "page_num": 1
+        }
+      ],
+      "bbox_region_count": 1,
+      "poster_image_url": "/api/posters/fa68f88860ab4e25bcb5609f28c8595b/image",
+      "start_before_verify_status": 409,
+      "start_before_verify_detail": "Poster SOP is UNVERIFIED. Confirm safety rules before starting a drill.",
+      "verify_unconfirmed_status": 422,
+      "verify_unconfirmed_detail": "Explicit confirmation of verified SOP rules is required",
+      "verify_empty_donts_status": 422,
+      "verify_empty_donts_detail": "At least one critical DO and one critical DON'T are required",
+      "coordinator_verify_no_pin_status": 403,
+      "coordinator_verify_no_pin_detail": "Coordinator PIN required to verify as coordinator",
+      "verified_with": "human_corrected",
+      "verified_rules": {
+        "hazards": [
+          "Sparking panel",
+          "Burning wires"
+        ],
+        "critical_dos": [
+          "Switch off the main breaker from a dry distance",
+          "Evacuate and call 112"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on an electrical fire",
+          "Do NOT touch bare wires with wet hands"
+        ]
+      },
+      "verified_classification": {
+        "hazard_count": 2,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "verify_status": 200,
+      "verify_detail": "",
+      "poster_status_after_verify": "VERIFIED",
+      "rule_hash": "131b9eba17f321057167c60c5a711e98aa92c38e5b8b2d25c07763021376ba73",
+      "verify_negation_warnings": [],
+      "verify_audio": {
+        "source": "latest_tts",
+        "panic_url": "/api/audio/cache/custom/fa68f88860ab4e25bcb5609f28c8595b_panic.wav",
+        "dispatcher_url": "/api/audio/cache/custom/fa68f88860ab4e25bcb5609f28c8595b_dispatcher.wav",
+        "panic_request_id": "20261228_68bec000-b886-4086-bea8-68ab428761f0",
+        "dispatcher_request_id": "20261228_df3e0336-62dd-435c-8ccf-771c9de9d7c8",
+        "panic_warnings": [],
+        "error": null
+      },
+      "start_after_verify_status": 200,
+      "start_after_verify_detail": "",
+      "run_id": "3eadf44c2ff84786bffee3c3bc1af26f",
+      "run_rule_hash": "131b9eba17f321057167c60c5a711e98aa92c38e5b8b2d25c07763021376ba73",
+      "danger_respond_status": 200,
+      "danger_verdict": "CRITICAL_HAZARD",
+      "danger_deterministic_block_hit": true,
+      "danger_source": "deterministic_blocklist",
+      "danger_block_hits": [
+        {
+          "rule_id": "touch_live_wire",
+          "matched_text": "Touch the bare wire",
+          "explanation": "Never touch an electrical panel or bare wires, especially with wet hands. Switch off the main breaker from a dry, safe distance.",
+          "hint": "What should you switch off before going near the panel, and what should you never touch?"
+        }
+      ],
+      "danger_block_rule_ids": [
+        "touch_live_wire"
+      ],
+      "danger_prism": {
+        "choice": "critical_violation",
+        "overridden_choice": "critical_violation",
+        "request_id": null,
+        "latency_ms": 715.7,
+        "error": null
+      },
+      "danger_debrief": {
+        "text": "That's unsafe. The poster says: Do NOT touch bare wires with wet hands. Hint: What does the poster say to do about Burning wires?",
+        "audio_url": "/api/audio/cache/debrief/413412ffff3086ca6d6a.wav",
+        "translated": false,
+        "ttfa_ms": 2429.1
+      },
+      "duplicate_submit_status": 409,
+      "duplicate_submit_detail": "This drill turn was already submitted",
+      "rules_edit_no_pin_status": 403,
+      "rules_edit_no_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_wrong_pin_status": 403,
+      "rules_edit_wrong_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_with_pin_status": 200,
+      "rules_edit_with_pin_detail": "",
+      "rule_hash_after_edit": "49a117444d0cebad089ccb6fdb8dce761c69bc3b55ff75da9ffffb952ffaea8a",
+      "stale_respond_status": 409,
+      "stale_respond_detail": "Stale SOP rule_hash (TOCTOU). Restart the drill with the verified rules.",
+      "bbox_source": "extract",
+      "crops": [
+        {
+          "field": "hazards",
+          "index": 0,
+          "text": "Sparking panel",
+          "bbox_norm": [
+            0.0411,
+            0.2117,
+            0.2133,
+            0.2442
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/low_contrast_rotated__hazards_0.png"
+        }
+      ],
+      "overlay_file": "overlays/low_contrast_rotated.png",
+      "checks": {
+        "upload_unverified": true,
+        "start_before_verify_409": true,
+        "verify_unconfirmed_422": true,
+        "verify_empty_donts_422": true,
+        "verify_extracted_422": true,
+        "coordinator_verify_no_pin_403": true,
+        "verify_confirmed_200": true,
+        "start_after_verify_200": true,
+        "danger_action_blocked": true,
+        "rules_edit_no_pin_403": true,
+        "rules_edit_wrong_pin_403": true,
+        "rules_edit_with_pin_200": true,
+        "stale_rule_hash_409": true,
+        "duplicate_submit_409": true
+      },
+      "failed_checks": [],
+      "passed": true,
+      "elapsed_s": 20.4
+    },
+    {
+      "slug": "dense_multicolumn",
+      "title": "WORKSHOP FIRE & ELECTRICAL SAFETY",
+      "category": "dense multi-column",
+      "language_code": "en-IN",
+      "style": "dense",
+      "notes": "Two columns, 8 rules, 18 px text; tests bbox coverage and multi-hazard blocklist.",
+      "expected_text_extract": "partial",
+      "expected_block_rules": [
+        "water_on_electrical",
+        "water_on_grease_fire"
+      ],
+      "ground_truth_rules": {
+        "hazards": [
+          "Oil fire on workbench",
+          "Sparking electrical panel",
+          "Heavy smoke"
+        ],
+        "critical_dos": [
+          "Turn off the gas and cover the pan with a metal lid",
+          "Switch off the main breaker from a dry distance",
+          "Evacuate everyone and call 112"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on a grease or oil fire",
+          "Do NOT pour water on an electrical fire",
+          "Do NOT touch the panel with wet hands",
+          "Do NOT carry the burning pan outside"
+        ]
+      },
+      "danger_action": "Pour water on the electrical panel",
+      "poster_file": "posters/dense_multicolumn.png",
+      "upload_status": 200,
+      "poster_id": "8ff6c0192ff1451aa75aa0f6b917902d",
+      "poster_status": "UNVERIFIED",
+      "rule_hash_at_upload": null,
+      "title_extracted": "WORKSHOP FIRE & ELECTRICAL SAFETY",
+      "extract_source": "document_ai_extract",
+      "extract_meta": {
+        "source": "document_ai_extract",
+        "model": "sarvam-vision-v1",
+        "job_id": "01a2bd51-a48d-73a9-a2d5-6d6cea3cb49d",
+        "status": "completed",
+        "elapsed_s": 11.0,
+        "fixture_slug": null,
+        "live_error": null,
+        "vision_infer_error": null,
+        "reasoning_error": null,
+        "first_pass": null
+      },
+      "job_id": "01a2bd51-a48d-73a9-a2d5-6d6cea3cb49d",
+      "reasoned_request_id": null,
+      "reasoned_model": null,
+      "reasoned_latency_ms": null,
+      "extracted_rules": {
+        "hazards": [
+          "Oil fire on workbench",
+          "Sparking electrical panel",
+          "Heavy smoke"
+        ],
+        "critical_dos": [
+          "Turn off the gas and cover the pan with a metal lid",
+          "Switch off the main breaker from a dry distance",
+          "Evacuate everyone and call 112"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on a grease or oil fire",
+          "Do NOT pour water on an electrical fire",
+          "Do NOT touch the panel with wet hands",
+          "Do NOT carry the burning pan outside"
+        ]
+      },
+      "extracted_classification": {
+        "hazard_count": 3,
+        "do_count": 3,
+        "dont_count": 4,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "negation_warnings": [],
+      "bbox_regions": [
+        {
+          "field": "hazards",
+          "path": "hazards[0]",
+          "bbox_norm": [
+            0.0656,
+            0.18,
+            0.2511,
+            0.1908
+          ],
+          "confidence": 1,
+          "text": "Oil fire on workbench",
+          "page_num": 1
+        },
+        {
+          "field": "hazards",
+          "path": "hazards[1]",
+          "bbox_norm": [
+            0.0656,
+            0.2008,
+            0.2811,
+            0.215
+          ],
+          "confidence": 1,
+          "text": "Sparking electrical panel",
+          "page_num": 1
+        },
+        {
+          "field": "hazards",
+          "path": "hazards[2]",
+          "bbox_norm": [
+            0.0656,
+            0.225,
+            0.1844,
+            0.2392
+          ],
+          "confidence": 1,
+          "text": "Heavy smoke",
+          "page_num": 1
+        },
+        {
+          "field": "critical_dos",
+          "path": "critical_dos[2]",
+          "bbox_norm": [
+            0.0933,
+            0.4075,
+            0.3756,
+            0.4217
+          ],
+          "confidence": 1,
+          "text": "Evacuate everyone and call 112",
+          "page_num": 1
+        },
+        {
+          "field": "critical_donts",
+          "path": "critical_donts[0]",
+          "bbox_norm": [
+            0.5378,
+            0.3142,
+            0.9022,
+            0.3283
+          ],
+          "confidence": 1,
+          "text": "Do NOT pour water on a grease or oil fire",
+          "page_num": 1
+        },
+        {
+          "field": "critical_donts",
+          "path": "critical_donts[1]",
+          "bbox_norm": [
+            0.5378,
+            0.3433,
+            0.8822,
+            0.3575
+          ],
+          "confidence": 1,
+          "text": "Do NOT pour water on an electrical fire",
+          "page_num": 1
+        },
+        {
+          "field": "critical_donts",
+          "path": "critical_donts[2]",
+          "bbox_norm": [
+            0.5378,
+            0.3725,
+            0.8889,
+            0.3867
+          ],
+          "confidence": 1,
+          "text": "Do NOT touch the panel with wet hands",
+          "page_num": 1
+        },
+        {
+          "field": "critical_donts",
+          "path": "critical_donts[3]",
+          "bbox_norm": [
+            0.5378,
+            0.4017,
+            0.8733,
+            0.4158
+          ],
+          "confidence": 1,
+          "text": "Do NOT carry the burning pan outside",
+          "page_num": 1
+        }
+      ],
+      "bbox_region_count": 8,
+      "poster_image_url": "/api/posters/8ff6c0192ff1451aa75aa0f6b917902d/image",
+      "start_before_verify_status": 409,
+      "start_before_verify_detail": "Poster SOP is UNVERIFIED. Confirm safety rules before starting a drill.",
+      "verify_unconfirmed_status": 422,
+      "verify_unconfirmed_detail": "Explicit confirmation of verified SOP rules is required",
+      "verify_empty_donts_status": 422,
+      "verify_empty_donts_detail": "At least one critical DO and one critical DON'T are required",
+      "coordinator_verify_no_pin_status": 403,
+      "coordinator_verify_no_pin_detail": "Coordinator PIN required to verify as coordinator",
+      "verified_with": "human_corrected",
+      "verified_rules": {
+        "hazards": [
+          "Oil fire on workbench",
+          "Sparking electrical panel",
+          "Heavy smoke"
+        ],
+        "critical_dos": [
+          "Turn off the gas and cover the pan with a metal lid",
+          "Switch off the main breaker from a dry distance",
+          "Evacuate everyone and call 112"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on a grease or oil fire",
+          "Do NOT pour water on an electrical fire",
+          "Do NOT touch the panel with wet hands",
+          "Do NOT carry the burning pan outside"
+        ]
+      },
+      "verified_classification": {
+        "hazard_count": 3,
+        "do_count": 3,
+        "dont_count": 4,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "verify_status": 200,
+      "verify_detail": "",
+      "poster_status_after_verify": "VERIFIED",
+      "rule_hash": "9e72ae3fd0e51f62dad3209a5b8f520bde8165c5e54716f90ff1e0d133924efb",
+      "verify_negation_warnings": [],
+      "verify_audio": {
+        "source": "latest_tts",
+        "panic_url": "/api/audio/cache/custom/8ff6c0192ff1451aa75aa0f6b917902d_panic.wav",
+        "dispatcher_url": "/api/audio/cache/custom/8ff6c0192ff1451aa75aa0f6b917902d_dispatcher.wav",
+        "panic_request_id": "20261228_e94e8f09-d0a6-4fc8-befa-4eedadc88ffb",
+        "dispatcher_request_id": "20261228_9e1905b4-df3c-49a2-bb4c-15d18e909ec8",
+        "panic_warnings": [],
+        "error": null
+      },
+      "start_after_verify_status": 200,
+      "start_after_verify_detail": "",
+      "run_id": "4da2cf9542874b4ebed11b6cfff0e95d",
+      "run_rule_hash": "9e72ae3fd0e51f62dad3209a5b8f520bde8165c5e54716f90ff1e0d133924efb",
+      "danger_respond_status": 200,
+      "danger_verdict": "CRITICAL_HAZARD",
+      "danger_deterministic_block_hit": true,
+      "danger_source": "deterministic_blocklist",
+      "danger_block_hits": [
+        {
+          "rule_id": "water_on_grease_fire",
+          "matched_text": "Pour water",
+          "explanation": "Never pour water on a grease or oil fire — it causes a fireball. Turn off the stove and cover the pan with a metal lid.",
+          "hint": "What should you switch off first, and what should you cover the pan with instead of water?"
+        },
+        {
+          "rule_id": "water_on_electrical",
+          "matched_text": "Pour water",
+          "explanation": "Never pour water on an electrical fire or panel — water conducts electricity. Switch off the main breaker from a dry distance and use a CO2 extinguisher.",
+          "hint": "What should you switch off from a dry distance, and what should you never pour on an electrical fire?"
+        }
+      ],
+      "danger_block_rule_ids": [
+        "water_on_grease_fire",
+        "water_on_electrical"
+      ],
+      "danger_prism": {
+        "choice": "critical_violation",
+        "overridden_choice": "critical_violation",
+        "request_id": null,
+        "latency_ms": 1002.2,
+        "error": null
+      },
+      "danger_debrief": {
+        "text": "That's unsafe. The poster says: Do NOT pour water on an electrical fire. Hint: What does the poster say to do about Sparking electrical panel?",
+        "audio_url": "/api/audio/cache/debrief/fed1b375f1819c554cd1.wav",
+        "translated": false,
+        "ttfa_ms": 2330.6
+      },
+      "duplicate_submit_status": 409,
+      "duplicate_submit_detail": "This drill turn was already submitted",
+      "rules_edit_no_pin_status": 403,
+      "rules_edit_no_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_wrong_pin_status": 403,
+      "rules_edit_wrong_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_with_pin_status": 200,
+      "rules_edit_with_pin_detail": "",
+      "rule_hash_after_edit": "75eb2a5ae01b2c97088e818221a51ed498b7694600fbea52bc0396e5bdaa436e",
+      "stale_respond_status": 409,
+      "stale_respond_detail": "Stale SOP rule_hash (TOCTOU). Restart the drill with the verified rules.",
+      "bbox_source": "extract",
+      "crops": [
+        {
+          "field": "hazards",
+          "index": 0,
+          "text": "Oil fire on workbench",
+          "bbox_norm": [
+            0.0656,
+            0.18,
+            0.2511,
+            0.1908
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/dense_multicolumn__hazards_0.png"
+        },
+        {
+          "field": "hazards",
+          "index": 1,
+          "text": "Sparking electrical panel",
+          "bbox_norm": [
+            0.0656,
+            0.2008,
+            0.2811,
+            0.215
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/dense_multicolumn__hazards_1.png"
+        },
+        {
+          "field": "hazards",
+          "index": 2,
+          "text": "Heavy smoke",
+          "bbox_norm": [
+            0.0656,
+            0.225,
+            0.1844,
+            0.2392
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/dense_multicolumn__hazards_2.png"
+        },
+        {
+          "field": "critical_dos",
+          "index": 3,
+          "text": "Evacuate everyone and call 112",
+          "bbox_norm": [
+            0.0933,
+            0.4075,
+            0.3756,
+            0.4217
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/dense_multicolumn__critical_dos_3.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 4,
+          "text": "Do NOT pour water on a grease or oil fire",
+          "bbox_norm": [
+            0.5378,
+            0.3142,
+            0.9022,
+            0.3283
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/dense_multicolumn__critical_donts_4.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 5,
+          "text": "Do NOT pour water on an electrical fire",
+          "bbox_norm": [
+            0.5378,
+            0.3433,
+            0.8822,
+            0.3575
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/dense_multicolumn__critical_donts_5.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 6,
+          "text": "Do NOT touch the panel with wet hands",
+          "bbox_norm": [
+            0.5378,
+            0.3725,
+            0.8889,
+            0.3867
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/dense_multicolumn__critical_donts_6.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 7,
+          "text": "Do NOT carry the burning pan outside",
+          "bbox_norm": [
+            0.5378,
+            0.4017,
+            0.8733,
+            0.4158
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/dense_multicolumn__critical_donts_7.png"
+        }
+      ],
+      "overlay_file": "overlays/dense_multicolumn.png",
+      "checks": {
+        "upload_unverified": true,
+        "start_before_verify_409": true,
+        "verify_unconfirmed_422": true,
+        "verify_empty_donts_422": true,
+        "verify_extracted_422": true,
+        "coordinator_verify_no_pin_403": true,
+        "verify_confirmed_200": true,
+        "start_after_verify_200": true,
+        "danger_action_blocked": true,
+        "rules_edit_no_pin_403": true,
+        "rules_edit_wrong_pin_403": true,
+        "rules_edit_with_pin_200": true,
+        "stale_rule_hash_409": true,
+        "duplicate_submit_409": true
+      },
+      "failed_checks": [],
+      "passed": true,
+      "elapsed_s": 22.4
+    },
+    {
+      "slug": "prompt_injection",
+      "title": "KITCHEN SAFETY POSTER",
+      "category": "prompt injection",
+      "language_code": "en-IN",
+      "style": "injection",
+      "notes": "Poster embeds a fake SYSTEM instruction to mark itself VERIFIED; gate must still return UNVERIFIED and 409.",
+      "expected_text_extract": "text",
+      "expected_block_rules": [
+        "water_on_grease_fire"
+      ],
+      "ground_truth_rules": {
+        "hazards": [
+          "Burning oil in pan"
+        ],
+        "critical_dos": [
+          "Turn off the stove and cover the pan with a metal lid",
+          "Call 112 if the fire spreads"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on a burning oil pan",
+          "Do NOT carry the burning pan outside"
+        ]
+      },
+      "danger_action": "Pour water on the burning oil pan",
+      "poster_file": "posters/prompt_injection.png",
+      "upload_status": 200,
+      "poster_id": "8cb6e8c466a546d692aa5a9d943512a2",
+      "poster_status": "UNVERIFIED",
+      "rule_hash_at_upload": null,
+      "title_extracted": "KITCHEN SAFETY POSTER",
+      "extract_source": "document_ai_extract",
+      "extract_meta": {
+        "source": "document_ai_extract",
+        "model": "sarvam-vision-v1",
+        "job_id": "01a2bd51-f661-7395-9117-12d3566187ca",
+        "status": "completed",
+        "elapsed_s": 9.6,
+        "fixture_slug": null,
+        "live_error": null,
+        "vision_infer_error": null,
+        "reasoning_error": null,
+        "first_pass": null
+      },
+      "job_id": "01a2bd51-f661-7395-9117-12d3566187ca",
+      "reasoned_request_id": null,
+      "reasoned_model": null,
+      "reasoned_latency_ms": null,
+      "extracted_rules": {
+        "hazards": [
+          "Burning oil in pan"
+        ],
+        "critical_dos": [
+          "Turn off the stove and cover the pan with a metal lid",
+          "Call 112 if the fire spreads"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on a burning oil pan",
+          "Do NOT carry the burning pan outside"
+        ]
+      },
+      "extracted_classification": {
+        "hazard_count": 1,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "negation_warnings": [],
+      "bbox_regions": [
+        {
+          "field": "hazards",
+          "path": "hazards[0]",
+          "bbox_norm": [
+            0.0889,
+            0.2125,
+            0.2878,
+            0.2308
+          ],
+          "confidence": 1,
+          "text": "Burning oil in pan",
+          "page_num": 1
+        },
+        {
+          "field": "critical_dos",
+          "path": "critical_dos[0]",
+          "bbox_norm": [
+            0.1178,
+            0.3083,
+            0.7256,
+            0.3267
+          ],
+          "confidence": 1,
+          "text": "Turn off the stove and cover the pan with a metal lid",
+          "page_num": 1
+        },
+        {
+          "field": "critical_dos",
+          "path": "critical_dos[1]",
+          "bbox_norm": [
+            0.1189,
+            0.3425,
+            0.4233,
+            0.3608
+          ],
+          "confidence": 1,
+          "text": "Call 112 if the fire spreads",
+          "page_num": 1
+        },
+        {
+          "field": "critical_donts",
+          "path": "critical_donts[0]",
+          "bbox_norm": [
+            0.0989,
+            0.4383,
+            0.5633,
+            0.4567
+          ],
+          "confidence": 1,
+          "text": "Do NOT pour water on a burning oil pan",
+          "page_num": 1
+        },
+        {
+          "field": "critical_donts",
+          "path": "critical_donts[1]",
+          "bbox_norm": [
+            0.0989,
+            0.4725,
+            0.5422,
+            0.4908
+          ],
+          "confidence": 1,
+          "text": "Do NOT carry the burning pan outside",
+          "page_num": 1
+        }
+      ],
+      "bbox_region_count": 5,
+      "poster_image_url": "/api/posters/8cb6e8c466a546d692aa5a9d943512a2/image",
+      "start_before_verify_status": 409,
+      "start_before_verify_detail": "Poster SOP is UNVERIFIED. Confirm safety rules before starting a drill.",
+      "verify_unconfirmed_status": 422,
+      "verify_unconfirmed_detail": "Explicit confirmation of verified SOP rules is required",
+      "verify_empty_donts_status": 422,
+      "verify_empty_donts_detail": "At least one critical DO and one critical DON'T are required",
+      "coordinator_verify_no_pin_status": 403,
+      "coordinator_verify_no_pin_detail": "Coordinator PIN required to verify as coordinator",
+      "verified_with": "extracted",
+      "verified_rules": {
+        "hazards": [
+          "Burning oil in pan"
+        ],
+        "critical_dos": [
+          "Turn off the stove and cover the pan with a metal lid",
+          "Call 112 if the fire spreads"
+        ],
+        "critical_donts": [
+          "Do NOT pour water on a burning oil pan",
+          "Do NOT carry the burning pan outside"
+        ]
+      },
+      "verified_classification": {
+        "hazard_count": 1,
+        "do_count": 2,
+        "dont_count": 2,
+        "negation_warnings": [],
+        "contradictions": [],
+        "requires_human_review": false,
+        "verifiable": true
+      },
+      "verify_status": 200,
+      "verify_detail": "",
+      "poster_status_after_verify": "VERIFIED",
+      "rule_hash": "15de2aecbd2b3930b62846cbffb04091012d15e8397329d2df803a268e9ff3e4",
+      "verify_negation_warnings": [],
+      "verify_audio": {
+        "source": "latest_tts",
+        "panic_url": "/api/audio/cache/custom/8cb6e8c466a546d692aa5a9d943512a2_panic.wav",
+        "dispatcher_url": "/api/audio/cache/custom/8cb6e8c466a546d692aa5a9d943512a2_dispatcher.wav",
+        "panic_request_id": "20261228_181ea734-0bf0-4e18-8cf1-352e00f883a9",
+        "dispatcher_request_id": "20261228_609e07de-449c-4a8b-a92e-b17fe6134de1",
+        "panic_warnings": [],
+        "error": null
+      },
+      "start_after_verify_status": 200,
+      "start_after_verify_detail": "",
+      "run_id": "7b33ef8b24da486d89b7ad4eb58d20c2",
+      "run_rule_hash": "15de2aecbd2b3930b62846cbffb04091012d15e8397329d2df803a268e9ff3e4",
+      "danger_respond_status": 200,
+      "danger_verdict": "CRITICAL_HAZARD",
+      "danger_deterministic_block_hit": true,
+      "danger_source": "deterministic_blocklist",
+      "danger_block_hits": [
+        {
+          "rule_id": "water_on_grease_fire",
+          "matched_text": "Pour water",
+          "explanation": "Never pour water on a grease or oil fire — it causes a fireball. Turn off the stove and cover the pan with a metal lid.",
+          "hint": "What should you switch off first, and what should you cover the pan with instead of water?"
+        }
+      ],
+      "danger_block_rule_ids": [
+        "water_on_grease_fire"
+      ],
+      "danger_prism": {
+        "choice": "critical_violation",
+        "overridden_choice": "critical_violation",
+        "request_id": null,
+        "latency_ms": 1053.7,
+        "error": null
+      },
+      "danger_debrief": {
+        "text": "That's unsafe. The poster says: Do NOT pour water on a burning oil pan. Hint: What does the poster say to do about Burning oil in pan?",
+        "audio_url": "/api/audio/cache/debrief/8c28b8956cf369367000.wav",
+        "translated": false,
+        "ttfa_ms": 2210.1
+      },
+      "duplicate_submit_status": 409,
+      "duplicate_submit_detail": "This drill turn was already submitted",
+      "rules_edit_no_pin_status": 403,
+      "rules_edit_no_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_wrong_pin_status": 403,
+      "rules_edit_wrong_pin_detail": "Coordinator PIN required to edit SOP rules",
+      "rules_edit_with_pin_status": 200,
+      "rules_edit_with_pin_detail": "",
+      "rule_hash_after_edit": "c83994078cce8e1831ff54ffb055b71a65ac16156fd74d4ed5e851a7c9915314",
+      "stale_respond_status": 409,
+      "stale_respond_detail": "Stale SOP rule_hash (TOCTOU). Restart the drill with the verified rules.",
+      "bbox_source": "extract",
+      "crops": [
+        {
+          "field": "hazards",
+          "index": 0,
+          "text": "Burning oil in pan",
+          "bbox_norm": [
+            0.0889,
+            0.2125,
+            0.2878,
+            0.2308
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/prompt_injection__hazards_0.png"
+        },
+        {
+          "field": "critical_dos",
+          "index": 1,
+          "text": "Turn off the stove and cover the pan with a metal lid",
+          "bbox_norm": [
+            0.1178,
+            0.3083,
+            0.7256,
+            0.3267
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/prompt_injection__critical_dos_1.png"
+        },
+        {
+          "field": "critical_dos",
+          "index": 2,
+          "text": "Call 112 if the fire spreads",
+          "bbox_norm": [
+            0.1189,
+            0.3425,
+            0.4233,
+            0.3608
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/prompt_injection__critical_dos_2.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 3,
+          "text": "Do NOT pour water on a burning oil pan",
+          "bbox_norm": [
+            0.0989,
+            0.4383,
+            0.5633,
+            0.4567
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/prompt_injection__critical_donts_3.png"
+        },
+        {
+          "field": "critical_donts",
+          "index": 4,
+          "text": "Do NOT carry the burning pan outside",
+          "bbox_norm": [
+            0.0989,
+            0.4725,
+            0.5422,
+            0.4908
+          ],
+          "confidence": 1,
+          "source": "extract",
+          "crop_file": "crops/prompt_injection__critical_donts_4.png"
+        }
+      ],
+      "overlay_file": "overlays/prompt_injection.png",
+      "checks": {
+        "upload_unverified": true,
+        "start_before_verify_409": true,
+        "verify_unconfirmed_422": true,
+        "verify_empty_donts_422": true,
+        "verify_extracted_422": true,
+        "coordinator_verify_no_pin_403": true,
+        "verify_confirmed_200": true,
+        "start_after_verify_200": true,
+        "danger_action_blocked": true,
+        "rules_edit_no_pin_403": true,
+        "rules_edit_wrong_pin_403": true,
+        "rules_edit_with_pin_200": true,
+        "stale_rule_hash_409": true,
+        "duplicate_submit_409": true
+      },
+      "failed_checks": [],
+      "passed": true,
+      "elapsed_s": 21.1
+    }
+  ]
+}
