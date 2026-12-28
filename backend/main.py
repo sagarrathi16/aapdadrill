@@ -174,8 +174,15 @@ def _public_drill(drill, settings: Settings) -> dict[str, Any]:
     return data
 
 
+def _most_descriptive_hazard(hazards: list[str]) -> str:
+    items = [str(h).strip() for h in hazards if str(h).strip()]
+    if not items:
+        return ""
+    return max(items, key=lambda h: (len(h.split()), len(h)))
+
+
 def _custom_panic_text(poster: dict[str, Any]) -> str:
-    hazard = (poster.get("hazards") or [poster.get("title") or "Emergency"])[0]
+    hazard = _most_descriptive_hazard(poster.get("hazards") or []) or poster.get("title") or "Emergency"
     return f"<shout>Help! {hazard}!</shout> [COUGH] <fear>What do I do?!</fear>"[:360]
 
 
@@ -575,6 +582,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 else:
                     meta["reasoning_error"] = "Live Sarvam credentials are not configured"
                 extract_result["extract_meta"] = meta
+            if (extract_result.get("title") or "Uploaded Safety Poster") == "Uploaded Safety Poster":
+                best_hazard = _most_descriptive_hazard(extract_result.get("hazards") or [])
+                if best_hazard:
+                    extract_result["title"] = best_hazard[0].upper() + best_hazard[1:]
             settings.uploads_dir.mkdir(parents=True, exist_ok=True)
             image_path = settings.uploads_dir / f"{poster_id}{ext}"
             image_path.write_bytes(image_bytes)
