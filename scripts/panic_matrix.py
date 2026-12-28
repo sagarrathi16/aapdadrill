@@ -812,8 +812,8 @@ def render_markdown(results: dict[str, Any]) -> str:
     )
     lines.append(
         f"- **Odia Dictate:** Dictate rejected `od-IN` with HTTP 400; the matrix runner used `or-IN` for "
-        f"{od_alias_count} Odia clips (all succeeded). The repo's `backend/sarvam_dictate.py` still passes "
-        "`od-IN` unchanged."
+        f"{od_alias_count} Odia clips (all succeeded). The app now maps `od-IN` -> `or-IN` in "
+        "`backend/sarvam_dictate.py` (shipped after this matrix run)."
     )
     lines.append("")
     lines.append("## Per-clip TTS telemetry (takes)")
@@ -1003,8 +1003,7 @@ def render_markdown(results: dict[str, Any]) -> str:
     lines.append(
         "- **Odia Dictate code mismatch.** Dictate returns HTTP 400 for `od-IN` and lists `or-IN` as "
         "the supported Odia code. The matrix runner maps `od-IN` -> `or-IN` so Odia gets a WER row; "
-        "the repo's `backend/sarvam_dictate.py` currently passes `od-IN` unchanged, so the app's live "
-        "Dictate path for Odia will 400 until that mapping is added."
+        "the app now maps `od-IN` -> `or-IN` in `backend/sarvam_dictate.py` (shipped after this matrix run)."
     )
     lines.append(
         "- **Latency is per successful attempt.** `latency_ms` is the successful request's latency; "

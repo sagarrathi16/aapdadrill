@@ -2,7 +2,7 @@
 
 **Track 09: Beta Testers** · Sarvam Year-End Hackathon 2026  
 **Public model label:** **"Sarvam's latest TTS model"** · Flash baseline: **Bulbul v4 Flash**  
-**NDA:** No confidential preview model string or preview docs host appears in this file. Every identifier below is an unmodified `request_id` or Extract `job_id` copied from `BETA_FEEDBACK.md`, `docs/spike-results.md`, `docs/BETA_SHIELD.md`, `docs/VISUAL_CONTRAST.md`, `docs/ADVERSARIAL_POSTERS.md`, or `data/fixtures/*.json`.
+**NDA:** No confidential preview model string or preview docs host appears in this file. Every identifier below is an unmodified `request_id` or Extract `job_id` copied from `BETA_FEEDBACK.md`, `docs/spike-results.md`, `docs/PANIC_MATRIX.md`, `docs/UNTAGGED_CONTROL.md`, `docs/DICTATE_BENCHMARK.md`, `docs/BETA_SHIELD.md`, `docs/VISUAL_CONTRAST.md`, `docs/ADVERSARIAL_POSTERS.md`, or `data/fixtures/*.json`.
 
 > **Scope:** Seven product tiles are checked on the leaderboard: **Sarvam 105B, Sarvam Prism, Saaras, Bulbul, Mayura / Sarvam Translate, Dictate, Document AI**. The Beta TTS model is counted under **Bulbul**, so it gets its own row below alongside **Bulbul v4 Flash**.
 
@@ -10,12 +10,12 @@
 
 | Product | Role in AapdaDrill | Exact `request_id`(s) / `job_id`(s) | Latency | Warnings | Artifact |
 |---|---|---|---|---|---|
-| **Bulbul** — Sarvam's latest TTS model (Beta TTS) | Alert-only panic clips (`<shout>`, `[COUGH]`, `<fear>`) in the 4 `suspense` languages (`hi/en/ta/bn`); 12 multi-take spike + 8 controls/cough-only clips + pre-audited fixture clips + 6 break → fix → prove shield pairs + same-line contrast fixtures | `20261226_de97a5a7-24fe-4a65-a683-746b8274337d` (en-IN take 1), `20261226_a558dd5a-781c-402d-b42c-6d4b99ad2292` (hi-IN take 1), `20261226_8d43765e-5206-4f76-aca8-4346b8a52cf5` (ta-IN take 1), `20261226_eeeb5c7a-0c08-4271-9c04-ec44ffbbfbc1` (bn-IN take 1); **+8 more takes and 8 controls in §2–3 below; 6 shield pairs in §10; same-line fixtures in §11** | `2213.8–3515.4 ms` across 12 takes; provisioning probe `1423.8 ms`; fixture panic clips `1488.5–2724.8 ms`; shield raw `1658.0–6965.8 ms` vs shielded `1942.1–9398.5 ms` | `[]` on all 12 takes and 8 controls (API does not warn about clipping); shield raw warnings `[]` except stacked-tag/SSML warnings, shielded `[]` (tags-only rejected) | [BETA_FEEDBACK.md §2–3, §10](../../BETA_FEEDBACK.md), [docs/spike-results.md](../spike-results.md), [docs/BETA_SHIELD.md](../BETA_SHIELD.md), [docs/VISUAL_CONTRAST.md](../VISUAL_CONTRAST.md), [data/fixtures/drills.json](../../data/fixtures/drills.json), [data/fixtures/audio/](../../data/fixtures/audio/) |
-| **Bulbul** — Bulbul v4 Flash | Calm coach/debrief voice, flat compare-voice baseline, regional fallback for the 7 languages without a `suspense` voice, same-line visual contrast baseline | `20261226_6bfa882c-f08d-48bd-b5c2-c9e9b4480944` (en-IN), `20261226_f57738e7-be96-4f3d-a6dd-bb11782a3a07` (hi-IN), `20261226_115f26ce-4d4d-421f-bf22-010091e975a4` (ta-IN), `20261226_734370c7-9bcc-4028-b915-1977147b61bd` (bn-IN); **+5 more rows in §4 below; same-line contrast in §11** | `712.4–1341.0 ms` (fixture synthesis, `data/fixtures/drills.json`); same-line contrast latency not logged | `[]` on all 9 rows; same-line contrast `warnings: []` | [BETA_FEEDBACK.md §3](../../BETA_FEEDBACK.md), [docs/VISUAL_CONTRAST.md](../VISUAL_CONTRAST.md), [data/fixtures/drills.json](../../data/fixtures/drills.json) |
-| **Dictate** | Panic self-correction cleanup (`POST /v2/dictate`, exact path); word-level diff between raw `transcript` and cleaned `text`; `degraded !== null` → Saaras v4 fallback | `20261226_f78db710-16bf-4c68-a8e7-25776322a6a2` (Hinglish panic), `20261226_77cb3f27-8e6e-4ebf-a754-caca18b0c38d` (English panic) | `873.6 ms` (Hinglish), `1347.7 ms` (English) — `data/fixtures/drills.json` | None reported; `degraded: null` on both | [BETA_FEEDBACK.md §4](../../BETA_FEEDBACK.md), [docs/spike-results.md](../spike-results.md), [data/fixtures/drills.json](../../data/fixtures/drills.json) |
-| **Sarvam Prism** | Classifies the cleaned action against the verified SOP (`POST /v2/systemone`, `sarvam-prism`); deterministic `critical_donts` blocklist always overrides | **pending** — spike output and live probes returned no `request_id` (null) | `130.2 ms` (safe probe), `119.9 ms` (danger probe) | None reported | [BETA_FEEDBACK.md §5](../../BETA_FEEDBACK.md), [docs/spike-results.md](../spike-results.md), [backend/sarvam_prism.py](../../backend/sarvam_prism.py), [tests/test_prism.py](../../tests/test_prism.py) |
-| **Saaras** | `saaras:v4` fallback when Dictate returns `degraded !== null` (`POST /speech-to-text`) | **pending** — no live Saaras call logged; fallback path is covered by a mocked unit test (`req-saaras` is a mock, not evidence) | **pending** | **pending** | [backend/sarvam_dictate.py](../../backend/sarvam_dictate.py), [tests/test_dictate.py](../../tests/test_dictate.py) |
-| **Mayura / Sarvam Translate** | Translates coach feedback/debrief across the 11-language allowlist (`mayura:v1`, `POST /translate`); `ur-IN` explicitly rejected | **pending** — spike output returned no `request_id` (null) | `886.0 ms` (hi-IN), `884.7 ms` (ta-IN), `1089.5 ms` (bn-IN), `287.2 ms` (ur-IN `400`) — `data/fixtures/drills.json` | None reported; `ur-IN` → `400` | [BETA_FEEDBACK.md §7](../../BETA_FEEDBACK.md), [docs/spike-results.md](../spike-results.md), [backend/sarvam_debrief.py](../../backend/sarvam_debrief.py), [backend/sop_engine.py](../../backend/sop_engine.py) |
+| **Bulbul** — Sarvam's latest TTS model (Beta TTS) | Alert-only panic clips (`<shout>`, `[COUGH]`, `<fear>`) in the 4 `suspense` languages (`hi/en/ta/bn`); 12 multi-take spike + 8 controls/cough-only clips + pre-audited fixture clips + 6 break → fix → prove shield pairs + same-line contrast fixtures + 88-clip 11-language panic matrix + 24-clip untagged control | `20261226_de97a5a7-24fe-4a65-a683-746b8274337d` (en-IN take 1), `20261226_a558dd5a-781c-402d-b42c-6d4b99ad2292` (hi-IN take 1), `20261226_8d43765e-5206-4f76-aca8-4346b8a52cf5` (ta-IN take 1), `20261226_eeeb5c7a-0c08-4271-9c04-ec44ffbbfbc1` (bn-IN take 1); **+8 more takes and 8 controls in §2–3 below; 6 shield pairs in §10; same-line fixtures in §11; 88-clip matrix index in §13; 24-clip control in §14** | `2213.8–3515.4 ms` across 12 takes; provisioning probe `1423.8 ms`; fixture panic clips `1488.5–2724.8 ms`; shield raw `1658.0–6965.8 ms` vs shielded `1942.1–9398.5 ms`; panic matrix median `2663.1 ms` (p95 `4610.4 ms`, max `5876.4 ms`); untagged control p50 `4133.5 ms`, p95 `15148.0 ms` | `[]` on all 12 takes, 8 controls, 88 matrix clips, and 24 control clips (API does not warn about clipping); shield raw warnings `[]` except stacked-tag/SSML warnings, shielded `[]` (tags-only rejected) | [BETA_FEEDBACK.md §2–3, §10–12](../../BETA_FEEDBACK.md), [docs/PANIC_MATRIX.md](../PANIC_MATRIX.md), [docs/UNTAGGED_CONTROL.md](../UNTAGGED_CONTROL.md), [docs/spike-results.md](../spike-results.md), [docs/BETA_SHIELD.md](../BETA_SHIELD.md), [docs/VISUAL_CONTRAST.md](../VISUAL_CONTRAST.md), [data/fixtures/drills.json](../../data/fixtures/drills.json), [data/fixtures/audio/](../../data/fixtures/audio/) |
+| **Bulbul** — Bulbul v4 Flash | Calm coach/debrief voice, flat compare-voice baseline, regional fallback for the 7 languages without a `suspense` voice, same-line visual contrast baseline, 44-clip panic matrix baseline, 24-clip untagged control baseline | `20261226_6bfa882c-f08d-48bd-b5c2-c9e9b4480944` (en-IN), `20261226_f57738e7-be96-4f3d-a6dd-bb11782a3a07` (hi-IN), `20261226_115f26ce-4d4d-421f-bf22-010091e975a4` (ta-IN), `20261226_734370c7-9bcc-4028-b915-1977147b61bd` (bn-IN); **+5 more rows in §4 below; same-line contrast in §11; live debrief TTS in §16; 44-clip matrix index in §13** | `712.4–1341.0 ms` (fixture synthesis, `data/fixtures/drills.json`); same-line contrast latency not logged; live debrief TTS `ttfa_ms 5039.3`; panic matrix median `1955.4 ms` (p95 `2512.1 ms`) | `[]` on all 9 rows, same-line contrast, live debrief TTS, 44 matrix clips, and 24 control clips | [BETA_FEEDBACK.md §3, §15](../../BETA_FEEDBACK.md), [docs/PANIC_MATRIX.md](../PANIC_MATRIX.md), [docs/UNTAGGED_CONTROL.md](../UNTAGGED_CONTROL.md), [docs/VISUAL_CONTRAST.md](../VISUAL_CONTRAST.md), [data/fixtures/drills.json](../../data/fixtures/drills.json) |
+| **Dictate** | Panic self-correction cleanup (`POST /v2/dictate`, exact path); word-level diff between raw `transcript` and cleaned `text`; `degraded !== null` → Saaras v4 fallback; Odia `od-IN` -> `or-IN` mapping | `20261226_f78db710-16bf-4c68-a8e7-25776322a6a2` (Hinglish panic), `20261226_77cb3f27-8e6e-4ebf-a754-caca18b0c38d` (English panic), `20261228_d3a04219-cc3e-455d-bba4-101ffaf28523` (live Odia `od-IN` -> `or-IN`); 88 matrix calls in §13; 20-utterance benchmark in §15 | `873.6 ms` (Hinglish), `1347.7 ms` (English) — `data/fixtures/drills.json`; live Odia `6404.6 ms`; benchmark p50 `7103.9 ms`, p95 `13968.7 ms` | None reported; `degraded: null` on probes, live Odia call, and 20/20 benchmark items | [BETA_FEEDBACK.md §4, §13, §15](../../BETA_FEEDBACK.md), [docs/DICTATE_BENCHMARK.md](../DICTATE_BENCHMARK.md), [docs/PANIC_MATRIX.md](../PANIC_MATRIX.md), [data/fixtures/drills.json](../../data/fixtures/drills.json) |
+| **Sarvam Prism** | Classifies the cleaned action against the verified SOP (`POST /v2/systemone`, `sarvam-prism`); deterministic `critical_donts` blocklist always overrides | `20261228_580d1da0-cb07-4b48-923b-1e42779f3f94` (live `safe_correct`, prob `0.9644`); Hour 0–4 spike probes returned `request_id: null` | `2846.2 ms` (live); `130.2 ms` (safe probe), `119.9 ms` (danger probe) | None reported | [BETA_FEEDBACK.md §5, §15](../../BETA_FEEDBACK.md), [docs/spike-results.md](../spike-results.md), [backend/sarvam_prism.py](../../backend/sarvam_prism.py), [tests/test_prism.py](../../tests/test_prism.py) |
+| **Saaras** | `saaras:v4` fallback when Dictate returns `degraded !== null` (`POST /speech-to-text`); also the raw-transcript baseline in the Dictate benchmark | `20261228_0b128c4e-1e5d-402d-81ff-c9027c0a9334` (benchmark item 1) + 19 more in §15; degraded-fallback trigger path covered by a mocked unit test (`req-saaras` is a mock, not evidence; `0/20` live `degraded` events) | p50 `5064.4 ms`, p95 `9438.7 ms`, max `11174.2 ms` (20 benchmark calls) | None reported; raw recovery `0/20` | [docs/DICTATE_BENCHMARK.md](../DICTATE_BENCHMARK.md), [backend/sarvam_dictate.py](../../backend/sarvam_dictate.py), [tests/test_dictate.py](../../tests/test_dictate.py) |
+| **Mayura / Sarvam Translate** | Translates coach feedback/debrief across the 11-language allowlist (`mayura:v1`, `POST /translate`); `ur-IN` explicitly rejected | `20261228_841b99b3-cef1-4e7f-9805-db66b3945e07` (live `hi-IN`, `3323.2 ms`); Hour 0–4 spike probes returned `request_id: null` | `3323.2 ms` (live); `886.0 ms` (hi-IN), `884.7 ms` (ta-IN), `1089.5 ms` (bn-IN), `287.2 ms` (ur-IN `400`) — `data/fixtures/drills.json` | None reported; `ur-IN` → `400` | [BETA_FEEDBACK.md §7, §15](../../BETA_FEEDBACK.md), [docs/spike-results.md](../spike-results.md), [backend/sarvam_debrief.py](../../backend/sarvam_debrief.py), [backend/sop_engine.py](../../backend/sop_engine.py) |
 | **Document AI** | `sarvam-vision-v1` Extract on uploaded safety posters (`POST /doc-ai/v1/job/extract`, poll ≥ 5 s) → structured hazards/Do's/Don'ts + `bbox_norm` regions; human verify gate before drill unlocks | `01a2b1e9-3a55-7986-a337-6e75bbccbbd9` (grease-fire poster), `01a2b1e9-3a75-769c-864d-eb225d2ab151` (choking poster), `01a2b1e9-3b7d-7b97-aef7-c3fcd1167706` (electrical-panel poster); **+10 adversarial poster job IDs in §12** — these are Extract `job_id`s | `5.4 s`, `5.4 s`, `5.8 s` elapsed (polling); adversarial suite `292.8 s` for 10 posters | None reported | [BETA_FEEDBACK.md §6](../../BETA_FEEDBACK.md), [docs/spike-results.md](../spike-results.md), [docs/ADVERSARIAL_POSTERS.md](../ADVERSARIAL_POSTERS.md), [data/fixtures/posters.json](../../data/fixtures/posters.json) |
 | **Sarvam 105B** | `sarvam-105b-conversations` secondary fallback coach for noisy/unmatched calls; poster rule reasoner when extraction is incomplete; textless poster inference. Never changes the verdict | `20261228_f492ea73-97bc-4661-94e8-ac1eeaa6a021` (Hinglish poster reasoner, §12); fallback-coach live `request_id` still **pending** | `2930.4 ms` (reasoner); coach fallback **pending** | None reported | [docs/ADVERSARIAL_POSTERS.md](../ADVERSARIAL_POSTERS.md), [backend/sarvam_coach.py](../../backend/sarvam_coach.py), [backend/sarvam_reasoner.py](../../backend/sarvam_reasoner.py), [tests/test_coach_fallback.py](../../tests/test_coach_fallback.py), [tests/test_reasoner.py](../../tests/test_reasoner.py) |
 
@@ -83,6 +83,11 @@ Source: `BETA_FEEDBACK.md` §4, `docs/spike-results.md`, `data/fixtures/drills.j
 |---|---|---|---|---|---|
 | `dictate_hinglish_panic` | 200 | `null` | `20261226_f78db710-16bf-4c68-a8e7-25776322a6a2` | 873.6 | `पानी डालो। नहीं नहीं, wait। Metal lid से ढक दो और stove बंद करो।` → `पानी डालो। Wait, metal lid से ढक दो और stove बंद करो।` |
 | `dictate_english_panic` | 200 | `null` | `20261226_77cb3f27-8e6e-4ebf-a754-caca18b0c38d` | 1347.7 | Raw and cleaned text identical (no backtrack in this clip) |
+| `dictate_odia_live` | 200 | `null` | `20261228_d3a04219-cc3e-455d-bba4-101ffaf28523` | 6404.6 | `grease-fire_od-IN_panic.wav` (6.16 s); `od-IN` -> `or-IN`; `text_len 95`; `backtrack_changed false` |
+
+**Odia code mismatch:** `od-IN` returns HTTP 400 (`20261228_c714d3b8-c247-4682-9a14-403ee4e46b51`); `or-IN` returns 200 (`20261228_e8ca7427-f7ab-422c-b04b-17d16dd997c3`); `auto` returns 200 (`20261228_b9eb5ef9-c4b7-4a5b-afee-00d7073ac6f6`). The app now maps `od-IN` -> `or-IN` in `backend/sarvam_dictate.py`.
+
+**Benchmark caveat:** single-probe recovery is not reliable; the 20-utterance benchmark (§15) measured cleaned-text recovery `8/20` (`40.0%`), raw `0/20`, Saaras `0/20`, and `0/7` for Hindi/Tamil/Bengali.
 
 **Backtrack diff rule:** computed strictly between `transcript` (raw) and `text` (cleaned), never from `corrections[]` (which logs custom vocabulary overrides). Hinglish diff: `Removed: नहीं नहीं, wait। Metal -> Added: Wait, metal`.
 
@@ -92,8 +97,9 @@ Source: `BETA_FEEDBACK.md` §5 and `docs/spike-results.md`.
 
 | Probe | Status | Choice | Probabilities | Latency ms | Request ID | Warnings |
 |---|---|---|---|---|---|---|
-| `prism_safe_action` | 200 | `partial_missing_step` | `safe_correct 0.203`, `partial_missing_step 0.782`, `critical_violation 0.015` | 130.2 | **pending** | None reported |
-| `prism_danger_action` | 200 | `critical_violation` | `safe_correct 0.015`, `partial_missing_step 0.015`, `critical_violation 0.970` | 119.9 | **pending** | None reported |
+| `prism_live_safe` | 200 | `safe_correct` | `safe_correct 0.9644` | 2846.2 | `20261228_580d1da0-cb07-4b48-923b-1e42779f3f94` | None reported |
+| `prism_safe_action` | 200 | `partial_missing_step` | `safe_correct 0.203`, `partial_missing_step 0.782`, `critical_violation 0.015` | 130.2 | **pending** (spike returned null) | None reported |
+| `prism_danger_action` | 200 | `critical_violation` | `safe_correct 0.015`, `partial_missing_step 0.015`, `critical_violation 0.970` | 119.9 | **pending** (spike returned null) | None reported |
 
 **Note:** These are the Hour 0–4 spike probes against the initial 4-step SOP. Shipped built-in drills use 2 core `critical_dos` (+ 2 `secondary_dos`); the deterministic `critical_donts` blocklist always overrides Prism for dangerous actions.
 
@@ -113,22 +119,23 @@ Source: `BETA_FEEDBACK.md` §7, `docs/spike-results.md`, `data/fixtures/drills.j
 
 | Target | Status | OK | Latency ms | Request ID |
 |---|---|---|---:|---|
-| `hi-IN` | 200 | true | 886.0 | **pending** |
-| `ta-IN` | 200 | true | 884.7 | **pending** |
-| `bn-IN` | 200 | true | 1089.5 | **pending** |
-| `ur-IN` | 400 | false | 287.2 | **pending** |
+| `hi-IN` (live) | 200 | true | 3323.2 | `20261228_841b99b3-cef1-4e7f-9805-db66b3945e07` |
+| `hi-IN` (spike) | 200 | true | 886.0 | **pending** (spike returned null) |
+| `ta-IN` (spike) | 200 | true | 884.7 | **pending** (spike returned null) |
+| `bn-IN` (spike) | 200 | true | 1089.5 | **pending** (spike returned null) |
+| `ur-IN` (spike) | 400 | false | 287.2 | **pending** (spike returned null) |
 
 `ur-IN` is explicitly rejected by the Mayura allowlist (`backend/sop_engine.py:validate_mayura_language`).
 
 ## 9. Pending request IDs — what is needed
 
-Only request IDs that exist in the repo are used above. Three products have no committed live request ID yet; 105B has a committed reasoner request ID but its fallback-coach live ID is still pending:
+Only request IDs that exist in the repo are used above. Live IDs are now captured for Prism, Mayura, debrief TTS, Odia Dictate, and Saaras (benchmark baseline); the remaining pending items are the Hour 0–4 spike probes that returned `request_id: null` and the 105B fallback-coach live ID:
 
 | Product | Current state | What is needed |
 |---|---|---|
-| **Sarvam Prism** | Spike output and live probes returned `request_id: null`; latency is logged. | Capture `request_id` from the Prism response body/header in a live probe and persist it in `beta_telemetry` / `BETA_FEEDBACK.md`. |
-| **Mayura / Sarvam Translate** | Spike output returned `request_id: null`; status and latency are logged. | Capture `request_id` from the live `/translate` response and persist it in `beta_telemetry` / `BETA_FEEDBACK.md`. |
-| **Saaras** | Only a mocked unit test (`tests/test_dictate.py`, mock ID `req-saaras` is not evidence). | Run a live Dictate probe that returns `degraded !== null` (or a direct `saaras:v4` call) and log its `request_id` + latency in `BETA_FEEDBACK.md`. |
+| **Sarvam Prism** | Live ID `20261228_580d1da0-cb07-4b48-923b-1e42779f3f94` captured (§6, §16); Hour 0–4 spike probes returned `request_id: null`. | Optional: re-run the two spike probes with request-ID capture if per-probe IDs are required. |
+| **Mayura / Sarvam Translate** | Live ID `20261228_841b99b3-cef1-4e7f-9805-db66b3945e07` captured (§8, §16); Hour 0–4 spike probes returned `request_id: null`. | Optional: re-run the spike probes with request-ID capture if per-probe IDs are required. |
+| **Saaras** | 20 live benchmark calls with request IDs in §15 (e.g. `20261228_0b128c4e-1e5d-402d-81ff-c9027c0a9334`); the degraded-fallback trigger path is covered by a mocked unit test (`req-saaras` is a mock, not evidence; `0/20` live `degraded` events). | Optional: trigger a live `degraded !== null` Dictate response to log a fallback-path request ID. |
 | **Sarvam 105B** | Reasoner request ID `20261228_f492ea73-97bc-4661-94e8-ac1eeaa6a021` is committed in §12; fallback-coach live request ID is still pending. | Commit a live 105B fallback-coach probe with `request_id` + latency to `BETA_FEEDBACK.md` / fixtures. |
 
 ## 10. TTS preflight shield — break → fix → prove (Dec 28)
@@ -178,13 +185,69 @@ Source: `docs/ADVERSARIAL_POSTERS.md`. Live run: `10/10` posters passed, `140/14
 
 The suite also logged 10 verify panic TTS request IDs and 10 verify dispatcher TTS request IDs; the full table is in `docs/ADVERSARIAL_POSTERS.md` ("Request IDs (highlights)"). Prism `request_id` remained `null` on all 10 dangerous actions (existing telemetry gap).
 
-## 13. Reproduce
+## 13. 11-language panic matrix — 88 TTS + 88 Dictate request IDs
+
+Source: [docs/PANIC_MATRIX.md](../PANIC_MATRIX.md) and `data/fixtures/panic_matrix.json` (full 88-row TTS + Dictate request-ID index). Coverage: `88/88` TTS clips, `66/66` takes, `88/88` Dictate calls; `warnings: []` on all 88 clips; all mastered peaks `-1.00 dBTP`; `attempts == 1` for all 88 clips.
+
+| Highlight | Request ID |
+|---|---|
+| Latest TTS `en-IN` take 1 | `20261228_64df3af2-6fe0-4e55-8be2-893ea4fd9379` |
+| Latest TTS `od-IN` take 1 | `20261228_4a4fea8d-3cde-48f4-ba10-f1175c226be9` |
+| Flash `en-IN` take 1 | `20261228_d5687248-958e-42f1-aa7b-bf9aaf5aa8c0` |
+| Flash `od-IN` take 1 | `20261228_3c9e3ea6-401a-49c4-8154-a8ec0cf3bfe4` |
+| Odia Dictate `od-IN` `400` | `20261228_c714d3b8-c247-4682-9a14-403ee4e46b51` |
+| Odia Dictate `or-IN` `200` | `20261228_e8ca7427-f7ab-422c-b04b-17d16dd997c3` |
+| Odia Dictate `auto` `200` | `20261228_b9eb5ef9-c4b7-4a5b-afee-00d7073ac6f6` |
+
+**Headline:** `[COUGH]` tag `33/33` latest vs `0/33` Flash; DSP evidence `32/33` latest vs `15/33` Flash baseline; raw clipping `12/33` latest vs `9/33` Flash; median latency `2663.1 ms` latest vs `1955.4 ms` Flash; median WER `0.0000` vs `0.0476`.
+
+## 14. Untagged control — 24 clips / 12 pairs
+
+Source: [docs/UNTAGGED_CONTROL.md](../UNTAGGED_CONTROL.md) and `data/fixtures/audio/controls/manifest.json` (all 24 TTS + 24 ASR request IDs). Mean duration delta `+3.43 s` (median `+3.10 s`), `12/12` pairs >= `0.35 s`; breathy increase `8/12`; cough-like transient increase `10/12`; strong transient increase `12/12`; raw clipping tagged `4/12` vs untagged `2/12`; spoken tag words `0/12`; blind 5-listener panel kit ready, human ratings pending.
+
+| Pair | Tagged request ID | Untagged request ID |
+|---|---|---|
+| `pair_en-IN_1` | `20261228_2c362463-1a2e-4ea5-a732-0010421d7514` | `20261228_ebc9054f-c60c-4123-905f-b174b9646912` |
+| `pair_hi-IN_1` | `20261228_3fc8a43e-ab31-40b6-8dc2-e84643c205e8` | `20261228_920df461-5136-40a6-89f2-662f8ded19ac` |
+| `pair_ta-IN_1` | `20261228_5c604615-3038-49e8-810e-f9bbc6e3bd5f` | `20261228_2b6da05f-3ffe-4764-8349-3bef1cb02e4b` |
+| `pair_bn-IN_1` | `20261228_4f693d1e-f882-48db-9e0a-442bc7d4997e` | `20261228_ef56812f-7f51-430b-b1bb-0efc413689b0` |
+
+## 15. Dictate benchmark — 20 rushed utterances (Dictate + Saaras request IDs)
+
+Source: [docs/DICTATE_BENCHMARK.md](../DICTATE_BENCHMARK.md) and `data/fixtures/audio/dictate-benchmark/results.json` (all 20 TTS + 20 Dictate + 20 Saaras request IDs). Cleaned-text recovery `8/20` (`40.0%`), raw `0/20`, Saaras `0/20`; English `3/3`, Hinglish `5/10`, Hindi/Tamil/Bengali `0/7`; `corrections[]` non-empty `0/20`; degraded/fallback `0/20`; Dictate p50 `7103.9 ms`, p95 `13968.7 ms`; Saaras p50 `5064.4 ms`, p95 `9438.7 ms`.
+
+| Item | Dictate request ID | Saaras request ID |
+|---|---|---|
+| `dc01_kitchen_lid` | `20261228_fd1a1f50-c8b2-4ff8-afa5-80dcc9fa1ea4` | `20261228_0b128c4e-1e5d-402d-81ff-c9027c0a9334` |
+| `dc04_fire_blanket` | `20261228_27e61cab-e0c7-457c-b046-ea0138889898` | `20261228_a2ad0d2c-1b1e-4f9c-b04c-5ad3854dd5a2` |
+| `dc14_en_pan` | `20261228_6081840e-f72e-4faf-ac09-3dcb6d391b3c` | `20261228_60583341-bb31-4e98-8bb8-6d50859cb20c` |
+| `dc20_bn_choking` | `20261228_f29b0c6c-cc5a-4869-9e04-4d6646606561` | `20261228_53755f7c-d229-458c-b761-c4c3a06abec1` |
+
+## 16. Live telemetry rows (2026-12-28)
+
+Source: `data/fixtures/live_telemetry_evidence.json`, `BETA_FEEDBACK.md` §15. Live health: mode `LIVE`, `coordinator_pin_default: true` (set a non-default PIN before submission). After the live smoke, `/api/telemetry` returned 3 live rows (`sarvam_prism`, `mayura_translate`, `bulbul_v4_flash`) and 28 seeded rows; Beta Lab labels **Live this instance** vs **Seeded spike fixtures**.
+
+| Product | Slot | Request ID | Latency ms | Result |
+|---|---|---|---:|---|
+| Sarvam Dictate | `dictate` | `20261228_d3a04219-cc3e-455d-bba4-101ffaf28523` | 6404.6 | HTTP 200; `od-IN` -> `or-IN`; degraded `null`; text_len `95`; backtrack_changed `false` |
+| Sarvam Prism | `sarvam_prism` | `20261228_580d1da0-cb07-4b48-923b-1e42779f3f94` | 2846.2 | `safe_correct`, prob `0.9644` |
+| Mayura | `mayura_translate` | `20261228_841b99b3-cef1-4e7f-9805-db66b3945e07` | 3323.2 | ok `true`, target `hi-IN`, text_len `68` |
+| Bulbul v4 Flash (debrief TTS) | `bulbul_v4_flash` | `20261228_2eb8dc88-747e-4e09-ac34-84f838245912` | 5039.3 | translated `false`, speaker `aparna_en_edtech`, tts_error `null`, audio_url `true` |
+
+**Rate limits shipped:** upload `3/10 min`; verify/respond/dictate `10/min` per instance (in-memory token buckets; `429` + `Retry-After`; resets on cold start, not shared across Vercel instances). **Vercel data-URL finding:** custom poster audio and a 320px poster thumbnail travel as data URLs in the signed token when `settings.is_vercel`; local keeps URL fallback; two WAV data URLs can reach several hundred KB to ~1 MB.
+
+## 17. Reproduce
 
 ```bash
 # Regenerate fixtures and BETA_FEEDBACK.md (live keys required for live calls)
 .venv/Scripts/python.exe scripts/make_posters.py
 .venv/Scripts/python.exe scripts/spike_beta_aapdadrill.py
 .venv/Scripts/python.exe scripts/build_fixtures.py
+.venv/Scripts/python.exe scripts/panic_matrix.py
+.venv/Scripts/python.exe scripts/untagged_control.py
+.venv/Scripts/python.exe scripts/dictate_benchmark.py
+.venv/Scripts/python.exe scripts/visual_contrast.py
+.venv/Scripts/python.exe scripts/adversarial_posters.py
 .venv/Scripts/python.exe scripts/export_beta_feedback.py
 
 # Verify NDA guard and tests

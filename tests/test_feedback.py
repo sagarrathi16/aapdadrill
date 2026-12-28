@@ -25,6 +25,17 @@ def test_generate_beta_feedback_md_sections_and_no_secrets(offline_settings):
     assert "Sarvam's latest TTS model" in md
     assert "What we fixed" in md
     assert "docs/BETA_SHIELD.md" in md
+    assert "11-Language Panic Matrix" in md
+    assert "Untagged Control" in md
+    assert "Dictate Panic Self-Correction Benchmark" in md
+    assert "Visual Contrast & Adversarial Poster Verify Gate" in md
+    assert "Live Telemetry, Rate Limits & Vercel Data-URL Finding" in md
+    assert "Failure Modes, Latency Distribution & Cost Estimate" in md
+    assert "Recommendations to Team Sarvam" in md
+    assert "20261228_580d1da0-cb07-4b48-923b-1e42779f3f94" in md
+    assert "20261228_841b99b3-cef1-4e7f-9805-db66b3945e07" in md
+    assert "20261228_2eb8dc88-747e-4e09-ac34-84f838245912" in md
+    assert "20261228_d3a04219-cc3e-455d-bba4-101ffaf28523" in md
     if offline_settings.sarvam_tts_model:
         assert offline_settings.sarvam_tts_model not in md
     if offline_settings.sarvam_preview_docs_host:

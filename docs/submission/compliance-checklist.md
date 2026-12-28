@@ -3,7 +3,7 @@
 **Event:** Sarvam Year-End Hackathon (`2026-12-25T00:00:00+05:30` – `2026-12-30T00:00:00+05:30`)  
 **Locked Track:** **Track 09 — Beta Testers (`Early Exclusive Access`)**  
 **Registered Participant:** `Sagar Rathi` (solo)  
-**Last updated:** 2026-12-28
+**Last updated:** 2026-12-29
 
 ---
 
@@ -31,24 +31,28 @@
 ## 3. Repository Polish & Final Safety Gate
 
 - [x] **GitHub Meta:** repo description, homepage live link, and topics set (`sarvam-year-end-hackathon`, `sarvam-ai`, `beta-testers`, `safety-tech`, `voice-ai`).
-- [x] **Atomic Commits:** 26+ cohesive commits spanning Dec 26–28.
-- [x] **Top of `README.md`:** plain-English 1-liner + live demo link + judge 60-second tour + CI badge + hero screenshot + clickable `BETA_FEEDBACK.md` + request-ID evidence table; demo video placeholder clearly marked "link coming before submission".
-- [x] **Adversarial `pytest`:** `186 passed` covering unverified poster `409`, stale `TOCTOU rule_hash` `409`, coordinator auth `403`, deterministic `"water"` block, raw PCM clipping check, Dictate `transcript`/`text` backtrack diff + no trailing slash + Odia `od-IN` -> `or-IN` mapping, `New Drill` audit isolation, TTS preflight shield, visual contrast metrics, adversarial poster verify-gate suite, NDA guard, Vercel serving, Vercel data-URL recovery, live telemetry rows, rate limiting, and default-PIN warning.
+- [x] **Atomic Commits:** 26+ cohesive commits spanning Dec 26–29.
+- [x] **Top of `README.md`:** plain-English 1-liner + live demo link + judge 60-second tour + CI badge + hero screenshot + clickable `BETA_FEEDBACK.md` + request-ID evidence table + demo video link (`docs/assets/demo.mp4`, 2:21, 1080p, NDA-clean).
+- [x] **Adversarial `pytest`:** `222 passed` pytest + `7 passed` frontend (`npm test`) covering unverified poster `409`, stale `TOCTOU rule_hash` `409`, coordinator auth `403`, deterministic `"water"` block, raw PCM clipping check, Dictate `transcript`/`text` backtrack diff + no trailing slash + Odia `od-IN` -> `or-IN` mapping, `New Drill` audit isolation, TTS preflight shield, visual contrast metrics, adversarial poster verify-gate suite, 11-language panic matrix, untagged control, Dictate benchmark, NDA guard, Vercel serving, Vercel data-URL recovery, live telemetry rows, rate limiting, and default-PIN warning.
 - [x] **NDA guard:** `python scripts/nda_guard.py` → `0 leaks`; CI runs pytest + NDA guard + frontend build + compiled-bundle NDA guard.
-- [ ] **Demo video (manual — Sagar):** record/upload ≤ 2:30, 1080p, NDA-clean; run `nda_guard.py`; paste URL into README, `docs/submission/final-submission.md`, and the site update form.
+- [x] **Demo video:** `docs/assets/demo.mp4` — 2:21, 1080p, NDA-clean, real live UI captures and Sarvam TTS audio, captions burned in; linked in README, `docs/submission/final-submission.md`, and the site update-form copy (paste the GitHub URL into the form).
 - [x] **License:** MIT `LICENSE` added (2026-12-28).
 
 ---
 
 ## 4. Track 09 Evidence Pack
 
-- [x] **Request-ID evidence table:** [docs/submission/request-id-evidence.md](request-id-evidence.md) covers all 7 products with exact request IDs / Extract job IDs, latency, warnings, and artifact links; missing IDs (Prism, Mayura, Saaras, 105B fallback coach) are marked **pending** with what is needed; 105B reasoner ID is committed.
+- [x] **Request-ID evidence table:** [docs/submission/request-id-evidence.md](request-id-evidence.md) covers all 7 products with exact request IDs / Extract job IDs, latency, warnings, and artifact links; live IDs captured for Prism (`20261228_580d1da0-cb07-4b48-923b-1e42779f3f94`), Mayura (`20261228_841b99b3-cef1-4e7f-9805-db66b3945e07`), debrief TTS (`20261228_2eb8dc88-747e-4e09-ac34-84f838245912`), Odia Dictate (`20261228_d3a04219-cc3e-455d-bba4-101ffaf28523`), and Saaras v4 (20 benchmark calls); remaining pending items (spike probes with null IDs, 105B fallback coach) are marked **pending** with what is needed; 105B reasoner ID is committed.
+- [x] **11-language panic matrix:** [docs/PANIC_MATRIX.md](../PANIC_MATRIX.md) — 88 TTS + 88 Dictate clips; `[COUGH]` tag `33/33` latest vs `0/33` Flash; DSP evidence `32/33` vs `15/33` Flash baseline; raw clipping `12/33` vs `9/33`; Odia `od-IN` `400` -> `or-IN` `200`.
+- [x] **Untagged control:** [docs/UNTAGGED_CONTROL.md](../UNTAGGED_CONTROL.md) — 24 clips / 12 pairs; mean duration delta `+3.43 s`; breathy `8/12`; cough-like transient `10/12`; strong transient `12/12`; spoken tag words `0/12`; blind 5-listener panel kit ready, human ratings pending.
+- [x] **Dictate benchmark:** [docs/DICTATE_BENCHMARK.md](../DICTATE_BENCHMARK.md) — 20 rushed utterances; cleaned-text recovery `8/20` (`40.0%`), raw `0/20`, Saaras `0/20`; English `3/3`, Hinglish `5/10`, Hindi/Tamil/Bengali `0/7`; `corrections[]` `0/20`; Dictate p50 `7.1 s` / p95 `14.0 s`.
 - [x] **Break → fix → prove shield:** [docs/BETA_SHIELD.md](../BETA_SHIELD.md) — `6/6` raw vs `5/6` shielded traps, raw tag words spoken in `2` traps vs `0` shielded, shield avg `56.16 µs`.
-- [x] **Visual contrast artifact:** [docs/VISUAL_CONTRAST.md](../VISUAL_CONTRAST.md) — same-line Flash vs latest TTS (`en-IN`: `1.96×` longer, `+73.9 Hz` median pitch, `-101.1 wpm` pace).
+- [x] **Visual contrast artifact:** [docs/VISUAL_CONTRAST.md](../VISUAL_CONTRAST.md) — same-line Flash vs latest TTS (`en-IN`: `1.96×` longer, `+73.9 Hz` median pitch, `-101.1 wpm` pace; `hi-IN`: `1.69×`, `+151.6 Hz`, `2.48×` F0).
 - [x] **Adversarial poster verify-gate suite:** [docs/ADVERSARIAL_POSTERS.md](../ADVERSARIAL_POSTERS.md) — `10/10` posters passed, `140/140` invariant slots, `10/10` dangerous actions blocked.
-- [x] **Final submission pack:** [docs/submission/final-submission.md](final-submission.md) with problem statement, track 09, project description, live/repo links, demo video placeholder, teammates (Sagar Rathi, solo), what was built, Sarvam products used, beta feedback summary, and honest limitations.
+- [x] **Live telemetry, rate limits & Vercel data-URL recovery:** live Prism/Mayura/debrief TTS/Odia Dictate rows persisted with request IDs; Beta Lab labels **Live this instance** vs **Seeded spike fixtures**; upload `3/10 min`, verify/respond/dictate `10/min` per instance (`429` + `Retry-After`); custom audio + poster thumbnail data URLs survive fresh Vercel instances.
+- [x] **Final submission pack:** [docs/submission/final-submission.md](final-submission.md) with problem statement, track 09, project description, live/repo links, demo video link, teammates (Sagar Rathi, solo), what was built, Sarvam products used, beta feedback summary, and honest limitations (rate limiting shipped; Dictate recovery calibrated to `8/20`).
 - [x] **Social posts pack:** [docs/posts/social-posts.md](../posts/social-posts.md) with 5 posts for Dec 28 + 5 for Dec 29, verified numbers/request IDs, media suggestions, hashtags, wall-link notes, and the `shipped` site update-form copy.
-- [ ] **BETA_FEEDBACK.md v2 (owned by docs/feedback thread):** add recommendations/failure modes/latency section if not already landed by the backend/docs thread; keep `scripts/export_beta_feedback.py` in sync.
+- [x] **BETA_FEEDBACK.md v2:** [BETA_FEEDBACK.md](../../BETA_FEEDBACK.md) regenerated via `scripts/export_beta_feedback.py` with panic matrix, untagged control, Dictate benchmark, visual contrast/adversarial summary, live telemetry/rate limits/Vercel finding, failure modes, latency distribution, cost estimate, and recommendations to Team Sarvam.
 
 ---
 
