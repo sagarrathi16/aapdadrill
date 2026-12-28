@@ -367,11 +367,11 @@ export function PosterVerify({
                 <span className="pill blue">{boxes.length} regions</span>
               )}
             </div>
-            {imageSrc || poster.image_url ? (
+            {imageSrc || poster.image_data_url || poster.image_url ? (
               <div className="poster-frame">
                 <img
                   className="poster-img"
-                  src={imageSrc ?? poster.image_url ?? undefined}
+                  src={imageSrc ?? poster.image_data_url ?? poster.image_url ?? undefined}
                   alt={`Safety poster: ${poster.title}`}
                 />
                 {showBoxes

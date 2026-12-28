@@ -90,7 +90,7 @@ class SarvamPrism:
             "thresholded": thresholded,
             "threshold": PRISM_THRESHOLD,
             "latency_ms": latency_ms,
-            "request_id": body.get("request_id"),
+            "request_id": body.get("request_id") or body.get("id") or getattr(resp, "headers", {}).get("x-request-id"),
             "usage": body.get("usage"),
             "source": "sarvam_prism",
         }

@@ -30,6 +30,8 @@ import { splitCustomActions } from "../lib/panicDiff";
 export interface CustomAudio {
   panic_url?: string | null;
   dispatcher_url?: string | null;
+  panic_data_url?: string | null;
+  dispatcher_data_url?: string | null;
   panic_text?: string;
   dispatcher_text?: string;
   source?: string;
@@ -167,9 +169,9 @@ export function ActiveDrill({
       };
     }
     return {
-      panic: posterAudio?.panic_url ?? null,
+      panic: posterAudio?.panic_data_url ?? posterAudio?.panic_url ?? null,
       flash: null,
-      dispatcher: posterAudio?.dispatcher_url ?? null,
+      dispatcher: posterAudio?.dispatcher_data_url ?? posterAudio?.dispatcher_url ?? null,
       panicSource: posterAudio?.source ?? null,
       flashSource: null,
     };

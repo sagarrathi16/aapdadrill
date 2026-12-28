@@ -1,5 +1,7 @@
 # Sarvam Year-End Hackathon (`Dec 25 – Dec 30, 2026`) — Fresh Track 09 (`Beta Testers`) Gate E Plan
 
+> **Historical planning document (pre-build). Shipped state and verification: [README.md](../README.md).**
+
 > **Current Status:** **HALTED AT GATE E (`0` application code written).** After retiring Track 02 (`SahiLoad`) on crowding and immediately rejecting `Sannata` (`"wtf ai helping to escape warden"`), a fresh 10-concept ideation (`B01`–`B10`), a `469`-repo GitHub collision sweep (`task-7607`), and a fresh 4-agent vote selected **`B05` — `AapdaDrill` (`9 / 12` pts)** with **`B10` — `Sukhan` (`7 / 12` pts)** as clean Hour-4 fallback.  
 > **Time Remaining:** **`~80` hours** (`Dec 26 afternoon -> Dec 30 00:00 IST`, capturing all **4 remaining build streak days**: `Dec 26, 27, 28, 29`).  
 > **Strict Beta NDA Policy:** Per Team Sarvam's official Beta Testers access email, confidential preview model identifiers and preview documentation hosts live **exclusively in `.env` (`SARVAM_TTS_MODEL`)** and are NEVER written in docs, code, UI, commits, or videos — referenced publicly strictly as **"Sarvam's latest TTS model"**.

@@ -11,6 +11,7 @@ export interface PublicConfig {
   regional_suspense_gaps: string[];
   disclaimer: string;
   coordinator_pin_required: boolean;
+  coordinator_pin_default?: boolean;
 }
 
 export interface AudioClip {
@@ -123,6 +124,7 @@ export interface Poster {
   reasoned_rules?: ReasonedRules | null;
   audio: Record<string, unknown>;
   image_url: string | null;
+  image_data_url?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -261,6 +263,8 @@ export interface TelemetryPayload {
   regional_suspense_gaps: string[];
   db_counts: Record<string, number>;
   db_telemetry: Array<Record<string, unknown>>;
+  live_telemetry_count?: number;
+  seeded_telemetry_count?: number;
   disclaimer: string;
 }
 

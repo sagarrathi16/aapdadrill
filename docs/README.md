@@ -1,5 +1,7 @@
 # AapdaDrill (`आपदा ड्रिल`) — Complete Planning & Specification Documentation Index
 
+> **Planning archive:** these documents describe pre-build planning; shipped state and verification live in [README.md](../README.md). Historical planning documents carry a pre-build banner.
+
 1. **Master Implementation Plan:** [implementation-plan.md](implementation-plan.md)
 2. **Executive Summary & 4-Agent Vote (`9/12` pts):** [00-executive-decision.md](00-executive-decision.md)
 3. **Intake Spec:** [intake.yaml](intake.yaml)
@@ -21,3 +23,9 @@
    - [Final Wave-4 Red Team Traceability Audit](engineering/final-red-team-review.md)
    - [Go-To-Market, `2:25` Live Script & Retake Gate](go-to-market/pitch-and-demo.md)
    - [Submission Readiness & Compliance Checklist](submission/compliance-checklist.md)
+
+---
+
+## License
+
+MIT — see [LICENSE](../LICENSE).
