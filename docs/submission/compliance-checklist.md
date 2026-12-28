@@ -33,7 +33,7 @@
 - [x] **GitHub Meta:** repo description, homepage live link, and topics set (`sarvam-year-end-hackathon`, `sarvam-ai`, `beta-testers`, `safety-tech`, `voice-ai`).
 - [x] **Atomic Commits:** 26+ cohesive commits spanning Dec 26–28.
 - [x] **Top of `README.md`:** plain-English 1-liner + live demo link + judge 60-second tour + CI badge + hero screenshot + clickable `BETA_FEEDBACK.md` + request-ID evidence table; demo video placeholder clearly marked "link coming before submission".
-- [x] **Adversarial `pytest`:** `131 passed` covering unverified poster `409`, stale `TOCTOU rule_hash` `409`, coordinator auth `403`, deterministic `"water"` block, raw PCM clipping check, Dictate `transcript`/`text` backtrack diff + no trailing slash, `New Drill` audit isolation, TTS preflight shield, NDA guard, and Vercel serving.
+- [x] **Adversarial `pytest`:** `169 passed` covering unverified poster `409`, stale `TOCTOU rule_hash` `409`, coordinator auth `403`, deterministic `"water"` block, raw PCM clipping check, Dictate `transcript`/`text` backtrack diff + no trailing slash, `New Drill` audit isolation, TTS preflight shield, visual contrast metrics, adversarial poster verify-gate suite, NDA guard, and Vercel serving.
 - [x] **NDA guard:** `python scripts/nda_guard.py` → `0 leaks`; CI runs pytest + NDA guard + frontend build + compiled-bundle NDA guard.
 - [ ] **Demo video:** record/upload ≤ 2:30, 1080p, NDA-clean; run `nda_guard.py`; paste URL into README, `docs/submission/final-submission.md`, and the site update form.
 - [ ] **License:** repo currently has no `LICENSE` file (optional; not required for submission).
@@ -42,7 +42,10 @@
 
 ## 4. Track 09 Evidence Pack
 
-- [x] **Request-ID evidence table:** [docs/submission/request-id-evidence.md](request-id-evidence.md) covers all 7 products with exact request IDs / Extract job IDs, latency, warnings, and artifact links; missing IDs (Prism, Mayura, Saaras, 105B) are marked **pending** with what is needed.
+- [x] **Request-ID evidence table:** [docs/submission/request-id-evidence.md](request-id-evidence.md) covers all 7 products with exact request IDs / Extract job IDs, latency, warnings, and artifact links; missing IDs (Prism, Mayura, Saaras, 105B fallback coach) are marked **pending** with what is needed; 105B reasoner ID is committed.
+- [x] **Break → fix → prove shield:** [docs/BETA_SHIELD.md](../BETA_SHIELD.md) — `6/6` raw vs `5/6` shielded traps, raw tag words spoken in `2` traps vs `0` shielded, shield avg `56.16 µs`.
+- [x] **Visual contrast artifact:** [docs/VISUAL_CONTRAST.md](../VISUAL_CONTRAST.md) — same-line Flash vs latest TTS (`en-IN`: `1.96×` longer, `+73.9 Hz` median pitch, `-101.1 wpm` pace).
+- [x] **Adversarial poster verify-gate suite:** [docs/ADVERSARIAL_POSTERS.md](../ADVERSARIAL_POSTERS.md) — `10/10` posters passed, `140/140` invariant slots, `10/10` dangerous actions blocked.
 - [x] **Final submission pack:** [docs/submission/final-submission.md](final-submission.md) with problem statement, track 09, project description, live/repo links, demo video placeholder, teammates (Sagar Rathi, solo), what was built, Sarvam products used, beta feedback summary, and honest limitations.
 - [x] **Social posts pack:** [docs/posts/social-posts.md](../posts/social-posts.md) with 5 posts for Dec 28 + 5 for Dec 29, verified numbers/request IDs, media suggestions, hashtags, wall-link notes, and the `shipped` site update-form copy.
 - [ ] **BETA_FEEDBACK.md v2:** add recommendations/failure modes/latency section if not already landed by the backend/docs thread; keep `scripts/export_beta_feedback.py` in sync.

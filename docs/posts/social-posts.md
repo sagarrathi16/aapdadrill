@@ -22,9 +22,9 @@
 **Hook:** A grease-fire drill read by flat TTS sounds like an airline announcement. Then switch to Sarvam's latest TTS model.
 
 **Post copy:**
-> Flat TTS reads a grease fire like an airline notice. Switch to Sarvam's latest TTS model: `<shout>` + `[COUGH]` + `<fear>` starts a 60s clock. AapdaDrill turns any safety poster into a voice drill. https://aapdadrill.vercel.app @SarvamForDevs @SarvamAI #SarvamYearEndHackathon
+> Flat TTS reads a grease fire like an airline notice. Same words: Sarvam's latest TTS model is 1.96× longer, +73.9 Hz pitch, `<shout>` + `[COUGH]` + `<fear>`. AapdaDrill turns posters into 60s drills. https://aapdadrill.vercel.app @SarvamForDevs @SarvamAI #SarvamYearEndHackathon
 
-**Verified evidence:** `[COUGH]` tag presence `12/12` across 12 takes (`hi/en/ta/bn` suspense voices); request_id `20261226_de97a5a7-24fe-4a65-a683-746b8274337d` (en-IN take 1, `2531.9 ms`, warnings `[]`).
+**Verified evidence:** `[COUGH]` tag presence `12/12` across 12 takes (`hi/en/ta/bn` suspense voices); request_id `20261226_de97a5a7-24fe-4a65-a683-746b8274337d` (en-IN take 1, `2531.9 ms`, warnings `[]`); same-line contrast `en-IN` `1.96×` longer, `+73.9 Hz` median pitch, `-101.1 wpm` pace (`20261228_dbe575e5-0b5d-409e-90e8-b1831912163c` vs `20261227_0c92f2a7-afd9-4e96-8bb4-e3a3e93a170f`).
 
 **Media suggestion:** 15-second screen recording of **Play alert** (flat Bulbul v4 Flash vs panic clip), or `docs/assets/drill.png` + `docs/assets/verdict.png`.
 
@@ -75,7 +75,7 @@
 **Post copy:**
 > Upload a safety poster → Document AI Extract returns 10 `bbox_norm` regions in 5.4–5.8 s. AapdaDrill keeps it UNVERIFIED until a human confirms the rules, then locks the drill to a SHA-256 rule_hash. 3/3 posters completed. @SarvamForDevs @SarvamAI #SarvamYearEndHackathon
 
-**Verified evidence:** `3/3` posters completed in `5.4–5.8 s`, `10` `bbox_norm` regions each; job IDs `01a2b1e9-3a55-7986-a337-6e75bbccbbd9`, `01a2b1e9-3a75-769c-864d-eb225d2ab151`, `01a2b1e9-3b7d-7b97-aef7-c3fcd1167706`.
+**Verified evidence:** `3/3` posters completed in `5.4–5.8 s`, `10` `bbox_norm` regions each; job IDs `01a2b1e9-3a55-7986-a337-6e75bbccbbd9`, `01a2b1e9-3a75-769c-864d-eb225d2ab151`, `01a2b1e9-3b7d-7b97-aef7-c3fcd1167706`; adversarial suite `10/10` posters passed, `140/140` invariant slots (`docs/ADVERSARIAL_POSTERS.md`).
 
 **Media suggestion:** Screenshot `docs/assets/verify.png`, or a 15-second clip of upload → bbox highlights → verify gate → Start Drill unlocks.
 
@@ -109,9 +109,9 @@
 **Hook:** Shipped AapdaDrill for Track 09 Beta Testers: turn any safety poster into a 60-second voice emergency drill.
 
 **Post copy:**
-> Shipped AapdaDrill for Track 09 Beta Testers: any safety poster becomes a 60s voice emergency drill. 7 Sarvam products, 11 languages, SOP verify gate, safety blocklist, 131 tests, NDA guard 0 leaks. https://aapdadrill.vercel.app @SarvamForDevs @SarvamAI #SarvamYearEndHackathon
+> Shipped AapdaDrill for Track 09: any safety poster becomes a 60s voice emergency drill. 7 Sarvam products, 11 languages, SOP verify gate, 10/10 adversarial posters held, 169 tests, NDA guard 0 leaks. https://aapdadrill.vercel.app @SarvamForDevs @SarvamAI #SarvamYearEndHackathon
 
-**Verified evidence:** `131` tests passed; `python scripts/nda_guard.py` → `0 leaks`; `7` product tiles; `3` built-in drills; live URL returns `200`; shield `6/6` raw vs `5/6` shielded traps, raw tag words spoken in `2` traps vs `0` shielded (request IDs `20261228_0bcaf48d-6900-47a0-aac2-71fd87ff17c5` / `20261228_82895765-1048-4271-af92-36e08b6e1484`).
+**Verified evidence:** `169` tests passed; `python scripts/nda_guard.py` → `0 leaks`; `7` product tiles; `3` built-in drills; live URL returns `200`; shield `6/6` raw vs `5/6` shielded traps, raw tag words spoken in `2` traps vs `0` shielded (request IDs `20261228_0bcaf48d-6900-47a0-aac2-71fd87ff17c5` / `20261228_82895765-1048-4271-af92-36e08b6e1484`); adversarial suite `10/10` posters, `140/140` invariant slots.
 
 **Media suggestion:** Hero screenshot `docs/assets/hero.png` or a 30-second screen recording of the live demo.
 
@@ -143,7 +143,7 @@
 **Hook:** An LLM should never be the last line of defense on a grease fire. AapdaDrill's deterministic blocklist overrides Prism.
 
 **Post copy:**
-> An LLM shouldn't be the last line of defense on a grease fire. AapdaDrill runs Sarvam Prism, then a deterministic `critical_donts` blocklist overrides any "pour water" reflex. Unverified posters 409; PIN edits 403. 131 tests. @SarvamForDevs @SarvamAI #SarvamYearEndHackathon
+> An LLM shouldn't be the last line of defense on a grease fire. AapdaDrill runs Sarvam Prism, then a deterministic `critical_donts` blocklist overrides any "pour water" reflex. Unverified posters 409; PIN edits 403. 169 tests. @SarvamForDevs @SarvamAI #SarvamYearEndHackathon
 
 **Verified evidence:** Prism safe probe `130.2 ms` (`partial_missing_step` `0.782`), danger probe `119.9 ms` (`critical_violation` `0.970`); blocklist keys `water_on_grease_fire`, `water_on_electrical`, `touch_live_wire`, `give_water_choking`, `carry_burning_pan`; `409` unverified/stale/duplicate and `403` PIN tests.
 
@@ -179,7 +179,7 @@
 **Post copy:**
 > Every number in AapdaDrill traces to a request_id or Extract job ID — pending ones marked honestly. Try the 60s drill: https://aapdadrill.vercel.app. Beta feedback in the repo: https://github.com/sagarrathi16/aapdadrill @SarvamForDevs @SarvamAI #SarvamYearEndHackathon
 
-**Verified evidence:** `12` multi-take + `8` control/cough-only + `9` Bulbul v4 Flash request IDs; `6` shield pairs (`12` request IDs); `3` Extract job IDs; `2` Dictate request IDs; pending: Prism, Mayura, Saaras, 105B. Provisioning probe `20261226_b71d0f67-73b5-41bd-9669-7919f5778f2c` (`1423.8 ms`).
+**Verified evidence:** `12` multi-take + `8` control/cough-only + `9` Bulbul v4 Flash request IDs; `6` shield pairs (`12` request IDs); `2` same-line contrast Flash IDs; `10` adversarial Extract job IDs; `3` Extract job IDs; `2` Dictate request IDs; `1` 105B reasoner ID (`20261228_f492ea73-97bc-4661-94e8-ac1eeaa6a021`); pending: Prism, Mayura, Saaras, 105B fallback coach. Provisioning probe `20261226_b71d0f67-73b5-41bd-9669-7919f5778f2c` (`1423.8 ms`).
 
 **Media suggestion:** Screenshot of the README judge tour / request-ID table, or a 20-second screen recording of the live demo.
 
@@ -207,7 +207,7 @@
 
 **Update text (copy-paste):**
 
-> Shipped AapdaDrill: turn any safety poster into a 60-second voice emergency drill. 7 Sarvam products wired (Sarvam's latest TTS model, Bulbul v4 Flash, Dictate, Prism, Document AI Extract, Mayura, 105B fallback coach), 11-language drills, human SOP verify gate, deterministic safety blocklist, TTS preflight shield, 131 passing tests, NDA guard 0 leaks. Live demo: https://aapdadrill.vercel.app · Repo: https://github.com/sagarrathi16/aapdadrill · Beta feedback: https://github.com/sagarrathi16/aapdadrill/blob/main/BETA_FEEDBACK.md
+> Shipped AapdaDrill: turn any safety poster into a 60-second voice emergency drill. 7 Sarvam products wired (Sarvam's latest TTS model, Bulbul v4 Flash, Dictate, Prism, Document AI Extract, Mayura, 105B fallback coach), 11-language drills, human SOP verify gate, deterministic safety blocklist, TTS preflight shield, same-line visual contrast artifact, 10/10 adversarial poster verify-gate suite, 169 passing tests, NDA guard 0 leaks. Live demo: https://aapdadrill.vercel.app · Repo: https://github.com/sagarrathi16/aapdadrill · Beta feedback: https://github.com/sagarrathi16/aapdadrill/blob/main/BETA_FEEDBACK.md
 
 **Before submitting the update:**
 
