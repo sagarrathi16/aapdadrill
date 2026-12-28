@@ -6,8 +6,8 @@
    - Runs **Audio Quality & Peak Clipping DSP (`audio_dsp.py`)**: inspects raw `24 kHz WAV` arrays for peak `dBFS`, `>=3` consecutive full-scale `±1.0` clipped samples (`warnings: []` blind spot!), audible `[COUGH]` transient presence, and emits safe `-1.0 dBTP` normalized audio for drill playback.
    - Manages `asyncio.Semaphore(2)` against `"Sarvam's latest TTS model"` (safely under `4`-concurrency `429`), SHA-256 disk audio cache, `TOCTOU` SQLite `BEGIN IMMEDIATE` SOP verification locks, and `BETA_FEEDBACK.md` exporter.
    - Serves compiled React SPA files statically in production.
-2. **Runtime Unit 2 — `React + TypeScript + Vite` Emergency Drill SPA (`Tailwind CSS`):**
-   - Renders `360px+` mobile-first & desktop drill floor: annotated `bbox_norm` poster viewer + Human SOP Verify toggles, **`Flash Mode` toggle**, 60s countdown + WebAudio player (`pause()`-locked during **`Push-to-Call`** mic capture), panic backtrack diff card (`transcript` vs `text`), and the **Beta Clipping & Telemetry Lab** drawer.
+2. **Runtime Unit 2 — `React + TypeScript + Vite` Emergency Drill SPA (`plain CSS`):**
+   - Renders `360px+` mobile-first & desktop drill floor: annotated `bbox_norm` poster viewer + Human SOP Verify toggles, **`Flash Mode` compare button** (implemented), 60s countdown + WebAudio player (`pause()`-locked during **`Push-to-Call`** mic capture), **Panic Self-Correction Card** (`transcript` vs `text`, implemented), and the **Beta Clipping & Telemetry Lab** drawer.
 
 ---
 
@@ -41,7 +41,7 @@ sequenceDiagram
     API->>API: Deterministic Critical-Donts Blocklist (Checks rule_hash TOCTOU first!)
     API->>Sarvam: POST /v2/systemone (sarvam-prism choice: safe_correct/partial/violation)
     API->>DB: BEGIN IMMEDIATE -> Verify rule_hash & unused turn -> Commit Verdict + Audit
-    API->>Sarvam: Mayura (11-lang) -> Bulbul v4 Flash (<250ms Calm Debrief Audio)
+    API->>Sarvam: Mayura (11-lang) -> Bulbul v4 Flash (~2.4s measured Calm Debrief Audio)
     API-->>Trainee: Backtrack Diff + Safe/Hazard Outcome + Debrief + Clipping Telemetry Log
 ```
 
@@ -60,8 +60,8 @@ sequenceDiagram
 | Module | Endpoint & Model | Verified Guards Baked Into Code | Keyless / Error Fallback |
 |---|---|---|---|
 | `sarvam_extract.py` | `POST /doc-ai/v1/job/extract` (`sarvam-vision-v1`, poll `>=5s`) | Explicit JSON schema `{hazards, critical_dos, critical_donts}`; forces `UNVERIFIED` until UI highlights `bbox_norm` & user explicitly confirms prohibitions (`409` otherwise). | Pre-captured JSON + crops for Grease Fire, Choking, Electrical Panel posters. |
-| `sarvam_beta_tts.py` | `POST /text-to-speech` (`SARVAM_TTS_MODEL` from `.env`), `timeout=90` | **Probes `/text-to-speech/stream` at startup**; `asyncio.Semaphore(2)` prevents `429`; enforces `<=420` chars/chunk; keeps `[COUGH]` strictly in pre-audited multi-take packs (`2–3` takes logged in `beta_telemetry`); inspects `audio_dsp.py` raw `±1.0` clipping + normalizes playback `-1.0 dBTP`. | Bundled multi-take audited WAVs with unmodified `request_id`s + `warnings` headers. |
+| `sarvam_tts.py` | `POST /text-to-speech` (`SARVAM_TTS_MODEL` from `.env`), `timeout=90` | **Probes `/text-to-speech/stream` at startup**; shared `asyncio.Semaphore(2)` prevents `429`; enforces `<=420` chars/chunk; keeps `[COUGH]` strictly in pre-audited multi-take packs (`2–3` takes logged in `beta_telemetry`); inspects `audio_dsp.py` raw `±1.0` clipping + normalizes playback `-1.0 dBTP`. | Bundled multi-take audited WAVs with unmodified `request_id`s + `warnings` headers. |
 | `sarvam_dictate.py` | `POST /v2/dictate` (**exact no trailing slash**, `dictate-v1-2026-11-05`) | Enforces `<=30s` clip limit; passes curated emergency `vocabulary` w/ `sounds_like`; checks `degraded !== null` -> falls back to `POST /speech-to-text` (`saaras:v4`); computes panic reversal diff via **`transcript` vs `text`** (`difflib` word diff, NOT `corrections[]`!). | Chrome Web Speech (`Push-to-Call` w/ speaker auto-pause) + 1-tap SOP action cards. |
 | `sarvam_prism.py` | `POST /v2/systemone` (`sarvam-prism`) | Zero generation params; zero images; gates strictly on `probabilities[choice] >= 0.78`; **runs AFTER deterministic `critical_donts` blocklist** (`"water"` on `"grease/oil"` / `"bare wire"` overrides immediately!). | Recorded calibrated `Prism` outputs + deterministic blocklist engine. |
-| `sarvam_debrief.py` | `POST /translate` (`mayura:v1`) + `POST /text-to-speech` (`bulbul:v4-flash`) | Validates target code is in `Mayura` `11`-lang allowlist (**explicitly rejects `ur-IN`**); uses `Bulbul v4 Flash` both for the **Turn-1 Flat Counterfactual** AND fast `<250ms` debrief (wrapped in try/except so post-verdict audio error never fails drill commit). | Clean local text debrief + browser `window.speechSynthesis`. |
+| `sarvam_debrief.py` | `POST /translate` (`mayura:v1`) + `POST /text-to-speech` (`bulbul:v4-flash`) | Validates target code is in `Mayura` `11`-lang allowlist (**explicitly rejects `ur-IN`**); uses `Bulbul v4 Flash` both for the **Turn-1 Flat Counterfactual** AND calm debrief (~2.4s measured live, varies with load; the vendor `<250ms` median is not end-to-end; wrapped in try/except so post-verdict audio error never fails drill commit). | Clean local text debrief + browser `window.speechSynthesis`. |
 | `scripts/nda_guard.py` | Local pre-commit & CI step | Reads `$SARVAM_TTS_MODEL` and `$SARVAM_PREVIEW_DOCS_HOST` from `.env` at runtime to verify **0 leaked occurrences** across Python/TS source, markdown, `BETA_FEEDBACK.md`, and compiled `dist/`. | Fails build immediately (`exit 1`) on any match. |

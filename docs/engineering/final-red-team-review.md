@@ -1,5 +1,7 @@
 # Final Red Team Review (Wave 4 Cross-Artifact Audit) — **AapdaDrill (`आपदा ड्रिल`)**
 
+> **Historical planning document (pre-build). Shipped state and verification: [README.md](../../README.md).**
+
 **Audit Scope:** Verify every Red Team finding (`A1–A4`), Sponsor Tech API check, strict Beta NDA compliance, and `HACKATHON_LOSS_MEMORY.md` §1–§5 gate is completely resolved across `PRD.md`, `architecture.md`, `execution-plan.md`, `pitch-and-demo.md`, and `compliance-checklist.md`.
 
 ## 1. Blocker & Finding Traceability Matrix

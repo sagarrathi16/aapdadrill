@@ -12,7 +12,7 @@
 - [x] **Confidential Model ID & Preview URL Zero-Leak Gate:** `python scripts/nda_guard.py` passes with `0 leaks` across source, docs, fixtures, compiled `frontend/dist/`, and git history (verified 2026-12-28).
 - [x] **Runtime-Only Config:** `$SARVAM_API_KEY`, `$SARVAM_TTS_MODEL`, and optional `$SARVAM_PREVIEW_DOCS_HOST` live only in untracked `.env` / host secrets (`.env.example` uses placeholders).
 - [x] **Public Attribution Rule:** README, `BETA_FEEDBACK.md`, `docs/submission/*`, `docs/posts/social-posts.md`, UI, and demo script use only **"Sarvam's latest TTS model"**.
-- [ ] **Before every post / video / push:** re-run `python scripts/nda_guard.py` and confirm `0 leaks`.
+- [ ] **Before every post / video / push (recurring manual gate):** re-run `python scripts/nda_guard.py` and confirm `0 leaks`.
 
 ---
 
@@ -22,8 +22,8 @@
 - [ ] **Daily Leaderboard Updates (`#update`):**
   - [x] **Dec 26 (Started):** public repo + `nda_guard.py` + Hour 0–4 spike telemetry.
   - [x] **Dec 27 (Building):** live deployed SPA + pre-audited drills + Document AI verify gate + Dictate/Prism.
-  - [ ] **Dec 28 (Building):** submit `#update` + 5 posts (copy in `docs/posts/social-posts.md`); Tally feedback already submitted (`cp=10`).
-  - [ ] **Dec 29 (Shipped — submit BEFORE `20:00 IST`):** final README + live URL + ≤ 2:30 1080p NDA-clean video + `shipped` update + 5 posts; confirm Track 09 lock.
+  - [ ] **Dec 28 (Building) (manual — Sagar):** submit `#update` + 5 posts (copy in `docs/posts/social-posts.md`); Tally feedback already submitted (`cp=10`).
+  - [ ] **Dec 29 (Shipped — submit BEFORE `20:00 IST`) (manual — Sagar):** final README + live URL + ≤ 2:30 1080p NDA-clean video + `shipped` update + 5 posts; confirm Track 09 lock.
 - [x] **Honest Product Checkboxes Only:** 7 tiles checked — Sarvam 105B, Sarvam Prism, Saaras, Bulbul, Mayura / Sarvam Translate, Dictate, Document AI — all wired in code; no unchecked/unwired tiles.
 
 ---
@@ -33,10 +33,10 @@
 - [x] **GitHub Meta:** repo description, homepage live link, and topics set (`sarvam-year-end-hackathon`, `sarvam-ai`, `beta-testers`, `safety-tech`, `voice-ai`).
 - [x] **Atomic Commits:** 26+ cohesive commits spanning Dec 26–28.
 - [x] **Top of `README.md`:** plain-English 1-liner + live demo link + judge 60-second tour + CI badge + hero screenshot + clickable `BETA_FEEDBACK.md` + request-ID evidence table; demo video placeholder clearly marked "link coming before submission".
-- [x] **Adversarial `pytest`:** `169 passed` covering unverified poster `409`, stale `TOCTOU rule_hash` `409`, coordinator auth `403`, deterministic `"water"` block, raw PCM clipping check, Dictate `transcript`/`text` backtrack diff + no trailing slash, `New Drill` audit isolation, TTS preflight shield, visual contrast metrics, adversarial poster verify-gate suite, NDA guard, and Vercel serving.
+- [x] **Adversarial `pytest`:** `186 passed` covering unverified poster `409`, stale `TOCTOU rule_hash` `409`, coordinator auth `403`, deterministic `"water"` block, raw PCM clipping check, Dictate `transcript`/`text` backtrack diff + no trailing slash + Odia `od-IN` -> `or-IN` mapping, `New Drill` audit isolation, TTS preflight shield, visual contrast metrics, adversarial poster verify-gate suite, NDA guard, Vercel serving, Vercel data-URL recovery, live telemetry rows, rate limiting, and default-PIN warning.
 - [x] **NDA guard:** `python scripts/nda_guard.py` → `0 leaks`; CI runs pytest + NDA guard + frontend build + compiled-bundle NDA guard.
-- [ ] **Demo video:** record/upload ≤ 2:30, 1080p, NDA-clean; run `nda_guard.py`; paste URL into README, `docs/submission/final-submission.md`, and the site update form.
-- [ ] **License:** repo currently has no `LICENSE` file (optional; not required for submission).
+- [ ] **Demo video (manual — Sagar):** record/upload ≤ 2:30, 1080p, NDA-clean; run `nda_guard.py`; paste URL into README, `docs/submission/final-submission.md`, and the site update form.
+- [x] **License:** MIT `LICENSE` added (2026-12-28).
 
 ---
 
@@ -48,15 +48,15 @@
 - [x] **Adversarial poster verify-gate suite:** [docs/ADVERSARIAL_POSTERS.md](../ADVERSARIAL_POSTERS.md) — `10/10` posters passed, `140/140` invariant slots, `10/10` dangerous actions blocked.
 - [x] **Final submission pack:** [docs/submission/final-submission.md](final-submission.md) with problem statement, track 09, project description, live/repo links, demo video placeholder, teammates (Sagar Rathi, solo), what was built, Sarvam products used, beta feedback summary, and honest limitations.
 - [x] **Social posts pack:** [docs/posts/social-posts.md](../posts/social-posts.md) with 5 posts for Dec 28 + 5 for Dec 29, verified numbers/request IDs, media suggestions, hashtags, wall-link notes, and the `shipped` site update-form copy.
-- [ ] **BETA_FEEDBACK.md v2:** add recommendations/failure modes/latency section if not already landed by the backend/docs thread; keep `scripts/export_beta_feedback.py` in sync.
+- [ ] **BETA_FEEDBACK.md v2 (owned by docs/feedback thread):** add recommendations/failure modes/latency section if not already landed by the backend/docs thread; keep `scripts/export_beta_feedback.py` in sync.
 
 ---
 
 ## 5. Final Submission & Manual Actions
 
-- [ ] **Check Discord `#rules` / announcements** for the final submission form, team form, cutoff, and how `shipped` is awarded.
-- [ ] **Submit the final submission** (Discord-only) before `2026-12-30 00:00 IST`; target Dec 29 ~20:00 IST. Use the copy-paste block in [final-submission.md](final-submission.md).
-- [ ] **Submit the site update form** with stage `shipped` (copy in [social-posts.md](../posts/social-posts.md)).
-- [ ] **Post 5× Dec 28 + 5× Dec 29** and add each live post URL to the official wall / post form.
-- [ ] **Commit on the public repo on Dec 29 IST** (day-5 streak).
-- [ ] **Set a non-default `COORDINATOR_PIN`** in Vercel project settings.
+- [ ] **Check Discord `#rules` / announcements (manual — Sagar)** for the final submission form, team form, cutoff, and how `shipped` is awarded.
+- [ ] **Submit the final submission (manual — Sagar, Discord-only)** before `2026-12-30 00:00 IST`; target Dec 29 ~20:00 IST. Use the copy-paste block in [final-submission.md](final-submission.md).
+- [ ] **Submit the site update form (manual — Sagar)** with stage `shipped` (copy in [social-posts.md](../posts/social-posts.md)).
+- [ ] **Post 5× Dec 28 + 5× Dec 29 (manual — Sagar)** and add each live post URL to the official wall / post form.
+- [ ] **Commit on the public repo on Dec 29 IST (manual — Sagar)** (day-5 streak).
+- [ ] **Set a non-default `COORDINATOR_PIN` (manual — Sagar)** in Vercel project settings; `/api/health` now warns while the public demo default is in use.

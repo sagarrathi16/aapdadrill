@@ -1,5 +1,7 @@
 # Executive Decision — Sarvam Year-End Hackathon (`2026` · Fresh Track 09 Selection)
 
+> **Historical planning document (pre-build). Shipped state and verification: [README.md](../README.md).**
+
 ## 1. Decision Summary
 - **Recommended Primary Entry:** **`AapdaDrill` (`आपदा ड्रिल`)** (*"Turn any office, hostel, or kitchen safety poster into a 60-second voice emergency drill with realistic shouted panic and smoke coughs so you practice making the right call before the clock runs out."*)
 - **Target Track:** **Track 09 — Beta Testers (`Early Exclusive Access`)**
