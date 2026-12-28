@@ -2,31 +2,58 @@
 
 **Event:** Sarvam Year-End Hackathon (`2026-12-25T00:00:00+05:30` – `2026-12-30T00:00:00+05:30`)  
 **Locked Track:** **Track 09 — Beta Testers (`Early Exclusive Access`)**  
-**Registered Participant:** `Sagar Rathi` (`saga•••808@gmail.com` · slug `OFXDpemtKntx` · verified Beta email invite)
+**Registered Participant:** `Sagar Rathi` (solo)  
+**Last updated:** 2026-12-28
 
 ---
 
 ## 1. Strict Beta NDA & Secret Hygiene (`MANDATORY`)
-- [ ] **Confidential Model ID & Preview URL Zero-Leak Gate:** Run `python scripts/nda_guard.py` before every commit, deploy, and video upload -> **`0 matches`** across Python/TS code, markdown, `BETA_FEEDBACK.md`, screenshots, git history, and `dist/`.
-- [ ] **Runtime-Only Config:** `$SARVAM_API_KEY` and `$SARVAM_TTS_MODEL` stored ONLY in untracked `.env` and host secrets manager (`.env.example` uses `SARVAM_TTS_MODEL=your-beta-tts-model-id`).
-- [ ] **Public Attribution Rule:** Every README section, UI badge, X/LinkedIn post, Tally note, and YouTube script refers strictly to **"Sarvam's latest TTS model"**.
+
+- [x] **Confidential Model ID & Preview URL Zero-Leak Gate:** `python scripts/nda_guard.py` passes with `0 leaks` across source, docs, fixtures, compiled `frontend/dist/`, and git history (verified 2026-12-28).
+- [x] **Runtime-Only Config:** `$SARVAM_API_KEY`, `$SARVAM_TTS_MODEL`, and optional `$SARVAM_PREVIEW_DOCS_HOST` live only in untracked `.env` / host secrets (`.env.example` uses placeholders).
+- [x] **Public Attribution Rule:** README, `BETA_FEEDBACK.md`, `docs/submission/*`, `docs/posts/social-posts.md`, UI, and demo script use only **"Sarvam's latest TTS model"**.
+- [ ] **Before every post / video / push:** re-run `python scripts/nda_guard.py` and confirm `0 leaks`.
 
 ---
 
 ## 2. Eligibility, Streak & Portal Submission Checklist (`Dec 26–29`)
-- [ ] **Hour 0–4 Provisioning & Physics Spike:** Verify `$SARVAM_API_KEY` + `$SARVAM_TTS_MODEL` return `200`, log `/text-to-speech/stream` status (`200` vs `400`), run 12-clip `AapdaDrill` `[COUGH]`/`<shout>`/`Dictate`/`Extract`/`Prism` check + 12-clip `Sukhan` fallback readiness check.
-- [ ] **4 Consecutive Daily Leaderboard Updates (`#update`):**
-  - [ ] **Dec 26 (Started):** Public GitHub repo w/ `nda_guard.py` + Hour-0–4 spike telemetry -> submit `#update` + Post #1 BEFORE midnight IST!
-  - [ ] **Dec 27 (Building):** Live deployed AapdaDrill SPA + pre-audited drills + `Document AI` poster Verify Gate + `Dictate`/`Prism` -> submit `#update` w/ live URL + Post #2.
-  - [ ] **Dec 28 (Building):** Multi-voice `[COUGH]` & raw `<shout>` clipping telemetry (`BETA_FEEDBACK.md`) + `11`-lang debrief + CI badge + **Tally Feedback (`https://tally.so/r/EqK2bo`, `+10` pts)** -> submit `#update` + Post #3.
-  - [ ] **Dec 29 (Shipped — Submit BEFORE `20:00 IST`):** Final polished README + live URL + `<2:30` `1080p` clean video -> submit `#update` (`shipped`) + Launch Post #4 + confirm Track 09 lock!
-- [ ] **Honest Product Checkboxes Only:** Check strictly implemented products (`Document AI`, `Dictate`, `Sarvam Prism`, `Saaras`, `Bulbul`, `Mayura / Sarvam Translate` — zero unchecked/unwired tiles!).
+
+- [x] **Hour 0–4 Provisioning & Physics Spike:** `LOCK_AAPDADRILL`; all gates true; 12-clip `[COUGH]`/`<shout>`/Dictate/Extract/Prism/Mayura spike logged in `docs/spike-results.md` and `BETA_FEEDBACK.md`.
+- [ ] **Daily Leaderboard Updates (`#update`):**
+  - [x] **Dec 26 (Started):** public repo + `nda_guard.py` + Hour 0–4 spike telemetry.
+  - [x] **Dec 27 (Building):** live deployed SPA + pre-audited drills + Document AI verify gate + Dictate/Prism.
+  - [ ] **Dec 28 (Building):** submit `#update` + 5 posts (copy in `docs/posts/social-posts.md`); Tally feedback already submitted (`cp=10`).
+  - [ ] **Dec 29 (Shipped — submit BEFORE `20:00 IST`):** final README + live URL + ≤ 2:30 1080p NDA-clean video + `shipped` update + 5 posts; confirm Track 09 lock.
+- [x] **Honest Product Checkboxes Only:** 7 tiles checked — Sarvam 105B, Sarvam Prism, Saaras, Bulbul, Mayura / Sarvam Translate, Dictate, Document AI — all wired in code; no unchecked/unwired tiles.
 
 ---
 
-## 3. Repository Polish & Final Safety Gate (`HACKATHON_LOSS_MEMORY.md` §5)
-- [ ] **GitHub Meta:** Set repo `description`, `homepage` live link, and topics (`sarvam-year-end-hackathon`, `sarvam-ai`, `beta-testers`, `safety-tech`, `voice-ai`).
-- [ ] **Atomic Commits:** Minimum `8–12` cohesive commits spanning Dec 26–29 (zero single-commit dumps!).
-- [ ] **Top-20 Lines of `README.md`:** Plain-English 1-liner (`0` jargon) + `Live Demo` badge + `<2:30` Demo Video + passing CI badge + clickable **`BETA_FEEDBACK.md`** + crisp hero screenshot/GIF.
-- [ ] **Adversarial `pytest` After Final Edit:** Unverified poster `409`, stale `TOCTOU rule_hash` `409`, coordinator auth `403`, deterministic `"water"` lethal block, raw PCM clipping check, `Dictate` `transcript/text` backtrack diff + no trailing slash, `New Drill` audit log isolation, `nda_guard` clean pass = `100%` passing.
-- [ ] **Clean `< 2:30` Video Retake Check:** Clear voice playback, `Push-to-Call` echo-free mic capture, every proof tab opened live, `0` leaks.
+## 3. Repository Polish & Final Safety Gate
+
+- [x] **GitHub Meta:** repo description, homepage live link, and topics set (`sarvam-year-end-hackathon`, `sarvam-ai`, `beta-testers`, `safety-tech`, `voice-ai`).
+- [x] **Atomic Commits:** 26+ cohesive commits spanning Dec 26–28.
+- [x] **Top of `README.md`:** plain-English 1-liner + live demo link + judge 60-second tour + CI badge + hero screenshot + clickable `BETA_FEEDBACK.md` + request-ID evidence table; demo video placeholder clearly marked "link coming before submission".
+- [x] **Adversarial `pytest`:** `131 passed` covering unverified poster `409`, stale `TOCTOU rule_hash` `409`, coordinator auth `403`, deterministic `"water"` block, raw PCM clipping check, Dictate `transcript`/`text` backtrack diff + no trailing slash, `New Drill` audit isolation, TTS preflight shield, NDA guard, and Vercel serving.
+- [x] **NDA guard:** `python scripts/nda_guard.py` → `0 leaks`; CI runs pytest + NDA guard + frontend build + compiled-bundle NDA guard.
+- [ ] **Demo video:** record/upload ≤ 2:30, 1080p, NDA-clean; run `nda_guard.py`; paste URL into README, `docs/submission/final-submission.md`, and the site update form.
+- [ ] **License:** repo currently has no `LICENSE` file (optional; not required for submission).
+
+---
+
+## 4. Track 09 Evidence Pack
+
+- [x] **Request-ID evidence table:** [docs/submission/request-id-evidence.md](request-id-evidence.md) covers all 7 products with exact request IDs / Extract job IDs, latency, warnings, and artifact links; missing IDs (Prism, Mayura, Saaras, 105B) are marked **pending** with what is needed.
+- [x] **Final submission pack:** [docs/submission/final-submission.md](final-submission.md) with problem statement, track 09, project description, live/repo links, demo video placeholder, teammates (Sagar Rathi, solo), what was built, Sarvam products used, beta feedback summary, and honest limitations.
+- [x] **Social posts pack:** [docs/posts/social-posts.md](../posts/social-posts.md) with 5 posts for Dec 28 + 5 for Dec 29, verified numbers/request IDs, media suggestions, hashtags, wall-link notes, and the `shipped` site update-form copy.
+- [ ] **BETA_FEEDBACK.md v2:** add recommendations/failure modes/latency section if not already landed by the backend/docs thread; keep `scripts/export_beta_feedback.py` in sync.
+
+---
+
+## 5. Final Submission & Manual Actions
+
+- [ ] **Check Discord `#rules` / announcements** for the final submission form, team form, cutoff, and how `shipped` is awarded.
+- [ ] **Submit the final submission** (Discord-only) before `2026-12-30 00:00 IST`; target Dec 29 ~20:00 IST. Use the copy-paste block in [final-submission.md](final-submission.md).
+- [ ] **Submit the site update form** with stage `shipped` (copy in [social-posts.md](../posts/social-posts.md)).
+- [ ] **Post 5× Dec 28 + 5× Dec 29** and add each live post URL to the official wall / post form.
+- [ ] **Commit on the public repo on Dec 29 IST** (day-5 streak).
+- [ ] **Set a non-default `COORDINATOR_PIN`** in Vercel project settings.
