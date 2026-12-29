@@ -11,18 +11,13 @@
    - [Sarvam Full-Stack & Beta TTS Constraints](research/sponsor-technology.md)
    - [Competitor Saturation & 469-Repo Collision Audit](research/problem-and-competitors.md)
    - [Evidence Register (`CSV`)](research/evidence-register.csv)
-5. **Wave 2 Ideation, Scoring & Red Team:**
+5. **Wave 2 Ideation & Scoring:**
    - [Fresh 10-Concept Spec (`B01`–`B10`)](ideation/beta-fresh-longlist.md)
    - [Compact Ideation Summary](ideation/idea-longlist.md)
    - [7-Gate Scorecard, `±25%` Sensitivity & 4-Agent Tally](ideation/idea-scorecard.md)
-   - [Blind Adversarial Red Team Audit (`A1`–`A4` & `NO-GO` Kills)](ideation/red-team-report.md)
-6. **Wave 3 Product, Engineering, Pitch & Submission:**
-   - [Product Requirements Document (`PRD.md`)](product/PRD.md)
+6. **Wave 3 Product & Engineering:**
    - [System Architecture & Sarvam API Contracts](engineering/architecture.md)
    - [80-Hour Execution Plan & Hour-4 Pivot (`Sukhan` Backup)](engineering/execution-plan.md)
-   - [Final Wave-4 Red Team Traceability Audit](engineering/final-red-team-review.md)
-   - [Go-To-Market, `2:25` Live Script & Retake Gate](go-to-market/pitch-and-demo.md)
-   - [Submission Readiness & Compliance Checklist](submission/compliance-checklist.md)
 
 ---
 
