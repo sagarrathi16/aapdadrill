@@ -59,10 +59,6 @@ The product is built around one contrast: **Sarvam's latest TTS model** shouts, 
 |---|---|
 | ![Poster verify](docs/assets/verify.png) | ![Beta Feedback Lab](docs/assets/beta-lab.png) |
 
-<p align="center">
-  <img src="docs/assets/mobile.png" alt="AapdaDrill on a 360px mobile viewport" width="300" />
-</p>
-
 ## What's inside
 
 - **Voice contrast:** hear a panicked emergency alert from Sarvam's latest TTS model next to a calm Bulbul v4 Flash coach voice, plus a Flash Mode comparison.
