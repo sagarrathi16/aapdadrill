@@ -1,98 +1,45 @@
-# Product Requirements Document — AapdaDrill (`आपदा ड्रिल`)
+# Product Requirements Document — **AapdaDrill (`आपदा ड्रिल`)** (`Track 09: Beta Testers`)
 
-> **Plain-English summary:** Turn any office, hostel, or kitchen safety poster into a 60-second voice emergency drill with realistic shouted panic and smoke coughs, so you practice making the right call before the clock runs out.
+> **15-Second Plain-English Pitch:** *"Turn any office, hostel, or kitchen safety poster into a 60-second voice emergency drill with realistic shouted panic and smoke coughs so you practice making the right call before the clock runs out."*
 
-## 1. What AapdaDrill is
+---
 
-AapdaDrill is a browser-based training simulation that turns a safety poster into a short, voice-led emergency drill. The trainee hears a panicked alert, says what they would do, and gets a clear verdict plus calm spoken coaching in their own language.
+## 1. Product Boundaries, Safety Disclaimers & Beta NDA (`Red Team A1–A4` Resolved)
+- **Simulation Training Only (`Red Team A1`):** Every drill screen displays a clear notice: *"Training simulation only — never treats real injuries or overrides certified local emergency instructions. Dial `112` in any real emergency."* Built-in scenarios derive strictly from verified public NDMA / Indian Red Cross / fire-safety checklists.
+- **Strict Beta NDA Policy:** The confidential early-preview TTS identifier lives **exclusively in server `.env`** (`SARVAM_TTS_MODEL`) and is NEVER rendered in UI, code comments, markdown, API payloads sent to browsers, git commits, or demo videos. Refer publicly strictly to **"Sarvam's latest TTS model"**.
+- **Two Clean UI Layers (15s Hero Clarity + Deep Beta Proof):**
+  - **Layer 1 — Active 60s Drill Screen (Zero Jargon):** Poster Highlight Card + **Human Verify Rules Step** (for custom uploads) + **`Flash Mode` Compare Button (implemented)** + **60s Countdown Timer** + **`Push-to-Call` Mic Button** (plus 1-tap SOP action buttons) + **Panic Self-Correction Card (implemented)** (*"Dictate transcript vs cleaned text — confirm before acting"*) + Immediate **Safe / Hazard Verdict**.
+  - **Layer 2 — `Beta Feedback & Clipping Lab` Drawer:** Displays raw `<shout>` peak/clipping counts vs `-1.0 dBTP` mastered audio, pre-audited `[COUGH]` multi-take yield (`request_id`, `warnings`), `suspense` regional parity gaps (`hi/en/ta/bn` vs missing `gu/mr/te/kn/pa/ml/od`), and 1-click **`BETA_FEEDBACK.md`** export.
 
-**Training simulation only.** Follow certified local emergency protocols and dial `112` in any real emergency.
+---
 
-## 2. Who it is for
+## 2. Target Actors & User Flows
+1. **Actor A — Trainee / Floor Marshal / Parent / Hostel Resident (`360px+` Mobile & Desktop SPA):**
+   - Opens live URL (**zero login, zero API key wall, zero red mic popup**). Launches **Drill #1: Hostel Kitchen Grease Fire (`0ms` instant load)** — or uploads a smartphone photo/PDF of their own workplace safety poster (`Document AI Extract` w/ `bbox_norm` preview -> must tap **Confirm Safety Dos & Don'ts** before drill unlocks!).
+   - Clicks **`Flash Mode` Compare Button (implemented on the drill stage)** first (3 seconds): hears flat robotic narration (*"Smoke in kitchen, grease pan ignited"*), immediately feeling zero urgency. Flips back to **`Sarvam's latest TTS model`**: panicked victim erupts in `<fear><shout>` + smoke `[COUGH]` (`varun_en_suspense` / `mukul_hi_suspense`), then `</fear>` cuts cleanly to tense 60s countdown cues.
+   - Holds **`Push-to-Call`** (which **immediately pauses drill speakers** to prevent speaker-to-mic feedback!) and yells under time pressure: *"Throw water on it—no wait, cover with a metal lid and turn off the stove!"*
+   - Sees `Sarvam Dictate`'s raw `transcript` vs cleaned `text` in the **Panic Self-Correction Card (implemented)** (cleaned-text recovery was `8/20` in our benchmark, so both are shown with "confirm before acting" and the raw transcript is kept as the record), deterministic SOP rule check + `Sarvam Prism` (~0.2–0.7s live measured; the 44ms vendor median is not end-to-end) grade **`SAFE CALL — Grease Fire Smothered`**, and hears a calm `Bulbul v4 Flash` debrief in their chosen Indian language (~2.4s live measured; the vendor `<250ms` median is not end-to-end; full respond ~8s).
+2. **Actor B — Safety Coordinator / Beta Evaluator (`Coordinator PIN View` & `Beta Lab`):**
+   - Reviews custom uploaded poster rules (`Confirm SOP Rules` PIN/session lock prevents tampering or silent negation drops like *"Do NOT pour water"* -> `422` block), audits drill history (`New Drill` isolates `session_id` cleanly without erasing `audit_logs`), and exports reproducible **`BETA_FEEDBACK.md`** telemetry.
 
-- **Trainees, floor marshals, parents, and hostel residents** who want to practice the first 60 seconds of an emergency on a phone or laptop.
-- **Safety coordinators and beta evaluators** who upload a workplace poster, confirm the extracted rules, and review drill history and beta feedback.
+---
 
-## 3. The experience
+## 3. Functional Requirements (`FR`) & Execution Modes (`REAL` vs `OFFLINE_FALLBACK`)
 
-1. **Start a drill.** Pick a pre-audited scenario (kitchen grease fire, choking first aid, electrical panel short-circuit) or upload a safety poster.
-2. **Hear the alert.** A short siren and a panicked alert-only clip set the scene. The alert never speaks the solution, and the 60-second clock starts.
-3. **Say what you would do.** Hold **Push-to-Call** to pause the drill audio and speak your call. No mic? Tap a suggested action card or type your call.
-4. **Get a verdict and coaching.** The app shows a stamped verdict (safe call, almost there, unsafe, or time's up) and plays calm spoken coaching in your chosen language. A safe call ends the drill; anything else gives a guiding hint and a retry.
-5. **Upload a poster (optional).** The app extracts hazards, Do's, and Don'ts from the poster and highlights them on the image. A person must confirm the rules before the drill can start.
-
-## 4. What is included
-
-- **Three pre-audited drills:** kitchen grease fire, choking first aid, and electrical panel short-circuit.
-- **Custom poster upload:** extract rules from a photo or PDF, review them, and run a drill based on that poster.
-- **Voice contrast:** hear a panicked emergency alert from Sarvam's latest TTS model next to a calm Bulbul v4 Flash coach voice, plus a Flash Mode comparison.
-- **Echo-free Push-to-Call:** drill audio pauses the moment the mic opens, so the trainee can shout their call without feedback.
-- **Panic self-correction:** if the trainee backtracks mid-sentence, the app shows what they first said and what they finally meant.
-- **Deterministic safety:** dangerous actions such as pouring water on a grease fire are always blocked, even if an AI model would score them highly.
-- **Human verify gate:** custom posters stay unverified until a person confirms the extracted Do's and Don'ts.
-- **Multilingual coaching:** 11 Indian languages for coaching. Four languages use Sarvam's latest TTS model for suspense voices; the other seven use Bulbul v4 Flash fallback audio and show a clear notice in the app.
-- **Poster-aware coaching:** custom posters get hints based on their own verified hazards, Do's, and Don'ts.
-- **AI fallback coach:** when a noisy or paraphrased call matches none of the poster's rules, a fallback model maps it to the poster's rules and writes a short grounded hint. It never changes the verdict.
-- **Beta Feedback Lab:** a footer panel with beta evidence, regional parity, audit rows, and one-click `BETA_FEEDBACK.md` export.
-- **Keyless offline demo:** the app boots with pre-audited drills and captured poster fixtures even without API keys.
-
-## 5. Safety and trust
-
-- **Simulation only:** every drill screen carries the training-simulation notice and reminds users to dial `112` in a real emergency.
-- **No unverified drills:** a custom poster cannot start until a person confirms its rules. If the rules change, old runs are rejected.
-- **Dangerous actions always blocked:** a fixed blocklist overrides any AI scoring for known dangerous actions.
-- **Coordinator edits are protected:** changing verified rules requires a coordinator PIN.
-- **Audit history is append-only:** starting a new drill rotates the session without deleting or changing earlier audit or telemetry rows.
-- **Beta NDA:** the confidential preview TTS model name and preview docs host live only in untracked `.env` or host secrets. Public copy says **"Sarvam's latest TTS model"** everywhere. `scripts/nda_guard.py` fails the build on any leak.
-- **No placement claims:** every metric comes from logged request IDs and measured telemetry.
-
-## 6. How we know it works
-
-- A custom poster cannot start a drill until a person confirms its rules.
-- A stale or tampered rule set is rejected.
-- A coordinator rule edit without the PIN is rejected.
-- A dangerous action like "pour water" is never marked safe, even if a mocked AI score says otherwise.
-- A duplicate request is rejected.
-- Starting a new drill preserves earlier audit rows.
-- A TTS failure during debrief still leaves the verdict saved.
-- The NDA guard reports zero leaks across source, docs, fixtures, compiled frontend, and git history.
-
-## 7. Technical details (for engineers)
-
-<details>
-<summary><strong>API, models, and implementation notes</strong></summary>
-
-### Execution modes
-
-- **Live mode:** calls Sarvam APIs for TTS, Dictate, Prism, Document AI Extract, Mayura, and the 105B fallback coach.
-- **Offline fallback mode:** `AAPDA_OFFLINE_FALLBACK=true` serves pre-audited drills, captured Extract fixtures, compare-voices playback, and browser speech / 1-tap actions with no API key.
-
-### Functional requirements
-
-| ID | Requirement | Live mode | Offline fallback |
+| ID | Requirement | Mode (`REAL` vs `OFFLINE_FALLBACK`) | Sarvam Primitive / Engine |
 |---|---|---|---|
-| **FR-01** | **Instant keyless drills + Flash Mode:** three pre-audited packs (kitchen grease fire, choking first aid, electrical panel short-circuit) play at `0ms` during the 60-second countdown, with a one-click Flash Mode comparison. | Bundled verified WAVs with unmodified `request_id`s + live re-synthesis | Same pre-audited WAVs + Flash pairs |
-| **FR-02** | **Poster extraction + human verify gate:** custom photo/PDF runs `POST /doc-ai/v1/job/extract` (`sarvam-vision-v1`, poll `>=5s`) with structured `{hazards[], critical_dos[], critical_donts[]}` schema returning `bbox_norm` + `confidence`. Rules start `UNVERIFIED`; the UI draws `bbox_norm` boxes and flags low-confidence or missing-negation warnings. A person must confirm the rules (SHA-256 `rule_hash`) before Start Drill unlocks; unverified or stale runs return `409`. | `sarvam-vision-v1` | Captured real Extract JSON + crops for 3 posters |
-| **FR-03** | **Upfront custom drill synthesis:** custom verified posters batch `<shout>` (`16/16`) + `<fear>` + `...` prompts (`<=360` chars/clip, `asyncio.Semaphore(2)`, `timeout=90`, `/stream` probed with REST fallback) before the 60-second clock starts. Multi-take `[COUGH]` stays confined to pre-audited built-in drills. Raw WAVs are inspected for `0.0 dBFS` clipping and mastered to `-1.0 dBTP` for playback. | `SARVAM_TTS_MODEL`, `max=2` semaphore | Pre-audited fixtures |
-| **FR-04** | **Echo-free Push-to-Call:** pressing Push-to-Call immediately `pause()`s drill audio/alarms, records `<=30s`, calls `POST /v2/dictate` (exact path, no trailing slash, emergency `vocabulary` + `sounds_like`, `degraded != null` → Saaras v4), and computes the panic reversal diff between `Dictate.transcript` (raw) and `Dictate.text` (cleaned), not `corrections[]`. Falls back to browser Web Speech or 1-tap action cards. | `POST /v2/dictate` → Saaras v4 backup | Web Speech + sample clips + 1-tap cards |
-| **FR-05** | **Deterministic blocklist + Prism SOP scorer:** every response first runs against deterministic `critical_donts` matchers; non-forbidden actions then run `POST /v2/systemone` (`sarvam-prism`: `choice` = `safe_correct` / `partial_missing_step` / `critical_violation`, threshold `probabilities[choice] >= 0.78`, `0` gen params). Runs inside SQLite `BEGIN IMMEDIATE` verifying the matching `rule_hash` (`409` on mismatch or duplicate submit). | `sarvam-prism` + deterministic Python rules | Recorded Prism scores + deterministic check |
-| **FR-06** | **Multilingual debrief + Beta Feedback Lab:** Mayura translates post-drill feedback across the 11-language allowlist (no `ur-IN`); Bulbul v4 Flash reads the calm debrief (`<250ms`). Exports `BETA_FEEDBACK.md` with `[COUGH]` multi-take yield, raw `<shout>` clipping matrix, Dictate `transcript->text` backtrack accuracy, and missing `gu/mr/te/kn/pa/ml/od` suspense parity. | Mayura + Bulbul v4 Flash | Browser `SpeechSynthesis` + bundled metrics |
-| **FR-07** | **Coordinator lock + audit preservation:** locked rule approvals/custom overrides require a Coordinator PIN token (`403` otherwise); `POST /api/sessions/new` rotates `session_id` without altering `drill_audit` or `beta_telemetry` rows. | SQLite WAL | SQLite WAL |
+| **FR-01** | **Instant Keyless Emergency Drills (`3` Pre-Audited Packs) + `Flash Mode` Compare Button (implemented):** (1) Kitchen Grease Fire (`en-IN` / `hi-IN`), (2) Office/Hostel Choking & First-Aid (`hi-IN` / `bn-IN`), (3) Electrical Panel Short-Circuit (`ta-IN` / `en-IN`). Plays pre-audited multi-take clips at `0ms` during the 60s countdown, with a 1-click **`Flash Mode`** comparison button on Turn 1. | `REAL` (bundled verified WAVs w/ unmodified `request_id`s + live re-synth) & `OFFLINE_FALLBACK` (same pre-audited WAVs + `Flash` pairs) | **"Sarvam's latest TTS model"** (`suspense` + `edtech`) vs **`Bulbul v4 Flash`** |
+| **FR-02** | **Poster Extraction & Mandatory Human SOP Verification Gate (`Red Team A1`):** Custom uploaded PDF/photo runs `POST /doc-ai/v1/job/extract` (`sarvam-vision-v1`, poll `>=5s`) using structured `{hazards[], critical_dos[], critical_donts[]}` schema returning `bbox_norm` + `confidence`. Rules enter **`UNVERIFIED`** state; app draws glowing `bbox_norm` boxes next to extracted Do/Don't toggles (**specifically flagging any `low_confidence` or missing negation `"NOT/NEVER"` warning**). User/coordinator MUST tap **Confirm Verified SOP Rules (`TOCTOU` SHA-256 `rule_hash`)** before `Start Drill` enables (`409` if unverified or stale). | `REAL` (`sarvam-vision-v1`) & `OFFLINE_FALLBACK` (captured real `Extract` JSON + crops for 3 posters) | **`Document AI Extract`** + Human Verify Gate |
+| **FR-03** | **Upfront Custom Drill Synthesis (`Red Team A2`):** When a custom verified poster starts synthesis, backend batches `<shout>` (`16/16`) + `<fear>` + `...` prompts (`<=360` chars/clip, `asyncio.Semaphore(2)`, `timeout=90`, `/stream` probed cleanly with REST fallback) **upfront before the 60s clock begins** (reserving multi-take `[COUGH]` strictly for pre-audited built-in drills so countdowns NEVER stall `9.4s`!). Raw WAVs undergo DSP clipping inspection (`0.0 dBFS` count logged) + `-1.0 dBTP` playback mastering (`Red Team A3`). | `REAL` (`SARVAM_TTS_MODEL`, `max=2` semaphore) & `OFFLINE_FALLBACK` | **"Sarvam's latest TTS model"** + Clipping DSP |
+| **FR-04** | **Echo-Free `Push-to-Call` Panic Voice Capture (`Red Team A3 & A4`):** Pressing **`Push-to-Call`** immediately `pause()`s drill audio/alarms, records `<=30s` audio, calls `POST /v2/dictate` (exact no trailing slash, emergency `vocabulary` + `sounds_like`, `degraded != null -> Saaras v4`), and computes the panic reversal diff accurately between **`Dictate.transcript` (raw) and `Dictate.text` (cleaned)** (*NOT `corrections[]`!*). Falls back seamlessly to Chrome Web Speech or **1-tap SOP Action Cards** in keyless / no-mic mode. | `REAL` (`POST /v2/dictate` -> `Saaras v4` backup) & `OFFLINE_FALLBACK` (Web Speech + sample voice clips + 1-tap cards) | **`Sarvam Dictate`** + **`Saaras v4`** fallback |
+| **FR-05** | **Deterministic Forbidden-Action Blocklist + `Sarvam Prism` SOP Scorer (`Red Team A1`):** Every user response first runs against deterministic forbidden `critical_donts` matchers (never LLM guesses!); non-forbidden actions then run `POST /v2/systemone` (`sarvam-prism`: `choice` = `safe_correct` / `partial_missing_step` / `critical_violation`, thresholded strictly on `probabilities[choice] >= 0.78`, `0` gen params). Measured live Prism latency is ~0.2–0.7s typical (varies with load); the 44ms vendor median is not end-to-end. Runs inside SQLite `BEGIN IMMEDIATE` verifying matching `rule_hash` (`409` on `TOCTOU` mismatch or duplicate submit). | `REAL` (`sarvam-prism` + deterministic Python rules) & `OFFLINE_FALLBACK` (recorded `Prism` scores + deterministic check) | **`Sarvam Prism`** + Deterministic SOP Rules |
+| **FR-06** | **Multilingual Debrief (~2.4s live measured, varies with load) & Unclaimed `BETA_FEEDBACK.md` Lab (`Red Team A4`):** Translates post-drill feedback into **10+ Indian languages** via `Mayura` (`11` supported languages cleanly validated; no `ur-IN`) and reads calm debrief via `Bulbul v4 Flash` (~2.4s live measured, varies with load; the vendor `<250ms` median is not end-to-end; full respond ~8s). Exports **`BETA_FEEDBACK.md`** logging: (1) multi-take `[COUGH]` success rate across `hi/en/ta/bn` `suspense` voices w/ unmodified `request_id`s & `warnings`, (2) raw `<shout>` `0.0 dBFS` sample clipping matrix across `suspense` vs `edtech` voices, (3) `Dictate` `transcript->text` backtrack accuracy under fast speech, and (4) missing `gu/mr/te/kn/pa/ml/od` `suspense` parity matrix. | `REAL` (`Mayura` + `Bulbul v4 Flash`) & `OFFLINE_FALLBACK` (browser `SpeechSynthesis` + bundled metrics) | **`Mayura`**, **`Bulbul v4 Flash`**, Feedback Exporter |
+| **FR-07** | **Hardened Coordinator Lock & Audit Preservation:** Locked rule approvals/custom overrides require Coordinator PIN token (`403` otherwise); `POST /api/sessions/new` isolates a fresh `session_id` without altering or bypassing `drill_audit` or `beta_telemetry` rows. | `REAL` (SQLite WAL) | SQLite WAL + Auth/TOCTOU Guard |
 
-### Non-functional requirements
+---
 
-- **Zero-key first run:** opening `/` with empty API keys boots the kitchen grease fire drill immediately with pre-audited clips, Flash Mode contrast, Web Speech / 1-tap actions, and captured Extract poster boxes.
-- **Stack budget:** `1` Python `FastAPI + SQLite WAL + NumPy DSP` backend (`uvicorn`) + `1` `React + TypeScript + Vite` SPA served statically by FastAPI in production.
-
-### Acceptance criteria
-
-- Unverified poster upload cannot start a drill (`409`).
-- Tampered or stale `rule_hash` on a drill response is rejected (`409`).
-- Coordinator rule update without the PIN is rejected (`403`).
-- A deterministic `"pour water"` action never scores `SAFE`, even if a mocked Prism response suggests high confidence.
-- Concurrent double-submit returns `409`.
-- `New Drill` preserves prior `drill_audit` logs.
-- TTS failure during debrief leaves the drill verdict saved.
-- Exact `/v2/dictate` path (no trailing slash), `transcript` vs `text` diff parser, `degraded` fallback to Saaras v4, Mayura `ur-IN` rejection guard, raw PCM clipping detector (`>=3` consecutive `±1.0`), and `scripts/nda_guard.py` returns `0` leaks.
-
-</details>
+## 4. Non-Functional Requirements (`NFR`) & Acceptance Criteria (`AC`)
+- **NFR-01 Zero-Key First-Run (`<= 10s` First Wow):** Opening `/` with empty API keys boots Drill #1 (`Hostel Grease Fire`) immediately with pre-audited clips, `Flash Mode` contrast, Web Speech / 1-tap SOP actions, and real pre-captured `Extract` poster boxes — zero blocking red warnings.
+- **NFR-02 Stack Budget (`<= 2` Runtime Units):** `1` Python `FastAPI + SQLite WAL + NumPy DSP` backend (`uvicorn`) + `1` `React + TypeScript + Vite` SPA served statically by FastAPI in production.
+- **AC-01 Safety & Negation Integrity:** Automated `pytest` verifies (1) unverified poster upload cannot start drill (`409`), (2) tampered/stale `rule_hash` on drill submission rejects (`409`), (3) coordinator rule update rejects unauth/trainee tokens (`403`), (4) deterministic `"pour water"` action NEVER scores `SAFE` even if mocked `Prism` suggests high confidence (`critical_donts` hard block), (5) concurrent double-submit `-> 409`, (6) `New Drill` preserves prior `drill_audit` logs, and (7) TTS failure during debrief leaves drill verdict saved cleanly.
+- **AC-02 API & NDA Hygiene:** Automated `pytest` verifies exact `/v2/dictate` path (no trailing slash), `transcript` vs `text` diff parser, `degraded` fallback to `Saaras v4`, `Mayura` `ur-IN` rejection guard, raw PCM clipping detector (`>=3` consecutive `±1.0`), and **`scripts/nda_guard.py` returns `0` leaks** across workspace, code, and `dist/`.

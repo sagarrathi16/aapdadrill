@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getBetaFeedbackMarkdown } from "../api";
+import { telemetrySource, telemetrySourceLabel } from "../lib/telemetry";
 import type { AuditRow, TelemetryPayload } from "../types";
 import {
   ActivityIcon,
@@ -58,6 +59,16 @@ function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 
+function SeededBanner() {
+  return (
+    <div className="lab-note">
+      <span className="pill amber">Seeded spike fixtures</span> Captured during the Dec 26–28 spike and
+      bundled in <span className="mono">data/fixtures/drills.json</span>; not live calls from this
+      instance.
+    </div>
+  );
+}
+
 export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, onToast }: Props) {
   const [tab, setTab] = useState<TabKey>("cough");
   const [exporting, setExporting] = useState(false);
@@ -111,7 +122,8 @@ export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, o
             <div>
               <h2>Beta Feedback Lab</h2>
               <p>
-                Live numbers from logged request IDs · {telemetry?.model_label ?? "Sarvam's latest TTS model"} vs{" "}
+                Seeded spike fixtures + live rows from this instance ·{" "}
+                {telemetry?.model_label ?? "Sarvam's latest TTS model"} vs{" "}
                 {telemetry?.flash_model_label ?? "Bulbul v4 Flash"}
               </p>
             </div>
@@ -154,6 +166,7 @@ export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, o
 
           {telemetry && tab === "cough" ? (
             <>
+              <SeededBanner />
               <div className="lab-grid">
                 <div className="lab-card">
                   <div className="stat-value green">
@@ -340,6 +353,7 @@ export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, o
 
           {telemetry && tab === "clipping" ? (
             <>
+              <SeededBanner />
               <div className="lab-note">
                 <strong>Why this matters:</strong> raw <span className="mono">&lt;shout&gt;</span> output
                 clips at 0.0 dBFS while the TTS API still returns{" "}
@@ -407,10 +421,13 @@ export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, o
 
           {telemetry && tab === "dictate" ? (
             <>
+              <SeededBanner />
               <div className="lab-note">
                 <strong>Method:</strong> panic self-correction diffs are computed strictly between{" "}
                 <span className="mono">transcript</span> (raw) and <span className="mono">text</span>{" "}
-                (cleaned). <span className="mono">corrections[]</span> logs custom vocabulary rules, not
+                (cleaned). In our 20-utterance benchmark, cleaned-text recovery was 8/20 (40.0%), so the
+                raw transcript is kept as the record of what was said and the cleaned text is shown for
+                confirmation. <span className="mono">corrections[]</span> logs custom vocabulary rules, not
                 spoken backtracks. <span className="mono">degraded !== null</span> triggers the Saaras v4
                 fallback; clips are capped at 30s / 10MB.
               </div>
@@ -426,13 +443,13 @@ export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, o
                           {row.ok ? "200 OK" : `status ${asString(row.status)}`}
                         </span>
                       </h4>
-                      <div className="probe-label">Raw transcript</div>
+                      <div className="probe-label">Dictate transcript (raw)</div>
                       <div className="probe-raw">{asString(row.transcript)}</div>
-                      <div className="probe-label">Cleaned text</div>
+                      <div className="probe-label">Cleaned text — confirm before acting</div>
                       <div className="probe-clean">{asString(row.text)}</div>
-                      <div className="probe-label">Backtrack diff summary</div>
+                      <div className="probe-label">Transcript vs cleaned diff summary</div>
                       <div className="mono" style={{ color: "var(--ink-soft)" }}>
-                        {asString(diff.summary, "No self-correction detected")}
+                        {asString(diff.summary, "No transcript/text change detected")}
                       </div>
                       <div className="probe-meta">
                         <span className="pill gray">degraded: {row.degraded === null || row.degraded === undefined ? "null" : asString(row.degraded)}</span>
@@ -451,6 +468,7 @@ export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, o
 
           {telemetry && tab === "prism" ? (
             <>
+              <SeededBanner />
               <div className="lab-note">
                 <strong>Safety chain:</strong> Sarvam Prism classifies the cleaned action against the
                 verified SOP, then a deterministic <span className="mono">critical_donts</span> blocklist
@@ -580,6 +598,7 @@ export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, o
 
           {telemetry && tab === "parity" ? (
             <>
+              <SeededBanner />
               <div className="lab-note">
                 <strong>Disclosed honestly:</strong> the beta <span className="mono">suspense</span> voices
                 cover {parity.filter((row) => row.suspense_available).length} languages (
@@ -657,6 +676,14 @@ export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, o
                   .join(" · ")}
               </div>
 
+              <div className="lab-note">
+                <span className="pill green">Live this instance</span>{" "}
+                {telemetry.live_telemetry_count ?? 0} rows from calls made on this server instance ·{" "}
+                <span className="pill gray">Seeded spike fixtures</span>{" "}
+                {telemetry.seeded_telemetry_count ?? 0} bundled rows. Vercel instances keep separate
+                ephemeral state.
+              </div>
+
               <h3 className="card-title" style={{ marginBottom: 8 }}>
                 <ShieldCheckIcon size={16} /> Recent audit events (append-only)
               </h3>
@@ -703,10 +730,11 @@ export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, o
                 <ActivityIcon size={16} /> Beta telemetry rows
               </h3>
               <div className="table-wrap">
-                <table className="data-table" style={{ minWidth: 760 }}>
+                <table className="data-table" style={{ minWidth: 860 }}>
                   <thead>
                     <tr>
                       <th>Slot</th>
+                      <th>Source</th>
                       <th>Speaker</th>
                       <th>Lang</th>
                       <th>Cough</th>
@@ -719,18 +747,24 @@ export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, o
                   <tbody>
                     {dbTelemetry.length === 0 ? (
                       <tr>
-                        <td colSpan={8} style={{ color: "var(--ink-muted)" }}>
+                        <td colSpan={9} style={{ color: "var(--ink-muted)" }}>
                           No telemetry rows yet.
                         </td>
                       </tr>
                     ) : (
                       dbTelemetry.slice(0, 60).map((raw, index) => {
                         const row = asRecord(raw);
+                        const source = telemetrySource(row);
                         return (
                           <tr key={index}>
                             <td>
                               <span className={`pill ${row.model_slot === "latest_tts" ? "amber" : "blue"}`}>
                                 {asString(row.model_slot)}
+                              </span>
+                            </td>
+                            <td>
+                              <span className={`pill ${source === "live" ? "green" : "gray"}`}>
+                                {telemetrySourceLabel(source)}
                               </span>
                             </td>
                             <td>{asString(row.speaker_id)}</td>
@@ -761,9 +795,12 @@ export function BetaLab({ open, onClose, telemetry, audit, loading, onRefresh, o
           {telemetry ? (
             <div className="lab-note" style={{ marginTop: 16, marginBottom: 0 }}>
               <InfoIcon size={13} style={{ verticalAlign: "-2px", marginRight: 5 }} />
-              All numbers are read live from <span className="mono">data/fixtures/drills.json</span> (built
-              from <span className="mono">tmp/spike/results.json</span>) and the SQLite audit/telemetry
-              tables. No fabricated metrics. Training simulation only — dial 112 in any real emergency.
+              Fixture tables are seeded spike fixtures from{" "}
+              <span className="mono">data/fixtures/drills.json</span> (built from{" "}
+              <span className="mono">tmp/spike/results.json</span>); rows marked{" "}
+              <span className="mono">Live this instance</span> come from this server instance&apos;s SQLite
+              audit/telemetry tables. No fabricated metrics. Training simulation only — dial 112 in any
+              real emergency.
             </div>
           ) : null}
         </div>

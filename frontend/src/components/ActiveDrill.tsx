@@ -25,10 +25,13 @@ import {
 } from "./Icons";
 import { VerdictCard } from "./VerdictCard";
 import { Waveform } from "./Waveform";
+import { splitCustomActions } from "../lib/panicDiff";
 
 export interface CustomAudio {
   panic_url?: string | null;
   dispatcher_url?: string | null;
+  panic_data_url?: string | null;
+  dispatcher_data_url?: string | null;
   panic_text?: string;
   dispatcher_text?: string;
   source?: string;
@@ -72,14 +75,6 @@ type SpeechRecognitionLike = {
 const DRILL_SECONDS = 60;
 const MAX_CLIP_MS = 30_000;
 const ALERT_FALLBACK_URL = "/api/audio/fixtures/audio/alert_siren.wav";
-
-function stripNegation(text: string): string {
-  const cleaned = text
-    .replace(/^\s*(do\s+not|don['’]t|never|avoid|must\s+not|should\s+not)\s+/i, "")
-    .replace(/^\s*not\s+/i, "")
-    .trim();
-  return cleaned || text;
-}
 
 function shortHash(hash: string | null | undefined): string {
   if (!hash) return "—";
@@ -174,9 +169,9 @@ export function ActiveDrill({
       };
     }
     return {
-      panic: posterAudio?.panic_url ?? null,
+      panic: posterAudio?.panic_data_url ?? posterAudio?.panic_url ?? null,
       flash: null,
-      dispatcher: posterAudio?.dispatcher_url ?? null,
+      dispatcher: posterAudio?.dispatcher_data_url ?? posterAudio?.dispatcher_url ?? null,
       panicSource: posterAudio?.source ?? null,
       flashSource: null,
     };
@@ -220,17 +215,14 @@ export function ActiveDrill({
     };
   }, [drill, poster]);
 
-  const actions = useMemo(() => {
-    if (drill) return drill.actions;
-    if (!poster) return [];
-    const dos = poster.critical_dos ?? [];
-    const donts = poster.critical_donts ?? [];
-    const list: string[] = [];
-    if (dos.length > 1) list.push(dos.join(" and "));
-    if (dos.length > 2) list.push(dos.slice(0, 2).join(" and "));
-    else if (dos[0]) list.push(dos[0]);
-    donts.slice(0, 2).forEach((d) => list.push(stripNegation(d)));
-    return list;
+  const actionGroups = useMemo(() => {
+    if (drill) {
+      const unsafe = drill.unsafe_actions ?? [];
+      const safe = drill.safe_actions ?? drill.actions.filter((action) => !unsafe.includes(action));
+      return { safe, unsafe };
+    }
+    if (!poster) return { safe: [], unsafe: [] };
+    return splitCustomActions(poster.critical_dos ?? [], poster.critical_donts ?? []);
   }, [drill, poster]);
 
   const pauseAllAudio = useCallback(() => {
@@ -273,8 +265,14 @@ export function ActiveDrill({
   }, [onToast]);
 
   const playClip = useCallback(
-    (url: string | null, kind: PlayingKind, fallbackText?: string, fallbackLang?: string) => {
-      if (phaseRef.current === "ready") beginClockRef.current();
+    (
+      url: string | null,
+      kind: PlayingKind,
+      fallbackText?: string,
+      fallbackLang?: string,
+      startClock = true,
+    ) => {
+      if (startClock && phaseRef.current === "ready") beginClockRef.current();
       if (playing === kind) {
         pauseAllAudio();
         return;
@@ -981,6 +979,26 @@ export function ActiveDrill({
     setDrillLang(code);
   };
 
+  const handlePlayFlashBaseline = () => {
+    if (playing === "flash") {
+      pauseAllAudio();
+      return;
+    }
+    playClip(clips.flash, "flash", currentFlashText, drillLang, false);
+  };
+
+  const handlePlayLatestPanic = () => {
+    if (playing === "panic" || playing === "alert") {
+      pauseAllAudio();
+      return;
+    }
+    if (phaseRef.current === "ready") {
+      attemptStart();
+      return;
+    }
+    playClip(clips.panic, "panic", currentPanicText, drillLang, false);
+  };
+
   const handleAction = (text: string) => {
     if (phaseRef.current === "ready") beginClockRef.current();
     pauseAllAudio();
@@ -1139,6 +1157,47 @@ export function ActiveDrill({
               </span>
             </div>
 
+            {clips.flash && !result ? (
+              <div className="voice-contrast" aria-label="Compare voices">
+                <div className={`voice-card ${playing === "flash" ? "flash-active" : ""}`}>
+                  <div className="voice-card-head">
+                    <h4>Flat baseline</h4>
+                    <span className="voice-badge cool">Bulbul v4 Flash</span>
+                  </div>
+                  <p>Calm, even readout of the same emergency line — no panic, no shout, no smoke cough.</p>
+                  <button
+                    className={`play-btn ${playing === "flash" ? "playing" : ""}`}
+                    onClick={handlePlayFlashBaseline}
+                    disabled={phase === "submitting"}
+                  >
+                    {playing === "flash" ? <PauseIcon size={14} /> : <PlayIcon size={14} />}
+                    {playing === "flash" ? "Stop flat baseline" : "Hear flat Bulbul v4 Flash"}
+                  </button>
+                </div>
+                <div className={`voice-card ${playing === "panic" || playing === "alert" ? "active" : ""}`}>
+                  <div className="voice-card-head">
+                    <h4>Panic alert</h4>
+                    <span className="voice-badge hot">Sarvam&apos;s latest TTS model</span>
+                  </div>
+                  <p>Shouted panic, fear, and smoke coughs — the same emergency, the way it actually feels.</p>
+                  <button
+                    className={`play-btn ${playing === "panic" || playing === "alert" ? "playing" : ""}`}
+                    onClick={handlePlayLatestPanic}
+                    disabled={phase === "submitting"}
+                  >
+                    {playing === "panic" || playing === "alert" ? (
+                      <PauseIcon size={14} />
+                    ) : (
+                      <PlayIcon size={14} />
+                    )}
+                    {playing === "panic" || playing === "alert"
+                      ? "Stop panic alert"
+                      : "Hear Sarvam's latest TTS model"}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
             {flashFallback ? (
               <div className="info-banner" style={{ marginTop: 10 }}>
                 <InfoIcon size={14} />
@@ -1261,12 +1320,12 @@ export function ActiveDrill({
                 </div>
               ) : null}
 
-              <div className="divider-label">Or tap a SOP action</div>
+              <div className="divider-label">Or tap a safe response</div>
               <div className="action-grid">
-                {actions.map((action, index) => (
+                {actionGroups.safe.map((action, index) => (
                   <button
-                    key={`${index}-${action}`}
-                    className="action-btn"
+                    key={`safe-${index}-${action}`}
+                    className="action-btn safe"
                     onClick={() => handleAction(action)}
                     disabled={!canCall || isSubmitting}
                   >
@@ -1275,6 +1334,28 @@ export function ActiveDrill({
                   </button>
                 ))}
               </div>
+
+              {actionGroups.unsafe.length ? (
+                <>
+                  <div className="divider-label">Unsafe reflex (demo only)</div>
+                  <p className="unsafe-reflex-note">
+                    Tap to test the safety guard — these are never SOP actions.
+                  </p>
+                  <div className="action-grid">
+                    {actionGroups.unsafe.map((action, index) => (
+                      <button
+                        key={`unsafe-${index}-${action}`}
+                        className="action-btn danger"
+                        onClick={() => handleAction(action)}
+                        disabled={!canCall || isSubmitting}
+                      >
+                        <AlertTriangleIcon size={15} className="ab-icon" />
+                        <span>{action}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : null}
 
               <div className="divider-label">Or type your call</div>
               <div className="type-row">

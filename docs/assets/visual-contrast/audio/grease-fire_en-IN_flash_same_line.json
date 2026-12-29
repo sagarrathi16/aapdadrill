@@ -1,0 +1,117 @@
+{
+  "drill_id": "grease-fire",
+  "language_code": "en-IN",
+  "speaker": "shubh_enhi_ads",
+  "model_label": "Bulbul v4 Flash",
+  "prompt_text": "Help! The oil in the pan has caught fire! Smoke is everywhere! I can't see! What do I do?!",
+  "request_id": "20261228_dbe575e5-0b5d-409e-90e8-b1831912163c",
+  "warnings": [],
+  "latency_ms": 11382.1,
+  "raw_file": "grease-fire_en-IN_flash_same_line_raw.wav",
+  "mastered_file": "grease-fire_en-IN_flash_same_line.wav",
+  "raw_analysis": {
+    "sample_rate": 24000,
+    "duration_s": 5.52,
+    "raw_peak_dbfs": -0.0,
+    "raw_rms_dbfs": -12.77,
+    "raw_clipped_samples": 3,
+    "raw_clipped_runs": 0,
+    "max_clipped_run": 1,
+    "true_peak_dbtp": 0.07,
+    "cough_transients": [
+      {
+        "time_s": 0.25,
+        "peak_db": -31.6,
+        "rise_db": 28.46,
+        "decay_db": 88.4,
+        "flatness": 0.051,
+        "zcr": 0.084,
+        "duration_ms": 200.0,
+        "score": 0.55
+      },
+      {
+        "time_s": 1.8,
+        "peak_db": -10.17,
+        "rise_db": 12.06,
+        "decay_db": 17.39,
+        "flatness": 0.011,
+        "zcr": 0.211,
+        "duration_ms": 200.0,
+        "score": 0.65
+      },
+      {
+        "time_s": 2.03,
+        "peak_db": -10.58,
+        "rise_db": 16.98,
+        "decay_db": 70.99,
+        "flatness": 0.001,
+        "zcr": 0.064,
+        "duration_ms": 200.0,
+        "score": 0.65
+      },
+      {
+        "time_s": 2.7,
+        "peak_db": -6.29,
+        "rise_db": 15.83,
+        "decay_db": 19.22,
+        "flatness": 0.0,
+        "zcr": 0.02,
+        "duration_ms": 200.0,
+        "score": 0.5
+      },
+      {
+        "time_s": 2.94,
+        "peak_db": -7.23,
+        "rise_db": 16.83,
+        "decay_db": 10.75,
+        "flatness": 0.019,
+        "zcr": 0.083,
+        "duration_ms": 200.0,
+        "score": 0.55
+      },
+      {
+        "time_s": 3.95,
+        "peak_db": -10.08,
+        "rise_db": 13.43,
+        "decay_db": 18.13,
+        "flatness": 0.001,
+        "zcr": 0.042,
+        "duration_ms": 200.0,
+        "score": 0.4
+      },
+      {
+        "time_s": 4.3,
+        "peak_db": -9.85,
+        "rise_db": 9.46,
+        "decay_db": 96.26,
+        "flatness": 0.001,
+        "zcr": 0.051,
+        "duration_ms": 200.0,
+        "score": 0.3
+      },
+      {
+        "time_s": 4.75,
+        "peak_db": -8.22,
+        "rise_db": 23.25,
+        "decay_db": 7.36,
+        "flatness": 0.0,
+        "zcr": 0.027,
+        "duration_ms": 200.0,
+        "score": 0.3
+      }
+    ],
+    "cough_count": 4,
+    "cough_detected": true,
+    "speech_ratio": 0.751
+  },
+  "master_info": {
+    "target_dbtp": -1.0,
+    "raw_true_peak_dbtp": 0.07,
+    "gain_db": -1.07,
+    "mastered_peak_dbtp": -1.0,
+    "mastered_peak_dbfs": -1.07,
+    "mastered_rms_dbfs": -13.83,
+    "mastered_lufs": -14.32
+  },
+  "fetched_at": "2026-12-28T15:30:58.272142+00:00"
+}

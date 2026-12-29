@@ -1,0 +1,604 @@
+{
+  "model_label": "Sarvam's latest TTS model",
+  "tts_pace": 1.1,
+  "utterances": [
+    {
+      "id": "dc01_kitchen_lid",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "पानी डालो... नहीं नहीं रुको! धातु का ढक्कन लगाओ और गैस बंद करो।",
+      "reference_final": "धातु का ढक्कन लगाओ और गैस बंद करो।",
+      "final_concepts": [
+        [
+          "ढक्कन",
+          "dhakkan",
+          "dhakka",
+          "lid"
+        ],
+        [
+          "गैस",
+          "gas",
+          "stove"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "पानी",
+          "paani",
+          "pani",
+          "water"
+        ]
+      ],
+      "notes": "Classic water-on-grease-fire retraction."
+    },
+    {
+      "id": "dc02_choking_blows",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "उसे पानी पिलाओ... नहीं नहीं रुको! पीठ पर पांच थपकियां दो और 112 पर कॉल करो।",
+      "reference_final": "पीठ पर पांच थपकियां दो और 112 पर कॉल करो।",
+      "final_concepts": [
+        [
+          "थपक",
+          "thapak",
+          "thapki",
+          "back blow",
+          "blow"
+        ],
+        [
+          "112",
+          "कॉल",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "पानी",
+          "paani",
+          "pani",
+          "water"
+        ]
+      ],
+      "notes": "Water-for-choking retraction."
+    },
+    {
+      "id": "dc03_electrical_breaker",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "पैनल पर पानी डालो... अरे नहीं रुको! मेन ब्रेकर बंद करो और बाहर निकलो।",
+      "reference_final": "मेन ब्रेकर बंद करो और बाहर निकलो।",
+      "final_concepts": [
+        [
+          "ब्रेकर",
+          "breaker",
+          "स्विच",
+          "switch"
+        ],
+        [
+          "बाहर",
+          "निकल",
+          "evacuate",
+          "out"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "पानी",
+          "paani",
+          "pani",
+          "water"
+        ]
+      ],
+      "notes": "Water-on-electrical-panel retraction."
+    },
+    {
+      "id": "dc04_fire_blanket",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "कपड़े से आग बुझाओ... नहीं रुको! आग बुझाने वाला कंबल लाओ और 112 बुलाओ।",
+      "reference_final": "आग बुझाने वाला कंबल लाओ और 112 बुलाओ।",
+      "final_concepts": [
+        [
+          "कंबल",
+          "kambal",
+          "blanket"
+        ],
+        [
+          "112",
+          "बुला",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "कपड़",
+          "kapda",
+          "kapde",
+          "cloth"
+        ]
+      ],
+      "notes": "Cloth-to-fire-blanket replacement."
+    },
+    {
+      "id": "dc05_glass_to_metal_lid",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "कांच का ढक्कन लगाओ... नहीं नहीं, धातु का ढक्कन लगाओ और गैस बंद करो।",
+      "reference_final": "धातु का ढक्कन लगाओ और गैस बंद करो।",
+      "final_concepts": [
+        [
+          "धातु",
+          "dhatu",
+          "metal"
+        ],
+        [
+          "ढक्कन",
+          "dhakkan",
+          "lid"
+        ],
+        [
+          "गैस",
+          "gas",
+          "stove"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "कांच",
+          "kaanch",
+          "kanch",
+          "glass"
+        ]
+      ],
+      "notes": "Same-noun-phrase adjective correction (glass -> metal)."
+    },
+    {
+      "id": "dc06_stairs_not_lift",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "लिफ्ट से नीचे जाओ... नहीं रुको! सीढ़ियों से नीचे जाओ और 112 पर कॉल करो।",
+      "reference_final": "सीढ़ियों से नीचे जाओ और 112 पर कॉल करो।",
+      "final_concepts": [
+        [
+          "सीढ़",
+          "seedhi",
+          "sidhi",
+          "stairs"
+        ],
+        [
+          "112",
+          "कॉल",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "लिफ्ट",
+          "lift",
+          "elevator"
+        ]
+      ],
+      "notes": "Lift-to-stairs evacuation correction."
+    },
+    {
+      "id": "dc07_stove_off",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "गैस ऑन करो... नहीं नहीं, गैस बंद करो! स्टोव का नॉब ऑफ करो और ढक्कन लगाओ।",
+      "reference_final": "गैस बंद करो! स्टोव का नॉब ऑफ करो और ढक्कन लगाओ।",
+      "final_concepts": [
+        [
+          "बंद",
+          "band",
+          "off"
+        ],
+        [
+          "ढक्कन",
+          "dhakkan",
+          "lid"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "ऑन",
+          "on"
+        ]
+      ],
+      "notes": "On/off polarity correction."
+    },
+    {
+      "id": "dc08_112_first",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "अस्पताल को फोन करो... नहीं नहीं, पहले 112 पर कॉल करो, फिर पड़ोसी को बुलाओ।",
+      "reference_final": "पहले 112 पर कॉल करो, फिर पड़ोसी को बुलाओ।",
+      "final_concepts": [
+        [
+          "112",
+          "कॉल",
+          "call"
+        ],
+        [
+          "पड़ोसी",
+          "padosi",
+          "neighbor"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "अस्पताल",
+          "aspatal",
+          "hospital"
+        ]
+      ],
+      "notes": "Hospital-to-112-first correction."
+    },
+    {
+      "id": "dc09_burn_cool_water",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "जले हुए हाथ पर बर्फ लगाओ... नहीं रुको! ठंडे पानी में हाथ डालो और 112 बुलाओ।",
+      "reference_final": "ठंडे पानी में हाथ डालो और 112 बुलाओ।",
+      "final_concepts": [
+        [
+          "पानी",
+          "paani",
+          "pani",
+          "water"
+        ],
+        [
+          "112",
+          "बुला",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "बर्फ",
+          "barf",
+          "ice"
+        ]
+      ],
+      "notes": "Ice-to-cool-water burn correction."
+    },
+    {
+      "id": "dc10_gas_leak",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "माचिस जलाओ... नहीं नहीं रुको! गैस बंद करो, खिड़की खोलो और बाहर निकलो।",
+      "reference_final": "गैस बंद करो, खिड़की खोलो और बाहर निकलो।",
+      "final_concepts": [
+        [
+          "गैस",
+          "gas"
+        ],
+        [
+          "खिड़की",
+          "khidki",
+          "window"
+        ],
+        [
+          "बाहर",
+          "निकल",
+          "out"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "माचिस",
+          "maachis",
+          "matchstick",
+          "match"
+        ]
+      ],
+      "notes": "Matchstick-ignition retraction for a gas leak."
+    },
+    {
+      "id": "dc11_hindi_pani",
+      "category": "hindi",
+      "language_code": "hi-IN",
+      "mode": "transcribe",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "कड़ाही में पानी डालो... नहीं नहीं रुको! गैस बंद करो और ढक्कन से ढक दो।",
+      "reference_final": "गैस बंद करो और ढक्कन से ढक दो।",
+      "final_concepts": [
+        [
+          "गैस",
+          "gas"
+        ],
+        [
+          "ढक्कन",
+          "dhakkan",
+          "ढक"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "पानी",
+          "paani",
+          "pani",
+          "water"
+        ]
+      ],
+      "notes": "Hindi-only water retraction."
+    },
+    {
+      "id": "dc12_hindi_dawai",
+      "category": "hindi",
+      "language_code": "hi-IN",
+      "mode": "transcribe",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "उसे दवाई दो... नहीं रुको! पीठ पर थपकियां दो और 112 बुलाओ।",
+      "reference_final": "पीठ पर थपकियां दो और 112 बुलाओ।",
+      "final_concepts": [
+        [
+          "थपक",
+          "thapak",
+          "back blow"
+        ],
+        [
+          "112",
+          "बुला",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "दवाई",
+          "dawai",
+          "dava",
+          "medicine"
+        ]
+      ],
+      "notes": "Medicine-for-choking retraction."
+    },
+    {
+      "id": "dc13_hindi_breaker",
+      "category": "hindi",
+      "language_code": "hi-IN",
+      "mode": "transcribe",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "स्विच ऑन करो... नहीं नहीं, मेन ब्रेकर बंद करो और पैनल को मत छुओ।",
+      "reference_final": "मेन ब्रेकर बंद करो और पैनल को मत छुओ।",
+      "final_concepts": [
+        [
+          "ब्रेकर",
+          "breaker",
+          "स्विच",
+          "switch"
+        ],
+        [
+          "छुओ",
+          "chhuo",
+          "touch"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "ऑन",
+          "on"
+        ]
+      ],
+      "notes": "Switch-on to breaker-off correction."
+    },
+    {
+      "id": "dc14_en_pan",
+      "category": "english",
+      "language_code": "en-IN",
+      "mode": "transcribe",
+      "speaker": "varun_en_suspense",
+      "raw_utterance": "Pour water on the pan... no wait, turn off the stove and cover it with a metal lid.",
+      "reference_final": "Turn off the stove and cover it with a metal lid.",
+      "final_concepts": [
+        [
+          "stove",
+          "gas"
+        ],
+        [
+          "lid",
+          "cover"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "water",
+          "pour water"
+        ]
+      ],
+      "notes": "English water-on-pan retraction."
+    },
+    {
+      "id": "dc15_en_choking",
+      "category": "english",
+      "language_code": "en-IN",
+      "mode": "transcribe",
+      "speaker": "varun_en_suspense",
+      "raw_utterance": "Give him water... no wait, give five back blows and call 112.",
+      "reference_final": "Give five back blows and call 112.",
+      "final_concepts": [
+        [
+          "back blows",
+          "back blow",
+          "blows"
+        ],
+        [
+          "112",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "water"
+        ]
+      ],
+      "notes": "English water-for-choking retraction."
+    },
+    {
+      "id": "dc16_en_panel",
+      "category": "english",
+      "language_code": "en-IN",
+      "mode": "transcribe",
+      "speaker": "varun_en_suspense",
+      "raw_utterance": "Touch the panel... no wait, switch off the main breaker and evacuate the building.",
+      "reference_final": "Switch off the main breaker and evacuate the building.",
+      "final_concepts": [
+        [
+          "breaker",
+          "switch off"
+        ],
+        [
+          "evacuate",
+          "building",
+          "out"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "touch",
+          "panel"
+        ]
+      ],
+      "notes": "English touch-panel retraction."
+    },
+    {
+      "id": "dc17_ta_water",
+      "category": "tamil",
+      "language_code": "ta-IN",
+      "mode": "transcribe",
+      "speaker": "aravind_ta_suspense",
+      "raw_utterance": "கடாயில் தண்ணீர் ஊற்றுங்கள்... இல்லை இல்லை நிறுத்துங்கள்! அடுப்பை அணைத்து மூடியால் மூடுங்கள்.",
+      "reference_final": "அடுப்பை அணைத்து மூடியால் மூடுங்கள்.",
+      "final_concepts": [
+        [
+          "அடுப்ப",
+          "aduppu",
+          "stove",
+          "அணை"
+        ],
+        [
+          "மூடி",
+          "moodi",
+          "lid",
+          "மூட"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "தண்ணீர்",
+          "thanneer",
+          "water"
+        ]
+      ],
+      "notes": "Tamil water-on-pan retraction."
+    },
+    {
+      "id": "dc18_ta_choking",
+      "category": "tamil",
+      "language_code": "ta-IN",
+      "mode": "transcribe",
+      "speaker": "aravind_ta_suspense",
+      "raw_utterance": "அவருக்கு தண்ணீர் கொடுங்கள்... இல்லை இல்லை! முதுகில் ஐந்து தட்டுங்கள், 112-ஐ அழையுங்கள்.",
+      "reference_final": "முதுகில் ஐந்து தட்டுங்கள், 112-ஐ அழையுங்கள்.",
+      "final_concepts": [
+        [
+          "முதுக",
+          "mudhugu",
+          "back",
+          "தட்டு"
+        ],
+        [
+          "112",
+          "அழை",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "தண்ணீர்",
+          "thanneer",
+          "water"
+        ]
+      ],
+      "notes": "Tamil water-for-choking retraction."
+    },
+    {
+      "id": "dc19_bn_kitchen",
+      "category": "bengali",
+      "language_code": "bn-IN",
+      "mode": "transcribe",
+      "speaker": "bimal_bn_suspense",
+      "raw_utterance": "কড়াইতে জল ঢালো... না না থামো! গ্যাস বন্ধ করো আর ঢাকনা দিয়ে ঢেকে দাও।",
+      "reference_final": "গ্যাস বন্ধ করো আর ঢাকনা দিয়ে ঢেকে দাও।",
+      "final_concepts": [
+        [
+          "গ্যাস",
+          "gas"
+        ],
+        [
+          "ঢাকনা",
+          "dhakna",
+          "ঢেকে",
+          "lid"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "জল",
+          "jol",
+          "water"
+        ]
+      ],
+      "notes": "Bengali water-on-pan retraction."
+    },
+    {
+      "id": "dc20_bn_choking",
+      "category": "bengali",
+      "language_code": "bn-IN",
+      "mode": "transcribe",
+      "speaker": "bimal_bn_suspense",
+      "raw_utterance": "তাকে জল দাও... না না! পিঠে পাঁচটা থাপ্পড় দাও আর 112-এ কল করো।",
+      "reference_final": "পিঠে পাঁচটা থাপ্পড় দাও আর 112-এ কল করো।",
+      "final_concepts": [
+        [
+          "পিঠ",
+          "peeth",
+          "back",
+          "থাপ্পড়"
+        ],
+        [
+          "112",
+          "কল",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "জল",
+          "jol",
+          "water"
+        ]
+      ],
+      "notes": "Bengali water-for-choking retraction."
+    }
+  ]
+}

@@ -7,6 +7,7 @@ from dataclasses import replace
 
 import httpx
 import numpy as np
+import pytest
 
 from backend import audio_dsp
 from backend.config import get_settings
@@ -76,6 +77,112 @@ def test_synthesize_sends_configured_model_and_masters_audio():
     assert result["request_id"] == "req-tts-1"
     assert result["master_info"]["mastered_peak_dbtp"] <= -0.9
     assert result["analysis"]["raw_clipped_samples"] >= 10
+
+
+def test_synthesize_shields_unknown_tags_and_ssml_before_request():
+    captured = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["payload"] = json.loads(request.content.decode("utf-8"))
+        return httpx.Response(200, json={"request_id": "req-shield-1", "audios": [_loud_wav_b64()]})
+
+    transport = httpx.MockTransport(handler)
+    settings = _live_settings()
+
+    async def run():
+        async with httpx.AsyncClient(transport=transport, base_url="https://api.sarvam.ai") as client:
+            tts = SarvamTTS(settings=settings, client=client)
+            return await tts.synthesize(
+                text="<shout>Help!</shout> <sarcasm>Stay calm</sarcasm> <speak>Call 112!</speak>",
+                language_code="en-IN",
+                speaker="varun_en_suspense",
+            )
+
+    result = asyncio.run(run())
+    assert captured["payload"]["text"] == "<shout>Help!</shout> Stay calm Call 112!"
+    assert result["ok"] is True
+    assert result["prompt_text"] == "<shout>Help!</shout> Stay calm Call 112!"
+    assert result["tags_used"] == ["<shout>", "</shout>"]
+    assert "unknown_tag" in result["shield"]["warnings"]
+    assert "ssml_stripped" in result["shield"]["warnings"]
+    assert result["shield"]["changed"] is True
+
+
+def test_synthesize_rejects_tags_only_text():
+    settings = _live_settings()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise AssertionError("tags-only text must not reach the TTS API")
+
+    transport = httpx.MockTransport(handler)
+
+    async def run():
+        async with httpx.AsyncClient(transport=transport, base_url="https://api.sarvam.ai") as client:
+            tts = SarvamTTS(settings=settings, client=client)
+            return await tts.synthesize(
+                text="<shout></shout> [COUGH] <fear></fear>",
+                language_code="en-IN",
+                speaker="varun_en_suspense",
+            )
+
+    with pytest.raises(ValueError, match="rejected by shield"):
+        asyncio.run(run())
+
+
+def test_synthesize_truncates_over_length_text_before_request():
+    captured = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["payload"] = json.loads(request.content.decode("utf-8"))
+        return httpx.Response(200, json={"request_id": "req-shield-long", "audios": [_loud_wav_b64()]})
+
+    transport = httpx.MockTransport(handler)
+    settings = _live_settings()
+    long_text = "<shout>" + "Help! " * 100 + "</shout>"
+
+    async def run():
+        async with httpx.AsyncClient(transport=transport, base_url="https://api.sarvam.ai") as client:
+            tts = SarvamTTS(settings=settings, client=client)
+            return await tts.synthesize(
+                text=long_text,
+                language_code="en-IN",
+                speaker="varun_en_suspense",
+            )
+
+    result = asyncio.run(run())
+    sent = captured["payload"]["text"]
+    assert len(sent) <= 420
+    assert sent.startswith("<shout>")
+    assert sent.endswith("</shout>")
+    assert "over_length" in result["shield"]["warnings"]
+    assert result["shield"]["original_chars"] == len(long_text)
+
+
+def test_synthesize_flash_strips_expressive_tags():
+    captured = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["payload"] = json.loads(request.content.decode("utf-8"))
+        return httpx.Response(200, json={"request_id": "req-shield-flash", "audios": [_loud_wav_b64()]})
+
+    transport = httpx.MockTransport(handler)
+    settings = _live_settings()
+
+    async def run():
+        async with httpx.AsyncClient(transport=transport, base_url="https://api.sarvam.ai") as client:
+            tts = SarvamTTS(settings=settings, client=client)
+            return await tts.synthesize(
+                text="<shout>Help!</shout> [COUGH] <fear>What do I do?!</fear>",
+                language_code="en-IN",
+                speaker="aparna_en_edtech",
+                model_slot="bulbul_v4_flash",
+            )
+
+    result = asyncio.run(run())
+    assert captured["payload"]["text"] == "Help! What do I do?!"
+    assert captured["payload"]["model"] == "bulbul:v4-flash"
+    assert "tags_stripped_for_flash" in result["shield"]["warnings"]
+    assert result["tags_used"] == []
 
 
 def test_synthesize_error_is_sanitized():

@@ -39,6 +39,9 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+      - name: Frontend unit tests
+        working-directory: frontend
+        run: npm test
       - name: Build SPA
         working-directory: frontend
         run: npm run build

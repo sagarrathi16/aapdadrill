@@ -207,7 +207,7 @@ export async function updatePosterRules(
     coordinator_pin: string;
     poster_token?: string;
   },
-): Promise<{ poster: Poster; rule_hash: string; poster_token?: string }> {
+): Promise<{ poster: Poster; audio?: Record<string, unknown>; rule_hash: string; poster_token?: string }> {
   return request(`/api/posters/${posterId}/rules`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

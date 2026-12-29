@@ -76,6 +76,7 @@ export function PosterVerify({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
     setHazards(poster.hazards ?? []);
@@ -83,8 +84,12 @@ export function PosterVerify({
     setDonts(poster.critical_donts ?? []);
     setConfirmed(false);
     setError(null);
-    setSuccess(null);
+    setDirty(false);
   }, [poster.id, poster.updated_at]);
+
+  useEffect(() => {
+    setSuccess(null);
+  }, [poster.id]);
 
   const boxes = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -133,16 +138,22 @@ export function PosterVerify({
   const updateItem = (setter: React.Dispatch<React.SetStateAction<string[]>>, index: number, value: string) => {
     setter((prev) => prev.map((item, i) => (i === index ? value : item)));
     setSuccess(null);
+    setDirty(true);
+    setConfirmed(false);
   };
 
   const addItem = (setter: React.Dispatch<React.SetStateAction<string[]>>) => {
     setter((prev) => [...prev, ""]);
     setSuccess(null);
+    setDirty(true);
+    setConfirmed(false);
   };
 
   const removeItem = (setter: React.Dispatch<React.SetStateAction<string[]>>, index: number) => {
     setter((prev) => prev.filter((_, i) => i !== index));
     setSuccess(null);
+    setDirty(true);
+    setConfirmed(false);
   };
 
   const focusRegion = (field: string, index: number) => {
@@ -183,6 +194,7 @@ export function PosterVerify({
         poster_token: posterToken ?? undefined,
       });
       onPosterUpdated(res.poster, res.poster_token);
+      setDirty(false);
       setSuccess("SOP verified. The 60-second drill is unlocked.");
       onToast("SOP verified — drill unlocked.");
     } catch (err) {
@@ -216,8 +228,9 @@ export function PosterVerify({
         poster_token: posterToken ?? undefined,
       });
       onPosterUpdated(res.poster, res.poster_token);
-      setSuccess("Coordinator edits saved and SOP re-verified with a new rule hash.");
-      onToast("Coordinator edits saved — new rule hash issued.");
+      setDirty(false);
+      setSuccess("Coordinator edits saved, SOP re-verified with a new rule hash, and custom audio refreshed.");
+      onToast("Coordinator edits saved — new rule hash and fresh audio issued.");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not save coordinator edits.");
     } finally {
@@ -225,9 +238,14 @@ export function PosterVerify({
     }
   };
 
-  const isVerified = poster.status === "VERIFIED" && Boolean(poster.rule_hash);
+  const storedVerified = poster.status === "VERIFIED" && Boolean(poster.rule_hash);
+  const isVerified = storedVerified && !dirty;
   const reasoned = poster.reasoned_rules ?? null;
   const langLabel = config?.language_labels?.[poster.language_code] ?? poster.language_code;
+  const extractMeta = poster.extract_meta ?? {};
+  const offlineFixture = extractMeta.source === "offline_fixture";
+  const imageMatchesFixture = extractMeta.image_matches_fixture !== false;
+  const showBoxes = boxes.length > 0 && (!offlineFixture || imageMatchesFixture);
 
   const renderRuleSection = (
     title: string,
@@ -343,39 +361,45 @@ export function PosterVerify({
                 <ShieldCheckIcon size={17} />
                 Extracted poster regions
               </div>
-              <span className="pill blue">{boxes.length} regions</span>
+              {offlineFixture && !imageMatchesFixture ? (
+                <span className="pill amber">Offline demo rules</span>
+              ) : (
+                <span className="pill blue">{boxes.length} regions</span>
+              )}
             </div>
-            {imageSrc || poster.image_url ? (
+            {imageSrc || poster.image_data_url || poster.image_url ? (
               <div className="poster-frame">
                 <img
                   className="poster-img"
-                  src={imageSrc ?? poster.image_url ?? undefined}
+                  src={imageSrc ?? poster.image_data_url ?? poster.image_url ?? undefined}
                   alt={`Safety poster: ${poster.title}`}
                 />
-                {boxes.map(({ region, idx, key }) => {
-                  const [x0, y0, x1, y1] = region.bbox_norm;
-                  const cls = fieldClass(region.field);
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      className={`bbox ${cls} ${activeRegion === key ? "active" : ""}`}
-                      style={{
-                        left: `${x0 * 100}%`,
-                        top: `${y0 * 100}%`,
-                        width: `${Math.max(0.5, (x1 - x0) * 100)}%`,
-                        height: `${Math.max(0.5, (y1 - y0) * 100)}%`,
-                      }}
-                      onClick={() => focusRegion(region.field, idx)}
-                      title={region.text || `${fieldLabel(region.field)} ${idx + 1}`}
-                      aria-label={`${fieldLabel(region.field)} ${idx + 1}: ${region.text}`}
-                    >
-                      <span className="bbox-label">
-                        {fieldLabel(region.field)} {idx + 1}
-                      </span>
-                    </button>
-                  );
-                })}
+                {showBoxes
+                  ? boxes.map(({ region, idx, key }) => {
+                      const [x0, y0, x1, y1] = region.bbox_norm;
+                      const cls = fieldClass(region.field);
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          className={`bbox ${cls} ${activeRegion === key ? "active" : ""}`}
+                          style={{
+                            left: `${x0 * 100}%`,
+                            top: `${y0 * 100}%`,
+                            width: `${Math.max(0.5, (x1 - x0) * 100)}%`,
+                            height: `${Math.max(0.5, (y1 - y0) * 100)}%`,
+                          }}
+                          onClick={() => focusRegion(region.field, idx)}
+                          title={region.text || `${fieldLabel(region.field)} ${idx + 1}`}
+                          aria-label={`${fieldLabel(region.field)} ${idx + 1}: ${region.text}`}
+                        >
+                          <span className="bbox-label">
+                            {fieldLabel(region.field)} {idx + 1}
+                          </span>
+                        </button>
+                      );
+                    })
+                  : null}
               </div>
             ) : (
               <div className="empty-state">No poster image stored for this upload.</div>
@@ -394,8 +418,9 @@ export function PosterVerify({
             <div className="sim-note">
               <InfoIcon size={14} />
               <span>
-                Highlight boxes come from Sarvam Document AI Extract. Click a box to jump to the matching
-                rule. Always check negations like &ldquo;Do NOT pour water&rdquo; against the printed poster.
+                {offlineFixture && !imageMatchesFixture
+                  ? "Offline demo: pre-audited rules for this poster type. Highlight boxes are hidden because the uploaded image differs from the bundled sample — check every rule against your printed poster."
+                  : "Highlight boxes come from Sarvam Document AI Extract. Click a box to jump to the matching rule. Always check negations like “Do NOT pour water” against the printed poster."}
               </span>
             </div>
           </section>
@@ -408,6 +433,15 @@ export function PosterVerify({
               <div>
                 <strong>SOP verified.</strong> The 60-second drill is unlocked.
                 {startError ? <div style={{ marginTop: 6, color: "#ffc2c2" }}>{startError}</div> : null}
+              </div>
+            </div>
+          ) : storedVerified && dirty ? (
+            <div className="warning-banner">
+              <AlertTriangleIcon size={17} />
+              <div>
+                <strong>Rules changed — re-verify to unlock Start Drill.</strong> The verified rule hash no
+                longer matches your edited rules. Confirm the changes and verify again (or save as
+                coordinator) before starting.
               </div>
             </div>
           ) : (

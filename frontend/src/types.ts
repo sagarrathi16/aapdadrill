@@ -11,6 +11,7 @@ export interface PublicConfig {
   regional_suspense_gaps: string[];
   disclaimer: string;
   coordinator_pin_required: boolean;
+  coordinator_pin_default?: boolean;
 }
 
 export interface AudioClip {
@@ -62,6 +63,8 @@ export interface Drill {
   critical_donts: string[];
   secondary_dos: string[];
   actions: string[];
+  safe_actions?: string[];
+  unsafe_actions?: string[];
   rule_hash: string;
   audio: DrillAudioByLang;
   alert_prompts?: Record<string, string>;
@@ -121,6 +124,7 @@ export interface Poster {
   reasoned_rules?: ReasonedRules | null;
   audio: Record<string, unknown>;
   image_url: string | null;
+  image_data_url?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -142,6 +146,18 @@ export interface BlockHit {
   matched_text: string;
   explanation: string;
   hint?: string;
+}
+
+export interface DictateMeta {
+  degraded?: string | null;
+  fallback_used?: string | null;
+  request_id?: string | null;
+  fallback_request_id?: string | null;
+  corrections?: Array<Record<string, unknown>> | null;
+  language_code?: string | null;
+  latency_ms?: number | null;
+  error?: string | null;
+  fallback?: string | null;
 }
 
 export interface Feedback {
@@ -189,7 +205,7 @@ export interface RespondResult {
     overridden_choice: string | null;
     error: string | null;
   };
-  dictate: Record<string, unknown> | null;
+  dictate: DictateMeta | null;
   rule_hash: string;
   mode_used: string;
   disclaimer: string;
@@ -247,6 +263,8 @@ export interface TelemetryPayload {
   regional_suspense_gaps: string[];
   db_counts: Record<string, number>;
   db_telemetry: Array<Record<string, unknown>>;
+  live_telemetry_count?: number;
+  seeded_telemetry_count?: number;
   disclaimer: string;
 }
 

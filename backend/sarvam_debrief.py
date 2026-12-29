@@ -37,9 +37,15 @@ class DebriefUnavailableError(RuntimeError):
 
 
 class SarvamDebrief:
-    def __init__(self, settings=None, client: httpx.AsyncClient | None = None):
+    def __init__(
+        self,
+        settings=None,
+        client: httpx.AsyncClient | None = None,
+        tts_semaphore: Any | None = None,
+    ):
         self.settings = settings or get_settings()
         self._own_client = client is None
+        self.tts_semaphore = tts_semaphore
         self.client = client or httpx.AsyncClient(
             base_url=self.settings.sarvam_base_url,
             headers={"api-subscription-key": self.settings.sarvam_api_key},
@@ -85,7 +91,7 @@ class SarvamDebrief:
             "ok": True,
             "translated_text": translated,
             "latency_ms": latency_ms,
-            "request_id": body.get("request_id"),
+            "request_id": body.get("request_id") or body.get("id") or getattr(resp, "headers", {}).get("x-request-id"),
             "target_language_code": target_language_code,
         }
 
@@ -99,7 +105,7 @@ class SarvamDebrief:
             raise DebriefUnavailableError("Live Sarvam credentials are not configured")
         from backend.sarvam_tts import SarvamTTS
 
-        tts = SarvamTTS(settings=self.settings, client=self.client)
+        tts = SarvamTTS(settings=self.settings, client=self.client, semaphore=self.tts_semaphore)
         result = await tts.synthesize(
             text=text,
             language_code=language_code,
@@ -127,25 +133,44 @@ class SarvamDebrief:
         text = local_text or english_text
         translated = False
         translate_error: str | None = None
+        translate_request_id: str | None = None
+        translate_latency_ms: float | None = None
+        translate_attempted = False
         if language_code != "en-IN" and settings.use_live:
+            translate_attempted = True
+            translate_started = time.perf_counter()
             try:
                 tr = await self.translate(english_text, "en-IN", language_code)
+                translate_latency_ms = tr.get("latency_ms")
+                translate_request_id = tr.get("request_id")
                 if tr.get("translated_text"):
                     text = tr["translated_text"]
                     translated = True
             except Exception as exc:  # noqa: BLE001
+                translate_latency_ms = round((time.perf_counter() - translate_started) * 1000.0, 1)
                 translate_error = settings.sanitize(str(exc))
+        resolved_speaker = speaker or DEFAULT_FLASH_SPEAKERS.get(language_code, "shubh_enhi_ads")
         audio_url: str | None = None
         audio_data_url: str | None = None
         ttfa_ms: float | None = None
         tts_error: str | None = None
+        tts_request_id: str | None = None
+        tts_warnings: list[Any] = []
+        tts_analysis: dict[str, Any] = {}
+        tts_master_info: dict[str, Any] = {}
+        tts_attempted = False
         if settings.use_live:
+            tts_attempted = True
             try:
-                tts = await self.flash_tts(text, language_code, speaker)
+                tts = await self.flash_tts(text, language_code, resolved_speaker)
                 ttfa_ms = tts.get("ttfa_ms")
+                tts_request_id = tts.get("request_id")
+                tts_warnings = tts.get("warnings") or []
+                tts_analysis = tts.get("analysis") or {}
+                tts_master_info = tts.get("master_info") or {}
                 cache_root = Path(cache_dir or settings.cache_dir) / "debrief"
                 cache_root.mkdir(parents=True, exist_ok=True)
-                digest = hashlib.sha256(f"{language_code}|{speaker}|{text}".encode("utf-8")).hexdigest()[:20]
+                digest = hashlib.sha256(f"{language_code}|{resolved_speaker}|{text}".encode("utf-8")).hexdigest()[:20]
                 path = cache_root / f"{digest}.wav"
                 path.write_bytes(tts["mastered_wav"])
                 audio_url = f"/api/audio/cache/debrief/{path.name}"
@@ -164,6 +189,16 @@ class SarvamDebrief:
             "tts_error": tts_error,
             "language_code": language_code,
             "model_label": "Bulbul v4 Flash",
+            "speaker": resolved_speaker,
+            "text_hash": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+            "translate_attempted": translate_attempted,
+            "translate_request_id": translate_request_id,
+            "translate_latency_ms": translate_latency_ms,
+            "tts_attempted": tts_attempted,
+            "tts_request_id": tts_request_id,
+            "tts_warnings": tts_warnings,
+            "tts_analysis": tts_analysis,
+            "tts_master_info": tts_master_info,
         }
 
 

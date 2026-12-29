@@ -11,6 +11,7 @@ import httpx
 
 from backend import audio_dsp
 from backend.config import FLASH_MODEL_ID, FLASH_MODEL_LABEL, PUBLIC_MODEL_LABEL, get_settings
+from backend.tts_shield import shield_tts_text
 
 TAG_RE = re.compile(r"<[^>]+>|\[[A-Z]+\]")
 MAX_CHARS_HARD = 420
@@ -56,7 +57,12 @@ def chunk_text(text: str, max_chars: int = MAX_CHARS_CHUNK) -> list[str]:
 
 
 class SarvamTTS:
-    def __init__(self, settings=None, client: httpx.AsyncClient | None = None):
+    def __init__(
+        self,
+        settings=None,
+        client: httpx.AsyncClient | None = None,
+        semaphore: asyncio.Semaphore | None = None,
+    ):
         self.settings = settings or get_settings()
         self._own_client = client is None
         self.client = client or httpx.AsyncClient(
@@ -64,7 +70,7 @@ class SarvamTTS:
             headers={"api-subscription-key": self.settings.sarvam_api_key},
             timeout=httpx.Timeout(self.settings.tts_timeout_s, connect=20.0),
         )
-        self.semaphore = asyncio.Semaphore(self.settings.tts_concurrency)
+        self.semaphore = semaphore or asyncio.Semaphore(self.settings.tts_concurrency)
 
     async def aclose(self) -> None:
         if self._own_client:
@@ -83,11 +89,14 @@ class SarvamTTS:
     ) -> dict[str, Any]:
         if not self.settings.use_live:
             raise LiveUnavailableError("Live Sarvam credentials are not configured")
-        if not text or len(text) > MAX_CHARS_HARD:
-            raise ValueError(f"TTS text must be 1..{MAX_CHARS_HARD} characters")
+        shield = shield_tts_text(text, max_chars=MAX_CHARS_HARD, model_slot=model_slot)
+        if not shield.ok:
+            reason = ", ".join(shield.warnings) or "empty"
+            raise ValueError(f"TTS text rejected by shield: {reason}")
+        clean_text = shield.text
         model = self.settings.sarvam_tts_model if model_slot == "latest_tts" else FLASH_MODEL_ID
         payload = {
-            "text": text,
+            "text": clean_text,
             "language_code": language_code,
             "speaker": speaker,
             "model": model,
@@ -103,8 +112,9 @@ class SarvamTTS:
             "model_label": PUBLIC_MODEL_LABEL if model_slot == "latest_tts" else FLASH_MODEL_LABEL,
             "speaker": speaker,
             "language_code": language_code,
-            "prompt_text": text,
-            "tags_used": tags_used(text),
+            "prompt_text": clean_text,
+            "tags_used": tags_used(clean_text),
+            "shield": shield.to_dict(),
         }
         async with self.semaphore:
             start = time.perf_counter()
@@ -134,7 +144,7 @@ class SarvamTTS:
         record.update(
             {
                 "ok": True,
-                "request_id": body.get("request_id"),
+                "request_id": body.get("request_id") or getattr(resp, "headers", {}).get("x-request-id"),
                 "warnings": body.get("warnings") or [],
                 "raw_wav": raw_wav,
                 "mastered_wav": mastered_wav,

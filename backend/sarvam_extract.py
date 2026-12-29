@@ -284,7 +284,7 @@ class SarvamExtract:
         self,
         data: dict[str, Any],
         files: list[tuple[str, tuple[str, bytes, str]]],
-    ) -> tuple[str, str, float, int, dict[str, Any]]:
+    ) -> tuple[str, str, float, int, dict[str, Any], str | None]:
         start = time.perf_counter()
         try:
             resp = await self.client.post(EXTRACT_PATH, data=data, files=files)
@@ -298,6 +298,7 @@ class SarvamExtract:
         job_id = job.get("job_id")
         if not job_id:
             raise ExtractUnavailableError("Extract response missing job_id")
+        request_id = job.get("request_id") or getattr(resp, "headers", {}).get("x-request-id")
         status = job.get("status") or "pending"
         poll_interval = max(5.0, self.settings.extract_poll_interval_s)
         polls = 0
@@ -319,7 +320,7 @@ class SarvamExtract:
         res_resp = await self.client.get(f"/doc-ai/v1/job/{job_id}/results")
         if res_resp.status_code != 200:
             raise ExtractUnavailableError(f"Extract results HTTP {res_resp.status_code}")
-        return job_id, status, elapsed_s, polls, res_resp.json()
+        return job_id, status, elapsed_s, polls, res_resp.json(), request_id
 
     def _file_parts(self, image_bytes: bytes, filename: str) -> list[tuple[str, tuple[str, bytes, str]]]:
         mime = "application/pdf" if filename.lower().endswith(".pdf") else "image/png"
@@ -342,7 +343,7 @@ class SarvamExtract:
             "mode": "basic",
             "output_format": "json",
         }
-        job_id, status, elapsed_s, polls, body = await self._run_job(
+        job_id, status, elapsed_s, polls, body, request_id = await self._run_job(
             data, self._file_parts(image_bytes, filename)
         )
         normalized = normalize_extract_result(body.get("result"))
@@ -353,6 +354,7 @@ class SarvamExtract:
         return {
             "ok": True,
             "job_id": job_id,
+            "request_id": request_id or job_id,
             "status": status,
             "elapsed_s": elapsed_s,
             "polls": polls,
@@ -368,6 +370,7 @@ class SarvamExtract:
                 "source": "document_ai_extract",
                 "model": VISION_MODEL_ID,
                 "job_id": job_id,
+                "request_id": request_id or job_id,
                 "status": status,
                 "elapsed_s": elapsed_s,
             },
@@ -389,7 +392,7 @@ class SarvamExtract:
             "mode": "basic",
             "output_format": "json",
         }
-        job_id, status, elapsed_s, polls, body = await self._run_job(
+        job_id, status, elapsed_s, polls, body, request_id = await self._run_job(
             data, self._file_parts(image_bytes, filename)
         )
         result = body.get("result") if isinstance(body.get("result"), dict) else {}
@@ -410,6 +413,7 @@ class SarvamExtract:
         return {
             "ok": True,
             "job_id": job_id,
+            "request_id": request_id or job_id,
             "status": status,
             "elapsed_s": elapsed_s,
             "polls": polls,
@@ -426,6 +430,7 @@ class SarvamExtract:
                 "source": "document_ai_vision_infer",
                 "model": VISION_MODEL_ID,
                 "job_id": job_id,
+                "request_id": request_id or job_id,
                 "status": status,
                 "elapsed_s": elapsed_s,
             },

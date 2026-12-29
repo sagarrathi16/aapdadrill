@@ -78,6 +78,8 @@ DISCLAIMER = (
     "local emergency instructions. Dial 112 in any real emergency."
 )
 
+DEFAULT_COORDINATOR_PIN = "demo-pin-2026"
+
 
 def _env_bool(name: str, default: bool) -> bool:
     raw = os.environ.get(name)
@@ -104,10 +106,24 @@ class Settings:
     tts_timeout_s: float
     tts_concurrency: int
     is_vercel: bool = False
+    rate_limit_per_minute: int = 10
+    upload_limit_per_10min: int = 3
 
     @property
     def live_enabled(self) -> bool:
         return bool(self.sarvam_api_key and self.sarvam_tts_model)
+
+    @property
+    def coordinator_pin_is_default(self) -> bool:
+        return self.coordinator_pin == DEFAULT_COORDINATOR_PIN
+
+    def security_warnings(self) -> list[str]:
+        warnings: list[str] = []
+        if self.coordinator_pin_is_default:
+            warnings.append(
+                "COORDINATOR_PIN is using the public demo default; set a private COORDINATOR_PIN before production."
+            )
+        return warnings
 
     @property
     def use_live(self) -> bool:
@@ -136,6 +152,7 @@ class Settings:
             "regional_suspense_gaps": list(REGIONAL_SUSPENSE_GAPS),
             "disclaimer": DISCLAIMER,
             "coordinator_pin_required": True,
+            "coordinator_pin_default": self.coordinator_pin_is_default,
         }
 
 
@@ -158,7 +175,7 @@ def get_settings() -> Settings:
         sarvam_base_url=os.environ.get("SARVAM_BASE_URL", "https://api.sarvam.ai").rstrip("/"),
         offline_fallback=_env_bool("AAPDA_OFFLINE_FALLBACK", True),
         force_offline=_env_bool("AAPDA_FORCE_OFFLINE", False),
-        coordinator_pin=os.environ.get("COORDINATOR_PIN", "demo-pin-2026"),
+        coordinator_pin=os.environ.get("COORDINATOR_PIN", DEFAULT_COORDINATOR_PIN),
         db_path=Path(os.environ.get("AAPDA_DB_PATH", str(default_db))),
         fixtures_dir=Path(os.environ.get("AAPDA_FIXTURES_DIR", str(root / "data" / "fixtures"))),
         cache_dir=Path(os.environ.get("AAPDA_CACHE_DIR", str(default_cache))),
@@ -168,4 +185,6 @@ def get_settings() -> Settings:
         tts_timeout_s=float(os.environ.get("AAPDA_TTS_TIMEOUT_S", "90")),
         tts_concurrency=int(os.environ.get("AAPDA_TTS_CONCURRENCY", "2")),
         is_vercel=IS_VERCEL,
+        rate_limit_per_minute=int(os.environ.get("AAPDA_RATE_LIMIT_PER_MIN", "10")),
+        upload_limit_per_10min=int(os.environ.get("AAPDA_UPLOAD_LIMIT_PER_10MIN", "3")),
     )

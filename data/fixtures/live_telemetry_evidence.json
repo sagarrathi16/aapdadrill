@@ -1,0 +1,90 @@
+{
+  "captured_at": "2026-12-28T22:35:00+05:30",
+  "source": "Live client calls on local untracked .env plus live Vercel smoke (AAPD-18); no secrets stored.",
+  "live_calls": [
+    {
+      "product": "Sarvam Dictate",
+      "slot": "dictate",
+      "request_id": "20261228_d3a04219-cc3e-455d-bba4-101ffaf28523",
+      "clip": "grease-fire_od-IN_panic.wav",
+      "clip_duration_s": 6.16,
+      "status": 200,
+      "language_code": "od-IN",
+      "api_language_code": "or-IN",
+      "provider_language_code": "or-IN",
+      "degraded": null,
+      "latency_ms": 6404.6,
+      "text_len": 95,
+      "backtrack_changed": false
+    },
+    {
+      "product": "Sarvam Prism",
+      "slot": "sarvam_prism",
+      "request_id": "20261228_580d1da0-cb07-4b48-923b-1e42779f3f94",
+      "choice": "safe_correct",
+      "prob": 0.9644,
+      "latency_ms": 2846.2
+    },
+    {
+      "product": "Mayura",
+      "slot": "mayura_translate",
+      "request_id": "20261228_841b99b3-cef1-4e7f-9805-db66b3945e07",
+      "ok": true,
+      "latency_ms": 3323.2,
+      "target_language_code": "hi-IN",
+      "text_len": 68
+    },
+    {
+      "product": "Bulbul v4 Flash (debrief TTS)",
+      "slot": "bulbul_v4_flash",
+      "request_id": "20261228_2eb8dc88-747e-4e09-ac34-84f838245912",
+      "translated": false,
+      "ttfa_ms": 5039.3,
+      "speaker": "aparna_en_edtech",
+      "tts_error": null,
+      "text_hash_len": 64,
+      "audio_url": true
+    }
+  ],
+  "live_health": {
+    "mode": "LIVE",
+    "coordinator_pin_default": true,
+    "warning_present": true
+  },
+  "live_telemetry_after_smoke": {
+    "live_rows": 3,
+    "live_slots": ["sarvam_prism", "mayura_translate", "bulbul_v4_flash"],
+    "seeded_rows": 28
+  },
+  "rate_limits": {
+    "upload": "3 requests / 10 min",
+    "verify": "10 requests / min",
+    "respond": "10 requests / min",
+    "dictate": "10 requests / min (multipart audio)",
+    "implementation": "in-memory token bucket per instance; resets on cold start; not shared across Vercel instances",
+    "response": "HTTP 429 with Retry-After header and JSON detail"
+  },
+  "vercel_data_url_finding": {
+    "problem": "Vercel functions are ephemeral per instance; custom poster audio URLs and uploaded poster images could 404 on a fresh instance.",
+    "fix": "Signed poster token carries panic/dispatcher WAV data URLs and a 320px JPEG poster thumbnail data URL when settings.is_vercel; local keeps URL fallback.",
+    "caveat": "Two custom WAV data URLs in the signed token can be several hundred KB to ~1 MB; a persistent store (Blob/KV or single host) remains the better long-term fix."
+  },
+  "coach_fallback_probe": {
+    "captured_at": "2026-12-29T03:00:00+05:30",
+    "product": "Sarvam 105B (fallback coach)",
+    "slot": "coach_fallback",
+    "model": "sarvam-105b-conversations",
+    "action_text": "I will call my supervisor and wait for instructions",
+    "verdict": "PARTIAL",
+    "request_id": "20261228_69285ed8-1034-4f96-a4f9-c3fbf1e7dc06",
+    "latency_ms": 3168.8,
+    "hint": "Did you turn off the stove and cover the pan?",
+    "why": "The user only called a supervisor and waited.",
+    "matched_steps": [],
+    "missing_steps": [
+      "Turn off the stove and gas knob immediately",
+      "Cover the pan with a metal lid or metal tray to smother the fire"
+    ],
+    "usage": {"prompt_tokens": 307, "completion_tokens": 94, "total_tokens": 401}
+  }
+}

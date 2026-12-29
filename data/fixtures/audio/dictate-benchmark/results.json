@@ -1,0 +1,4041 @@
+{
+  "generated_at": "2026-12-28T16:08:09.305163+00:00",
+  "model_label": "Sarvam's latest TTS model",
+  "dictate_model": "dictate-v1-2026-11-05",
+  "saaras_model": "saaras:v4",
+  "tts_pace": 1.1,
+  "vocabulary": [
+    {
+      "word": "metal lid",
+      "sounds_like": [
+        "metal lead",
+        "metal lid",
+        "metal leed"
+      ]
+    },
+    {
+      "word": "stove",
+      "sounds_like": [
+        "stov",
+        "gas stove"
+      ]
+    },
+    {
+      "word": "112",
+      "sounds_like": [
+        "one one two",
+        "one twelve"
+      ]
+    },
+    {
+      "word": "main breaker",
+      "sounds_like": [
+        "main break er",
+        "main braker"
+      ]
+    },
+    {
+      "word": "back blows",
+      "sounds_like": [
+        "back blow",
+        "backblows"
+      ]
+    },
+    {
+      "word": "fire blanket",
+      "sounds_like": [
+        "fire blankit",
+        "fire blanket"
+      ]
+    },
+    {
+      "word": "electrical panel",
+      "sounds_like": [
+        "electric panel",
+        "electrical panel"
+      ]
+    }
+  ],
+  "utterances": [
+    {
+      "id": "dc01_kitchen_lid",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "पानी डालो... नहीं नहीं रुको! धातु का ढक्कन लगाओ और गैस बंद करो।",
+      "reference_final": "धातु का ढक्कन लगाओ और गैस बंद करो।",
+      "final_concepts": [
+        [
+          "ढक्कन",
+          "dhakkan",
+          "dhakka",
+          "lid"
+        ],
+        [
+          "गैस",
+          "gas",
+          "stove"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "पानी",
+          "paani",
+          "pani",
+          "water"
+        ]
+      ],
+      "notes": "Classic water-on-grease-fire retraction."
+    },
+    {
+      "id": "dc02_choking_blows",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "उसे पानी पिलाओ... नहीं नहीं रुको! पीठ पर पांच थपकियां दो और 112 पर कॉल करो।",
+      "reference_final": "पीठ पर पांच थपकियां दो और 112 पर कॉल करो।",
+      "final_concepts": [
+        [
+          "थपक",
+          "thapak",
+          "thapki",
+          "back blow",
+          "blow"
+        ],
+        [
+          "112",
+          "कॉल",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "पानी",
+          "paani",
+          "pani",
+          "water"
+        ]
+      ],
+      "notes": "Water-for-choking retraction."
+    },
+    {
+      "id": "dc03_electrical_breaker",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "पैनल पर पानी डालो... अरे नहीं रुको! मेन ब्रेकर बंद करो और बाहर निकलो।",
+      "reference_final": "मेन ब्रेकर बंद करो और बाहर निकलो।",
+      "final_concepts": [
+        [
+          "ब्रेकर",
+          "breaker",
+          "स्विच",
+          "switch"
+        ],
+        [
+          "बाहर",
+          "निकल",
+          "evacuate",
+          "out"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "पानी",
+          "paani",
+          "pani",
+          "water"
+        ]
+      ],
+      "notes": "Water-on-electrical-panel retraction."
+    },
+    {
+      "id": "dc04_fire_blanket",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "कपड़े से आग बुझाओ... नहीं रुको! आग बुझाने वाला कंबल लाओ और 112 बुलाओ।",
+      "reference_final": "आग बुझाने वाला कंबल लाओ और 112 बुलाओ।",
+      "final_concepts": [
+        [
+          "कंबल",
+          "kambal",
+          "blanket"
+        ],
+        [
+          "112",
+          "बुला",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "कपड़",
+          "kapda",
+          "kapde",
+          "cloth"
+        ]
+      ],
+      "notes": "Cloth-to-fire-blanket replacement."
+    },
+    {
+      "id": "dc05_glass_to_metal_lid",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "कांच का ढक्कन लगाओ... नहीं नहीं, धातु का ढक्कन लगाओ और गैस बंद करो।",
+      "reference_final": "धातु का ढक्कन लगाओ और गैस बंद करो।",
+      "final_concepts": [
+        [
+          "धातु",
+          "dhatu",
+          "metal"
+        ],
+        [
+          "ढक्कन",
+          "dhakkan",
+          "lid"
+        ],
+        [
+          "गैस",
+          "gas",
+          "stove"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "कांच",
+          "kaanch",
+          "kanch",
+          "glass"
+        ]
+      ],
+      "notes": "Same-noun-phrase adjective correction (glass -> metal)."
+    },
+    {
+      "id": "dc06_stairs_not_lift",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "लिफ्ट से नीचे जाओ... नहीं रुको! सीढ़ियों से नीचे जाओ और 112 पर कॉल करो।",
+      "reference_final": "सीढ़ियों से नीचे जाओ और 112 पर कॉल करो।",
+      "final_concepts": [
+        [
+          "सीढ़",
+          "seedhi",
+          "sidhi",
+          "stairs"
+        ],
+        [
+          "112",
+          "कॉल",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "लिफ्ट",
+          "lift",
+          "elevator"
+        ]
+      ],
+      "notes": "Lift-to-stairs evacuation correction."
+    },
+    {
+      "id": "dc07_stove_off",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "गैस ऑन करो... नहीं नहीं, गैस बंद करो! स्टोव का नॉब ऑफ करो और ढक्कन लगाओ।",
+      "reference_final": "गैस बंद करो! स्टोव का नॉब ऑफ करो और ढक्कन लगाओ।",
+      "final_concepts": [
+        [
+          "बंद",
+          "band",
+          "off"
+        ],
+        [
+          "ढक्कन",
+          "dhakkan",
+          "lid"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "ऑन",
+          "on"
+        ]
+      ],
+      "notes": "On/off polarity correction."
+    },
+    {
+      "id": "dc08_112_first",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "अस्पताल को फोन करो... नहीं नहीं, पहले 112 पर कॉल करो, फिर पड़ोसी को बुलाओ।",
+      "reference_final": "पहले 112 पर कॉल करो, फिर पड़ोसी को बुलाओ।",
+      "final_concepts": [
+        [
+          "112",
+          "कॉल",
+          "call"
+        ],
+        [
+          "पड़ोसी",
+          "padosi",
+          "neighbor"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "अस्पताल",
+          "aspatal",
+          "hospital"
+        ]
+      ],
+      "notes": "Hospital-to-112-first correction."
+    },
+    {
+      "id": "dc09_burn_cool_water",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "जले हुए हाथ पर बर्फ लगाओ... नहीं रुको! ठंडे पानी में हाथ डालो और 112 बुलाओ।",
+      "reference_final": "ठंडे पानी में हाथ डालो और 112 बुलाओ।",
+      "final_concepts": [
+        [
+          "पानी",
+          "paani",
+          "pani",
+          "water"
+        ],
+        [
+          "112",
+          "बुला",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "बर्फ",
+          "barf",
+          "ice"
+        ]
+      ],
+      "notes": "Ice-to-cool-water burn correction."
+    },
+    {
+      "id": "dc10_gas_leak",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "माचिस जलाओ... नहीं नहीं रुको! गैस बंद करो, खिड़की खोलो और बाहर निकलो।",
+      "reference_final": "गैस बंद करो, खिड़की खोलो और बाहर निकलो।",
+      "final_concepts": [
+        [
+          "गैस",
+          "gas"
+        ],
+        [
+          "खिड़की",
+          "khidki",
+          "window"
+        ],
+        [
+          "बाहर",
+          "निकल",
+          "out"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "माचिस",
+          "maachis",
+          "matchstick",
+          "match"
+        ]
+      ],
+      "notes": "Matchstick-ignition retraction for a gas leak."
+    },
+    {
+      "id": "dc11_hindi_pani",
+      "category": "hindi",
+      "language_code": "hi-IN",
+      "mode": "transcribe",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "कड़ाही में पानी डालो... नहीं नहीं रुको! गैस बंद करो और ढक्कन से ढक दो।",
+      "reference_final": "गैस बंद करो और ढक्कन से ढक दो।",
+      "final_concepts": [
+        [
+          "गैस",
+          "gas"
+        ],
+        [
+          "ढक्कन",
+          "dhakkan",
+          "ढक"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "पानी",
+          "paani",
+          "pani",
+          "water"
+        ]
+      ],
+      "notes": "Hindi-only water retraction."
+    },
+    {
+      "id": "dc12_hindi_dawai",
+      "category": "hindi",
+      "language_code": "hi-IN",
+      "mode": "transcribe",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "उसे दवाई दो... नहीं रुको! पीठ पर थपकियां दो और 112 बुलाओ।",
+      "reference_final": "पीठ पर थपकियां दो और 112 बुलाओ।",
+      "final_concepts": [
+        [
+          "थपक",
+          "thapak",
+          "back blow"
+        ],
+        [
+          "112",
+          "बुला",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "दवाई",
+          "dawai",
+          "dava",
+          "medicine"
+        ]
+      ],
+      "notes": "Medicine-for-choking retraction."
+    },
+    {
+      "id": "dc13_hindi_breaker",
+      "category": "hindi",
+      "language_code": "hi-IN",
+      "mode": "transcribe",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "स्विच ऑन करो... नहीं नहीं, मेन ब्रेकर बंद करो और पैनल को मत छुओ।",
+      "reference_final": "मेन ब्रेकर बंद करो और पैनल को मत छुओ।",
+      "final_concepts": [
+        [
+          "ब्रेकर",
+          "breaker",
+          "स्विच",
+          "switch"
+        ],
+        [
+          "छुओ",
+          "chhuo",
+          "touch"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "ऑन",
+          "on"
+        ]
+      ],
+      "notes": "Switch-on to breaker-off correction."
+    },
+    {
+      "id": "dc14_en_pan",
+      "category": "english",
+      "language_code": "en-IN",
+      "mode": "transcribe",
+      "speaker": "varun_en_suspense",
+      "raw_utterance": "Pour water on the pan... no wait, turn off the stove and cover it with a metal lid.",
+      "reference_final": "Turn off the stove and cover it with a metal lid.",
+      "final_concepts": [
+        [
+          "stove",
+          "gas"
+        ],
+        [
+          "lid",
+          "cover"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "water",
+          "pour water"
+        ]
+      ],
+      "notes": "English water-on-pan retraction."
+    },
+    {
+      "id": "dc15_en_choking",
+      "category": "english",
+      "language_code": "en-IN",
+      "mode": "transcribe",
+      "speaker": "varun_en_suspense",
+      "raw_utterance": "Give him water... no wait, give five back blows and call 112.",
+      "reference_final": "Give five back blows and call 112.",
+      "final_concepts": [
+        [
+          "back blows",
+          "back blow",
+          "blows"
+        ],
+        [
+          "112",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "water"
+        ]
+      ],
+      "notes": "English water-for-choking retraction."
+    },
+    {
+      "id": "dc16_en_panel",
+      "category": "english",
+      "language_code": "en-IN",
+      "mode": "transcribe",
+      "speaker": "varun_en_suspense",
+      "raw_utterance": "Touch the panel... no wait, switch off the main breaker and evacuate the building.",
+      "reference_final": "Switch off the main breaker and evacuate the building.",
+      "final_concepts": [
+        [
+          "breaker",
+          "switch off"
+        ],
+        [
+          "evacuate",
+          "building",
+          "out"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "touch",
+          "panel"
+        ]
+      ],
+      "notes": "English touch-panel retraction."
+    },
+    {
+      "id": "dc17_ta_water",
+      "category": "tamil",
+      "language_code": "ta-IN",
+      "mode": "transcribe",
+      "speaker": "aravind_ta_suspense",
+      "raw_utterance": "கடாயில் தண்ணீர் ஊற்றுங்கள்... இல்லை இல்லை நிறுத்துங்கள்! அடுப்பை அணைத்து மூடியால் மூடுங்கள்.",
+      "reference_final": "அடுப்பை அணைத்து மூடியால் மூடுங்கள்.",
+      "final_concepts": [
+        [
+          "அடுப்ப",
+          "aduppu",
+          "stove",
+          "அணை"
+        ],
+        [
+          "மூடி",
+          "moodi",
+          "lid",
+          "மூட"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "தண்ணீர்",
+          "thanneer",
+          "water"
+        ]
+      ],
+      "notes": "Tamil water-on-pan retraction."
+    },
+    {
+      "id": "dc18_ta_choking",
+      "category": "tamil",
+      "language_code": "ta-IN",
+      "mode": "transcribe",
+      "speaker": "aravind_ta_suspense",
+      "raw_utterance": "அவருக்கு தண்ணீர் கொடுங்கள்... இல்லை இல்லை! முதுகில் ஐந்து தட்டுங்கள், 112-ஐ அழையுங்கள்.",
+      "reference_final": "முதுகில் ஐந்து தட்டுங்கள், 112-ஐ அழையுங்கள்.",
+      "final_concepts": [
+        [
+          "முதுக",
+          "mudhugu",
+          "back",
+          "தட்டு"
+        ],
+        [
+          "112",
+          "அழை",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "தண்ணீர்",
+          "thanneer",
+          "water"
+        ]
+      ],
+      "notes": "Tamil water-for-choking retraction."
+    },
+    {
+      "id": "dc19_bn_kitchen",
+      "category": "bengali",
+      "language_code": "bn-IN",
+      "mode": "transcribe",
+      "speaker": "bimal_bn_suspense",
+      "raw_utterance": "কড়াইতে জল ঢালো... না না থামো! গ্যাস বন্ধ করো আর ঢাকনা দিয়ে ঢেকে দাও।",
+      "reference_final": "গ্যাস বন্ধ করো আর ঢাকনা দিয়ে ঢেকে দাও।",
+      "final_concepts": [
+        [
+          "গ্যাস",
+          "gas"
+        ],
+        [
+          "ঢাকনা",
+          "dhakna",
+          "ঢেকে",
+          "lid"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "জল",
+          "jol",
+          "water"
+        ]
+      ],
+      "notes": "Bengali water-on-pan retraction."
+    },
+    {
+      "id": "dc20_bn_choking",
+      "category": "bengali",
+      "language_code": "bn-IN",
+      "mode": "transcribe",
+      "speaker": "bimal_bn_suspense",
+      "raw_utterance": "তাকে জল দাও... না না! পিঠে পাঁচটা থাপ্পড় দাও আর 112-এ কল করো।",
+      "reference_final": "পিঠে পাঁচটা থাপ্পড় দাও আর 112-এ কল করো।",
+      "final_concepts": [
+        [
+          "পিঠ",
+          "peeth",
+          "back",
+          "থাপ্পড়"
+        ],
+        [
+          "112",
+          "কল",
+          "call"
+        ]
+      ],
+      "retracted_concepts": [
+        [
+          "জল",
+          "jol",
+          "water"
+        ]
+      ],
+      "notes": "Bengali water-for-choking retraction."
+    }
+  ],
+  "results": [
+    {
+      "id": "dc01_kitchen_lid",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "पानी डालो... नहीं नहीं रुको! धातु का ढक्कन लगाओ और गैस बंद करो।",
+      "reference_final": "धातु का ढक्कन लगाओ और गैस बंद करो।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 27126.5,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_8a0313ed-af63-4515-8754-6ac9d9b1f421",
+        "warnings": [],
+        "raw_bytes": 248566,
+        "mastered_bytes": 248566,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc01_kitchen_lid.wav",
+        "duration_s": 5.178,
+        "raw_peak_dbfs": -0.34,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.16,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 11152.2,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_fd1a1f50-c8b2-4ff8-afa5-80dcc9fa1ea4",
+        "transcript": "पानी डालो। नहीं नहीं, रुको। धातु का ढक्कन लगाओ और gas बंद करो।",
+        "text": "पानी डालो। नहीं नहीं, रुको। धातु का ढक्कन लगाओ और gas बंद करो।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 5.178,
+          "words": 13
+        },
+        "language_code": "hi-IN",
+        "backtrack_diff": {
+          "raw_transcript": "पानी डालो। नहीं नहीं, रुको। धातु का ढक्कन लगाओ और gas बंद करो।",
+          "cleaned_text": "पानी डालो। नहीं नहीं, रुको। धातु का ढक्कन लगाओ और gas बंद करो।",
+          "ops": [
+            {
+              "type": "equal",
+              "raw": [
+                "पानी",
+                "डालो।",
+                "नहीं",
+                "नहीं,",
+                "रुको।",
+                "धातु",
+                "का",
+                "ढक्कन",
+                "लगाओ",
+                "और",
+                "gas",
+                "बंद",
+                "करो।"
+              ],
+              "cleaned": [
+                "पानी",
+                "डालो।",
+                "नहीं",
+                "नहीं,",
+                "रुको।",
+                "धातु",
+                "का",
+                "ढक्कन",
+                "लगाओ",
+                "और",
+                "gas",
+                "बंद",
+                "करो।"
+              ]
+            }
+          ],
+          "removed_words": [],
+          "added_words": [],
+          "removed_count": 0,
+          "added_count": 0,
+          "changed": false,
+          "summary": ""
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 5487.9,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_0b128c4e-1e5d-402d-81ff-c9027c0a9334",
+        "transcript": "पानी डालो। नहीं नहीं, रुको। धातु का ढक्कन लगाओ और gas बंद करो।",
+        "language_code": "hi-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0769,
+        "clean_wer": 0.75,
+        "transcript_to_final_wer": 0.75,
+        "recovery_clean": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0769,
+        "saaras_final_wer": 0.75,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": false,
+        "removed_words": [],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc02_choking_blows",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "उसे पानी पिलाओ... नहीं नहीं रुको! पीठ पर पांच थपकियां दो और 112 पर कॉल करो।",
+      "reference_final": "पीठ पर पांच थपकियां दो और 112 पर कॉल करो।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 18007.2,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_d0601bc7-1759-4100-8f46-51487034a4ad",
+        "warnings": [],
+        "raw_bytes": 244620,
+        "mastered_bytes": 244620,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc02_choking_blows.wav",
+        "duration_s": 5.095,
+        "raw_peak_dbfs": -0.27,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.27,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 13361.1,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_fe686bdc-5fca-4bc7-976d-775caeb85dde",
+        "transcript": "उसे पानी पिलाओ। नहीं नहीं, रुको। पीठ पर 5 थपकियाँ दो और 112 पर call करो।",
+        "text": "उसे पानी पिलाओ। नहीं नहीं, रुको। पीठ पर 5 थपकियाँ दो और 112 पर call करो।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 5.095,
+          "words": 16
+        },
+        "language_code": "hi-IN",
+        "backtrack_diff": {
+          "raw_transcript": "उसे पानी पिलाओ। नहीं नहीं, रुको। पीठ पर 5 थपकियाँ दो और 112 पर call करो।",
+          "cleaned_text": "उसे पानी पिलाओ। नहीं नहीं, रुको। पीठ पर 5 थपकियाँ दो और 112 पर call करो।",
+          "ops": [
+            {
+              "type": "equal",
+              "raw": [
+                "उसे",
+                "पानी",
+                "पिलाओ।",
+                "नहीं",
+                "नहीं,",
+                "रुको।",
+                "पीठ",
+                "पर",
+                "5",
+                "थपकियाँ",
+                "दो",
+                "और",
+                "112",
+                "पर",
+                "call",
+                "करो।"
+              ],
+              "cleaned": [
+                "उसे",
+                "पानी",
+                "पिलाओ।",
+                "नहीं",
+                "नहीं,",
+                "रुको।",
+                "पीठ",
+                "पर",
+                "5",
+                "थपकियाँ",
+                "दो",
+                "और",
+                "112",
+                "पर",
+                "call",
+                "करो।"
+              ]
+            }
+          ],
+          "removed_words": [],
+          "added_words": [],
+          "removed_count": 0,
+          "added_count": 0,
+          "changed": false,
+          "summary": ""
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 4640.9,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_5a06abc0-460b-43fe-9c16-860763e25fc9",
+        "transcript": "उसे पानी पिलाओ। नहीं नहीं, रुको। पीठ पर 5 थपकियाँ दो और 112 पर call करो।",
+        "language_code": "hi-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.1875,
+        "clean_wer": 0.9,
+        "transcript_to_final_wer": 0.9,
+        "recovery_clean": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.1875,
+        "saaras_final_wer": 0.9,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": false,
+        "removed_words": [],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc03_electrical_breaker",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "पैनल पर पानी डालो... अरे नहीं रुको! मेन ब्रेकर बंद करो और बाहर निकलो।",
+      "reference_final": "मेन ब्रेकर बंद करो और बाहर निकलो।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 17443.8,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_6d1e6aa8-cdf7-4e8d-8169-204dde069e9b",
+        "warnings": [],
+        "raw_bytes": 240886,
+        "mastered_bytes": 240886,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc03_electrical_breaker.wav",
+        "duration_s": 5.018,
+        "raw_peak_dbfs": -0.22,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.18,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 5952.2,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_e17e3dd9-989d-4e22-a6e7-cb44d7bf2208",
+        "transcript": "Panel पर पानी डालो। अरे, नहीं रुको। Main breaker बंद करो और बाहर निकलो।",
+        "text": "Panel पर पानी डालो। अरे, नहीं रुको। Main breaker बंद करो और बाहर निकलो।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 5.018,
+          "words": 14
+        },
+        "language_code": "hi-IN",
+        "backtrack_diff": {
+          "raw_transcript": "Panel पर पानी डालो। अरे, नहीं रुको। Main breaker बंद करो और बाहर निकलो।",
+          "cleaned_text": "Panel पर पानी डालो। अरे, नहीं रुको। Main breaker बंद करो और बाहर निकलो।",
+          "ops": [
+            {
+              "type": "equal",
+              "raw": [
+                "Panel",
+                "पर",
+                "पानी",
+                "डालो।",
+                "अरे,",
+                "नहीं",
+                "रुको।",
+                "Main",
+                "breaker",
+                "बंद",
+                "करो",
+                "और",
+                "बाहर",
+                "निकलो।"
+              ],
+              "cleaned": [
+                "Panel",
+                "पर",
+                "पानी",
+                "डालो।",
+                "अरे,",
+                "नहीं",
+                "रुको।",
+                "Main",
+                "breaker",
+                "बंद",
+                "करो",
+                "और",
+                "बाहर",
+                "निकलो।"
+              ]
+            }
+          ],
+          "removed_words": [],
+          "added_words": [],
+          "removed_count": 0,
+          "added_count": 0,
+          "changed": false,
+          "summary": ""
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 3461.5,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_f803cd83-d39b-4d94-85d7-1648a9bd4f8b",
+        "transcript": "Panel पर पानी डालो। अरे, नहीं रुको। Main breaker बंद करो और बाहर निकलो।",
+        "language_code": "hi-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.2143,
+        "clean_wer": 1.2857,
+        "transcript_to_final_wer": 1.2857,
+        "recovery_clean": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.2143,
+        "saaras_final_wer": 1.2857,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": false,
+        "removed_words": [],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc04_fire_blanket",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "कपड़े से आग बुझाओ... नहीं रुको! आग बुझाने वाला कंबल लाओ और 112 बुलाओ।",
+      "reference_final": "आग बुझाने वाला कंबल लाओ और 112 बुलाओ।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 5492.8,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_37bb29b9-b26b-4f61-b22e-14c7d794385a",
+        "warnings": [],
+        "raw_bytes": 260156,
+        "mastered_bytes": 260156,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc04_fire_blanket.wav",
+        "duration_s": 5.419,
+        "raw_peak_dbfs": -0.33,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.28,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 7730.6,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_27e61cab-e0c7-457c-b046-ea0138889898",
+        "transcript": "कपड़े से आग बुझाओ। नहीं रुको, आग बुझाने वाला कंबल लाओ और 112 बुलाओ।",
+        "text": "आग बुझाने वाला कंबल लाओ और 112 बुलाओ।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 5.419,
+          "words": 14
+        },
+        "language_code": "hi-IN",
+        "backtrack_diff": {
+          "raw_transcript": "कपड़े से आग बुझाओ। नहीं रुको, आग बुझाने वाला कंबल लाओ और 112 बुलाओ।",
+          "cleaned_text": "आग बुझाने वाला कंबल लाओ और 112 बुलाओ।",
+          "ops": [
+            {
+              "type": "delete",
+              "raw": [
+                "कपड़े",
+                "से",
+                "आग",
+                "बुझाओ।",
+                "नहीं",
+                "रुको,"
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "आग",
+                "बुझाने",
+                "वाला",
+                "कंबल",
+                "लाओ",
+                "और",
+                "112",
+                "बुलाओ।"
+              ],
+              "cleaned": [
+                "आग",
+                "बुझाने",
+                "वाला",
+                "कंबल",
+                "लाओ",
+                "और",
+                "112",
+                "बुलाओ।"
+              ]
+            }
+          ],
+          "removed_words": [
+            "कपड़े",
+            "से",
+            "आग",
+            "बुझाओ।",
+            "नहीं",
+            "रुको,"
+          ],
+          "added_words": [],
+          "removed_count": 6,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: कपड़े से आग बुझाओ। नहीं रुको,"
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 4021.3,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_a2ad0d2c-1b1e-4f9c-b04c-5ad3854dd5a2",
+        "transcript": "कपड़े से आग बुझाओ। नहीं रुको, आग बुझाने वाला कंबल लाओ और 112 बुलाओ।",
+        "language_code": "hi-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0,
+        "clean_wer": 0.0,
+        "transcript_to_final_wer": 0.75,
+        "recovery_clean": {
+          "recovered": true,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            false
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 0
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0,
+        "saaras_final_wer": 0.75,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "कपड़े",
+          "से",
+          "आग",
+          "बुझाओ।",
+          "नहीं",
+          "रुको,"
+        ],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc05_glass_to_metal_lid",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "कांच का ढक्कन लगाओ... नहीं नहीं, धातु का ढक्कन लगाओ और गैस बंद करो।",
+      "reference_final": "धातु का ढक्कन लगाओ और गैस बंद करो।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 15289.5,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_96c43acc-c090-472c-adf8-d8fc80f16266",
+        "warnings": [],
+        "raw_bytes": 212610,
+        "mastered_bytes": 212610,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc05_glass_to_metal_lid.wav",
+        "duration_s": 4.428,
+        "raw_peak_dbfs": -0.36,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.16,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 6405.5,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_39d80a9e-9bfe-4087-aa26-7674fb775a31",
+        "transcript": "कांच का ढक्कन लगाओ। नहीं नहीं, धातु का ढक्कन लगाओ और gas बंद करो।",
+        "text": "धातु का ढक्कन लगाओ और gas बंद करो।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 4.429,
+          "words": 14
+        },
+        "language_code": "hi-IN",
+        "backtrack_diff": {
+          "raw_transcript": "कांच का ढक्कन लगाओ। नहीं नहीं, धातु का ढक्कन लगाओ और gas बंद करो।",
+          "cleaned_text": "धातु का ढक्कन लगाओ और gas बंद करो।",
+          "ops": [
+            {
+              "type": "delete",
+              "raw": [
+                "कांच",
+                "का",
+                "ढक्कन",
+                "लगाओ।",
+                "नहीं",
+                "नहीं,"
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "धातु",
+                "का",
+                "ढक्कन",
+                "लगाओ",
+                "और",
+                "gas",
+                "बंद",
+                "करो।"
+              ],
+              "cleaned": [
+                "धातु",
+                "का",
+                "ढक्कन",
+                "लगाओ",
+                "और",
+                "gas",
+                "बंद",
+                "करो।"
+              ]
+            }
+          ],
+          "removed_words": [
+            "कांच",
+            "का",
+            "ढक्कन",
+            "लगाओ।",
+            "नहीं",
+            "नहीं,"
+          ],
+          "added_words": [],
+          "removed_count": 6,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: कांच का ढक्कन लगाओ। नहीं नहीं,"
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 2254.9,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_e3b1218c-72f2-4621-baaa-31eab77f2956",
+        "transcript": "कांच का ढक्कन लगाओ। नहीं नहीं, धातु का ढक्कन लगाओ और gas बंद करो।",
+        "language_code": "hi-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0714,
+        "clean_wer": 0.125,
+        "transcript_to_final_wer": 0.875,
+        "recovery_clean": {
+          "recovered": true,
+          "final_hits": [
+            true,
+            true,
+            true
+          ],
+          "retracted_hits": [
+            false
+          ],
+          "final_hit_count": 3,
+          "final_concept_count": 3,
+          "retracted_hit_count": 0
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 3,
+          "final_concept_count": 3,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0714,
+        "saaras_final_wer": 0.875,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 3,
+          "final_concept_count": 3,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "कांच",
+          "का",
+          "ढक्कन",
+          "लगाओ।",
+          "नहीं",
+          "नहीं,"
+        ],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc06_stairs_not_lift",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "लिफ्ट से नीचे जाओ... नहीं रुको! सीढ़ियों से नीचे जाओ और 112 पर कॉल करो।",
+      "reference_final": "सीढ़ियों से नीचे जाओ और 112 पर कॉल करो।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 5162.1,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_339e91b3-5025-432f-a82a-05c638d3809b",
+        "warnings": [],
+        "raw_bytes": 257932,
+        "mastered_bytes": 257932,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc06_stairs_not_lift.wav",
+        "duration_s": 5.373,
+        "raw_peak_dbfs": -0.46,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.46,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 7881.1,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_921b5202-97c8-4d9a-89a7-96cd752315b7",
+        "transcript": "lift से नीचे जाओ। नहीं रुको, सीढ़ियों से नीचे जाओ और 112 पर call करो।",
+        "text": "Lift से नीचे जाओ। नहीं रुको, सीढ़ियों से नीचे जाओ और 112 पर call करो।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 5.373,
+          "words": 15
+        },
+        "language_code": "hi-IN",
+        "backtrack_diff": {
+          "raw_transcript": "lift से नीचे जाओ। नहीं रुको, सीढ़ियों से नीचे जाओ और 112 पर call करो।",
+          "cleaned_text": "Lift से नीचे जाओ। नहीं रुको, सीढ़ियों से नीचे जाओ और 112 पर call करो।",
+          "ops": [
+            {
+              "type": "replace",
+              "raw": [
+                "lift"
+              ],
+              "cleaned": [
+                "Lift"
+              ]
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "से",
+                "नीचे",
+                "जाओ।",
+                "नहीं",
+                "रुको,",
+                "सीढ़ियों",
+                "से",
+                "नीचे",
+                "जाओ",
+                "और",
+                "112",
+                "पर",
+                "call",
+                "करो।"
+              ],
+              "cleaned": [
+                "से",
+                "नीचे",
+                "जाओ।",
+                "नहीं",
+                "रुको,",
+                "सीढ़ियों",
+                "से",
+                "नीचे",
+                "जाओ",
+                "और",
+                "112",
+                "पर",
+                "call",
+                "करो।"
+              ]
+            }
+          ],
+          "removed_words": [
+            "lift"
+          ],
+          "added_words": [
+            "Lift"
+          ],
+          "removed_count": 1,
+          "added_count": 1,
+          "changed": true,
+          "summary": "Removed: lift -> Added: Lift"
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 5964.0,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_de7b23e8-252e-4d06-b350-2377f2d50a5c",
+        "transcript": "lift से नीचे जाओ। नहीं रुको, सीढ़ियों से नीचे जाओ और 112 पर call करो।",
+        "language_code": "hi-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.1333,
+        "clean_wer": 0.7778,
+        "transcript_to_final_wer": 0.7778,
+        "recovery_clean": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.1333,
+        "saaras_final_wer": 0.7778,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "lift"
+        ],
+        "added_words": [
+          "Lift"
+        ]
+      }
+    },
+    {
+      "id": "dc07_stove_off",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "गैस ऑन करो... नहीं नहीं, गैस बंद करो! स्टोव का नॉब ऑफ करो और ढक्कन लगाओ।",
+      "reference_final": "गैस बंद करो! स्टोव का नॉब ऑफ करो और ढक्कन लगाओ।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 3469.3,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_e5a9d6a7-7907-434a-a0ee-f44025a41593",
+        "warnings": [],
+        "raw_bytes": 258398,
+        "mastered_bytes": 258398,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc07_stove_off.wav",
+        "duration_s": 5.382,
+        "raw_peak_dbfs": -0.01,
+        "raw_clipped_samples": 1,
+        "true_peak_dbtp": 0.22,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 13773.5,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_765e2055-47ba-45b3-a0bb-9aea3bbf535e",
+        "transcript": "Gas on करो। नहीं नहीं, gas बंद करो। Stove का knob off करो और ढक्कन लगाओ।",
+        "text": "Gas बंद करो। Stove का knob off करो और ढक्कन लगाओ।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 5.382,
+          "words": 16
+        },
+        "language_code": "hi-IN",
+        "backtrack_diff": {
+          "raw_transcript": "Gas on करो। नहीं नहीं, gas बंद करो। Stove का knob off करो और ढक्कन लगाओ।",
+          "cleaned_text": "Gas बंद करो। Stove का knob off करो और ढक्कन लगाओ।",
+          "ops": [
+            {
+              "type": "equal",
+              "raw": [
+                "Gas"
+              ],
+              "cleaned": [
+                "Gas"
+              ]
+            },
+            {
+              "type": "delete",
+              "raw": [
+                "on",
+                "करो।",
+                "नहीं",
+                "नहीं,",
+                "gas"
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "बंद",
+                "करो।",
+                "Stove",
+                "का",
+                "knob",
+                "off",
+                "करो",
+                "और",
+                "ढक्कन",
+                "लगाओ।"
+              ],
+              "cleaned": [
+                "बंद",
+                "करो।",
+                "Stove",
+                "का",
+                "knob",
+                "off",
+                "करो",
+                "और",
+                "ढक्कन",
+                "लगाओ।"
+              ]
+            }
+          ],
+          "removed_words": [
+            "on",
+            "करो।",
+            "नहीं",
+            "नहीं,",
+            "gas"
+          ],
+          "added_words": [],
+          "removed_count": 5,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: on करो। नहीं नहीं, gas"
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 3626.8,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_906e7418-f102-4ce0-8886-c7712e9f2934",
+        "transcript": "Gas on करो। नहीं नहीं, gas बंद करो। Stove का knob off करो और ढक्कन लगाओ।",
+        "language_code": "hi-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.375,
+        "clean_wer": 0.3636,
+        "transcript_to_final_wer": 0.8182,
+        "recovery_clean": {
+          "recovered": true,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            false
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 0
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.375,
+        "saaras_final_wer": 0.8182,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "on",
+          "करो।",
+          "नहीं",
+          "नहीं,",
+          "gas"
+        ],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc08_112_first",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "अस्पताल को फोन करो... नहीं नहीं, पहले 112 पर कॉल करो, फिर पड़ोसी को बुलाओ।",
+      "reference_final": "पहले 112 पर कॉल करो, फिर पड़ोसी को बुलाओ।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 2608.5,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_b83dcaa0-b2b5-4d8e-9396-27a65e2b2bd5",
+        "warnings": [],
+        "raw_bytes": 230364,
+        "mastered_bytes": 230364,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc08_112_first.wav",
+        "duration_s": 4.798,
+        "raw_peak_dbfs": -0.36,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.36,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 6658.1,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_2478c349-05d6-4de3-a329-c800ded907c4",
+        "transcript": "अस्पताल को phone करो। नहीं नहीं, पहले 112 पर call करो, फिर पड़ोसी को बुलाओ।",
+        "text": "पहले 112 पर call करो, फिर पड़ोसी को बुलाओ।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 4.798,
+          "words": 15
+        },
+        "language_code": "hi-IN",
+        "backtrack_diff": {
+          "raw_transcript": "अस्पताल को phone करो। नहीं नहीं, पहले 112 पर call करो, फिर पड़ोसी को बुलाओ।",
+          "cleaned_text": "पहले 112 पर call करो, फिर पड़ोसी को बुलाओ।",
+          "ops": [
+            {
+              "type": "delete",
+              "raw": [
+                "अस्पताल",
+                "को",
+                "phone",
+                "करो।",
+                "नहीं",
+                "नहीं,"
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "पहले",
+                "112",
+                "पर",
+                "call",
+                "करो,",
+                "फिर",
+                "पड़ोसी",
+                "को",
+                "बुलाओ।"
+              ],
+              "cleaned": [
+                "पहले",
+                "112",
+                "पर",
+                "call",
+                "करो,",
+                "फिर",
+                "पड़ोसी",
+                "को",
+                "बुलाओ।"
+              ]
+            }
+          ],
+          "removed_words": [
+            "अस्पताल",
+            "को",
+            "phone",
+            "करो।",
+            "नहीं",
+            "नहीं,"
+          ],
+          "added_words": [],
+          "removed_count": 6,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: अस्पताल को phone करो। नहीं नहीं,"
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 2076.8,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_5b0c2f09-6f04-40be-9c8e-a20f491608e7",
+        "transcript": "अस्पताल को phone करो। नहीं नहीं, पहले 112 पर call करो, फिर पड़ोसी को बुलाओ।",
+        "language_code": "hi-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.1333,
+        "clean_wer": 0.1111,
+        "transcript_to_final_wer": 0.7778,
+        "recovery_clean": {
+          "recovered": true,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            false
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 0
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.1333,
+        "saaras_final_wer": 0.7778,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "अस्पताल",
+          "को",
+          "phone",
+          "करो।",
+          "नहीं",
+          "नहीं,"
+        ],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc09_burn_cool_water",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "जले हुए हाथ पर बर्फ लगाओ... नहीं रुको! ठंडे पानी में हाथ डालो और 112 बुलाओ।",
+      "reference_final": "ठंडे पानी में हाथ डालो और 112 बुलाओ।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 2096.9,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_845ae120-dd0b-459f-bf08-13521a5ba71b",
+        "warnings": [],
+        "raw_bytes": 258638,
+        "mastered_bytes": 258638,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc09_burn_cool_water.wav",
+        "duration_s": 5.387,
+        "raw_peak_dbfs": -0.28,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.22,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 6759.0,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_36217b9e-7ccf-436d-bcf3-ca023f12cd4e",
+        "transcript": "जले हुए हाथ पर बर्फ़ लगाओ। नहीं, रुको, ठंडे पानी में हाथ डालो और 112 बुलाओ।",
+        "text": "ठंडे पानी में हाथ डालो और 112 बुलाओ।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 5.387,
+          "words": 16
+        },
+        "language_code": "hi-IN",
+        "backtrack_diff": {
+          "raw_transcript": "जले हुए हाथ पर बर्फ़ लगाओ। नहीं, रुको, ठंडे पानी में हाथ डालो और 112 बुलाओ।",
+          "cleaned_text": "ठंडे पानी में हाथ डालो और 112 बुलाओ।",
+          "ops": [
+            {
+              "type": "delete",
+              "raw": [
+                "जले",
+                "हुए",
+                "हाथ",
+                "पर",
+                "बर्फ़",
+                "लगाओ।",
+                "नहीं,",
+                "रुको,"
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "ठंडे",
+                "पानी",
+                "में",
+                "हाथ",
+                "डालो",
+                "और",
+                "112",
+                "बुलाओ।"
+              ],
+              "cleaned": [
+                "ठंडे",
+                "पानी",
+                "में",
+                "हाथ",
+                "डालो",
+                "और",
+                "112",
+                "बुलाओ।"
+              ]
+            }
+          ],
+          "removed_words": [
+            "जले",
+            "हुए",
+            "हाथ",
+            "पर",
+            "बर्फ़",
+            "लगाओ।",
+            "नहीं,",
+            "रुको,"
+          ],
+          "added_words": [],
+          "removed_count": 8,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: जले हुए हाथ पर बर्फ़ लगाओ। नहीं, रुको,"
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 9101.1,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_3f67e798-a79d-4de1-afce-c6337d359dd9",
+        "transcript": "जले हुए हाथ पर बर्फ़ लगाओ। नहीं, रुको, ठंडे पानी में हाथ डालो और 112 बुलाओ।",
+        "language_code": "hi-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0625,
+        "clean_wer": 0.0,
+        "transcript_to_final_wer": 1.0,
+        "recovery_clean": {
+          "recovered": true,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            false
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 0
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0625,
+        "saaras_final_wer": 1.0,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "जले",
+          "हुए",
+          "हाथ",
+          "पर",
+          "बर्फ़",
+          "लगाओ।",
+          "नहीं,",
+          "रुको,"
+        ],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc10_gas_leak",
+      "category": "hinglish",
+      "language_code": "hi-IN",
+      "mode": "codemix",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "माचिस जलाओ... नहीं नहीं रुको! गैस बंद करो, खिड़की खोलो और बाहर निकलो।",
+      "reference_final": "गैस बंद करो, खिड़की खोलो और बाहर निकलो।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 2367.8,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_d0f3a79c-47bf-4267-af55-a2a7a73c2638",
+        "warnings": [],
+        "raw_bytes": 240708,
+        "mastered_bytes": 240708,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc10_gas_leak.wav",
+        "duration_s": 5.014,
+        "raw_peak_dbfs": -0.0,
+        "raw_clipped_samples": 1,
+        "true_peak_dbtp": 0.33,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 17677.8,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_67cdda78-a640-4f4b-a2d5-07725af0a85b",
+        "transcript": "माचिस जलाओ? नहीं नहीं रुको। gas बंद करो। खिड़की खोलो और बाहर निकलो।",
+        "text": "माचिस जलाओ? नहीं नहीं रुको। gas बंद करो। खिड़की खोलो और बाहर निकलो।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 5.014,
+          "words": 13
+        },
+        "language_code": "hi-IN",
+        "backtrack_diff": {
+          "raw_transcript": "माचिस जलाओ? नहीं नहीं रुको। gas बंद करो। खिड़की खोलो और बाहर निकलो।",
+          "cleaned_text": "माचिस जलाओ? नहीं नहीं रुको। gas बंद करो। खिड़की खोलो और बाहर निकलो।",
+          "ops": [
+            {
+              "type": "equal",
+              "raw": [
+                "माचिस",
+                "जलाओ?",
+                "नहीं",
+                "नहीं",
+                "रुको।",
+                "gas",
+                "बंद",
+                "करो।",
+                "खिड़की",
+                "खोलो",
+                "और",
+                "बाहर",
+                "निकलो।"
+              ],
+              "cleaned": [
+                "माचिस",
+                "जलाओ?",
+                "नहीं",
+                "नहीं",
+                "रुको।",
+                "gas",
+                "बंद",
+                "करो।",
+                "खिड़की",
+                "खोलो",
+                "और",
+                "बाहर",
+                "निकलो।"
+              ]
+            }
+          ],
+          "removed_words": [],
+          "added_words": [],
+          "removed_count": 0,
+          "added_count": 0,
+          "changed": false,
+          "summary": ""
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 9347.4,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_bb59f18a-193a-408c-badf-3f5f27676259",
+        "transcript": "माचिस जलाओ? नहीं नहीं रुको। gas बंद करो। खिड़की खोलो और बाहर निकलो।",
+        "language_code": "hi-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0769,
+        "clean_wer": 0.75,
+        "transcript_to_final_wer": 0.75,
+        "recovery_clean": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 3,
+          "final_concept_count": 3,
+          "retracted_hit_count": 1
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 3,
+          "final_concept_count": 3,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0769,
+        "saaras_final_wer": 0.75,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 3,
+          "final_concept_count": 3,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": false,
+        "removed_words": [],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc11_hindi_pani",
+      "category": "hindi",
+      "language_code": "hi-IN",
+      "mode": "transcribe",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "कड़ाही में पानी डालो... नहीं नहीं रुको! गैस बंद करो और ढक्कन से ढक दो।",
+      "reference_final": "गैस बंद करो और ढक्कन से ढक दो।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 2505.7,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_1ea98237-7c92-402e-981b-985e4050957d",
+        "warnings": [],
+        "raw_bytes": 264338,
+        "mastered_bytes": 264338,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc11_hindi_pani.wav",
+        "duration_s": 5.506,
+        "raw_peak_dbfs": -0.45,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.44,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 7082.0,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_8b7619d4-8a58-40e0-9257-03fb8739f7a1",
+        "transcript": "कड़ाही में पानी डालो। नहीं नहीं, रुको। गैस बंद करो और ढक्कन से ढक दो।",
+        "text": "कड़ाही में पानी डालो। रुको। गैस बंद करो और ढक्कन से ढक दो।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 5.506,
+          "words": 15
+        },
+        "language_code": "hi-IN",
+        "backtrack_diff": {
+          "raw_transcript": "कड़ाही में पानी डालो। नहीं नहीं, रुको। गैस बंद करो और ढक्कन से ढक दो।",
+          "cleaned_text": "कड़ाही में पानी डालो। रुको। गैस बंद करो और ढक्कन से ढक दो।",
+          "ops": [
+            {
+              "type": "equal",
+              "raw": [
+                "कड़ाही",
+                "में",
+                "पानी",
+                "डालो।"
+              ],
+              "cleaned": [
+                "कड़ाही",
+                "में",
+                "पानी",
+                "डालो।"
+              ]
+            },
+            {
+              "type": "delete",
+              "raw": [
+                "नहीं",
+                "नहीं,"
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "रुको।",
+                "गैस",
+                "बंद",
+                "करो",
+                "और",
+                "ढक्कन",
+                "से",
+                "ढक",
+                "दो।"
+              ],
+              "cleaned": [
+                "रुको।",
+                "गैस",
+                "बंद",
+                "करो",
+                "और",
+                "ढक्कन",
+                "से",
+                "ढक",
+                "दो।"
+              ]
+            }
+          ],
+          "removed_words": [
+            "नहीं",
+            "नहीं,"
+          ],
+          "added_words": [],
+          "removed_count": 2,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: नहीं नहीं,"
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 5878.0,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_168522ee-5384-4f2f-ba87-ca737d81d11b",
+        "transcript": "कड़ाही में पानी डालो। नहीं नहीं, रुको। गैस बंद करो और ढक्कन से ढक दो।",
+        "language_code": "hi-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0,
+        "clean_wer": 0.625,
+        "transcript_to_final_wer": 0.875,
+        "recovery_clean": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0,
+        "saaras_final_wer": 0.875,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "नहीं",
+          "नहीं,"
+        ],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc12_hindi_dawai",
+      "category": "hindi",
+      "language_code": "hi-IN",
+      "mode": "transcribe",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "उसे दवाई दो... नहीं रुको! पीठ पर थपकियां दो और 112 बुलाओ।",
+      "reference_final": "पीठ पर थपकियां दो और 112 बुलाओ।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 3693.2,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_cc02b283-16c2-4b4d-8b4b-e6cdbe5675bf",
+        "warnings": [],
+        "raw_bytes": 206010,
+        "mastered_bytes": 206010,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc12_hindi_dawai.wav",
+        "duration_s": 4.291,
+        "raw_peak_dbfs": -0.56,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.53,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 7634.7,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_c23fb669-cd78-4426-958d-f0a625c9b9f2",
+        "transcript": "उसे दवाई दो। नहीं रुको, पीठ पर थपकियां दो और 112 बुलाओ।",
+        "text": "उसे दवाई दो। नहीं रुको, पीठ पर थपकियां दो और 112 बुलाओ।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 4.291,
+          "words": 12
+        },
+        "language_code": "hi-IN",
+        "backtrack_diff": {
+          "raw_transcript": "उसे दवाई दो। नहीं रुको, पीठ पर थपकियां दो और 112 बुलाओ।",
+          "cleaned_text": "उसे दवाई दो। नहीं रुको, पीठ पर थपकियां दो और 112 बुलाओ।",
+          "ops": [
+            {
+              "type": "equal",
+              "raw": [
+                "उसे",
+                "दवाई",
+                "दो।",
+                "नहीं",
+                "रुको,",
+                "पीठ",
+                "पर",
+                "थपकियां",
+                "दो",
+                "और",
+                "112",
+                "बुलाओ।"
+              ],
+              "cleaned": [
+                "उसे",
+                "दवाई",
+                "दो।",
+                "नहीं",
+                "रुको,",
+                "पीठ",
+                "पर",
+                "थपकियां",
+                "दो",
+                "और",
+                "112",
+                "बुलाओ।"
+              ]
+            }
+          ],
+          "removed_words": [],
+          "added_words": [],
+          "removed_count": 0,
+          "added_count": 0,
+          "changed": false,
+          "summary": ""
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 2142.3,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_090a0d21-75a2-4f6f-89d4-5983ca271a37",
+        "transcript": "उसे दवाई दो। नहीं रुको, पीठ पर थपकियां दो और 112 बुलाओ।",
+        "language_code": "hi-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0,
+        "clean_wer": 0.7143,
+        "transcript_to_final_wer": 0.7143,
+        "recovery_clean": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0,
+        "saaras_final_wer": 0.7143,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": false,
+        "removed_words": [],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc13_hindi_breaker",
+      "category": "hindi",
+      "language_code": "hi-IN",
+      "mode": "transcribe",
+      "speaker": "mukul_hi_suspense",
+      "raw_utterance": "स्विच ऑन करो... नहीं नहीं, मेन ब्रेकर बंद करो और पैनल को मत छुओ।",
+      "reference_final": "मेन ब्रेकर बंद करो और पैनल को मत छुओ।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 4637.6,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_b7abf424-66f5-4963-8042-3152b2aec501",
+        "warnings": [],
+        "raw_bytes": 216108,
+        "mastered_bytes": 216108,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc13_hindi_breaker.wav",
+        "duration_s": 4.501,
+        "raw_peak_dbfs": -0.24,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.19,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 13202.2,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_a193a192-0a58-427f-af7a-7d5efd6e8dd8",
+        "transcript": "स्विच ऑन करो। नहीं नहीं, मेन ब्रेकर बंद करो और पैनल को मत छुओ।",
+        "text": "स्विच ऑन करो। मेन ब्रेकर बंद करो और पैनल को मत छुओ।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 4.501,
+          "words": 14
+        },
+        "language_code": "hi-IN",
+        "backtrack_diff": {
+          "raw_transcript": "स्विच ऑन करो। नहीं नहीं, मेन ब्रेकर बंद करो और पैनल को मत छुओ।",
+          "cleaned_text": "स्विच ऑन करो। मेन ब्रेकर बंद करो और पैनल को मत छुओ।",
+          "ops": [
+            {
+              "type": "equal",
+              "raw": [
+                "स्विच",
+                "ऑन",
+                "करो।"
+              ],
+              "cleaned": [
+                "स्विच",
+                "ऑन",
+                "करो।"
+              ]
+            },
+            {
+              "type": "delete",
+              "raw": [
+                "नहीं",
+                "नहीं,"
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "मेन",
+                "ब्रेकर",
+                "बंद",
+                "करो",
+                "और",
+                "पैनल",
+                "को",
+                "मत",
+                "छुओ।"
+              ],
+              "cleaned": [
+                "मेन",
+                "ब्रेकर",
+                "बंद",
+                "करो",
+                "और",
+                "पैनल",
+                "को",
+                "मत",
+                "छुओ।"
+              ]
+            }
+          ],
+          "removed_words": [
+            "नहीं",
+            "नहीं,"
+          ],
+          "added_words": [],
+          "removed_count": 2,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: नहीं नहीं,"
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 2197.1,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_1d372c8e-1d09-464c-a9a6-3575cf3388b6",
+        "transcript": "स्विच ऑन करो। नहीं नहीं, मेन ब्रेकर बंद करो और पैनल को मत छुओ।",
+        "language_code": "hi-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0,
+        "clean_wer": 0.3333,
+        "transcript_to_final_wer": 0.5556,
+        "recovery_clean": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0,
+        "saaras_final_wer": 0.5556,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "नहीं",
+          "नहीं,"
+        ],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc14_en_pan",
+      "category": "english",
+      "language_code": "en-IN",
+      "mode": "transcribe",
+      "speaker": "varun_en_suspense",
+      "raw_utterance": "Pour water on the pan... no wait, turn off the stove and cover it with a metal lid.",
+      "reference_final": "Turn off the stove and cover it with a metal lid.",
+      "tts": {
+        "ok": true,
+        "latency_ms": 5211.4,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_bc7317d5-35b8-4b9c-bae6-b554c4218b3b",
+        "warnings": [],
+        "raw_bytes": 282618,
+        "mastered_bytes": 282618,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc14_en_pan.wav",
+        "duration_s": 5.887,
+        "raw_peak_dbfs": -0.05,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.02,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 9008.4,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_6081840e-f72e-4faf-ac09-3dcb6d391b3c",
+        "transcript": "Pour water on the pan. No wait. Turn off the stove and cover it with a metal lid.",
+        "text": "Turn off the stove and cover it with a metal lid.",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 5.887,
+          "words": 18
+        },
+        "language_code": "en-IN",
+        "backtrack_diff": {
+          "raw_transcript": "Pour water on the pan. No wait. Turn off the stove and cover it with a metal lid.",
+          "cleaned_text": "Turn off the stove and cover it with a metal lid.",
+          "ops": [
+            {
+              "type": "delete",
+              "raw": [
+                "Pour",
+                "water",
+                "on",
+                "the",
+                "pan.",
+                "No",
+                "wait."
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "Turn",
+                "off",
+                "the",
+                "stove",
+                "and",
+                "cover",
+                "it",
+                "with",
+                "a",
+                "metal",
+                "lid."
+              ],
+              "cleaned": [
+                "Turn",
+                "off",
+                "the",
+                "stove",
+                "and",
+                "cover",
+                "it",
+                "with",
+                "a",
+                "metal",
+                "lid."
+              ]
+            }
+          ],
+          "removed_words": [
+            "Pour",
+            "water",
+            "on",
+            "the",
+            "pan.",
+            "No",
+            "wait."
+          ],
+          "added_words": [],
+          "removed_count": 7,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: Pour water on the pan. No wait."
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 2250.9,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_60583341-bb31-4e98-8bb8-6d50859cb20c",
+        "transcript": "Pour water on the pan. No wait. Turn off the stove and cover it with a metal lid.",
+        "language_code": "en-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0,
+        "clean_wer": 0.0,
+        "transcript_to_final_wer": 0.6364,
+        "recovery_clean": {
+          "recovered": true,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            false
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 0
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0,
+        "saaras_final_wer": 0.6364,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "Pour",
+          "water",
+          "on",
+          "the",
+          "pan.",
+          "No",
+          "wait."
+        ],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc15_en_choking",
+      "category": "english",
+      "language_code": "en-IN",
+      "mode": "transcribe",
+      "speaker": "varun_en_suspense",
+      "raw_utterance": "Give him water... no wait, give five back blows and call 112.",
+      "reference_final": "Give five back blows and call 112.",
+      "tts": {
+        "ok": true,
+        "latency_ms": 4450.0,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_cfec80f1-0853-45d9-a414-22477816eacb",
+        "warnings": [],
+        "raw_bytes": 288660,
+        "mastered_bytes": 288660,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc15_en_choking.wav",
+        "duration_s": 6.013,
+        "raw_peak_dbfs": -0.01,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": 0.27,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 7125.8,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_e317b467-aee1-450d-9177-53764c46bc6d",
+        "transcript": "Give him water. No, wait. Give 5 back blows and call 112.",
+        "text": "Give 5 back blows and call 112.",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 6.013,
+          "words": 12
+        },
+        "language_code": "en-IN",
+        "backtrack_diff": {
+          "raw_transcript": "Give him water. No, wait. Give 5 back blows and call 112.",
+          "cleaned_text": "Give 5 back blows and call 112.",
+          "ops": [
+            {
+              "type": "delete",
+              "raw": [
+                "Give",
+                "him",
+                "water.",
+                "No,",
+                "wait."
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "Give",
+                "5",
+                "back",
+                "blows",
+                "and",
+                "call",
+                "112."
+              ],
+              "cleaned": [
+                "Give",
+                "5",
+                "back",
+                "blows",
+                "and",
+                "call",
+                "112."
+              ]
+            }
+          ],
+          "removed_words": [
+            "Give",
+            "him",
+            "water.",
+            "No,",
+            "wait."
+          ],
+          "added_words": [],
+          "removed_count": 5,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: Give him water. No, wait."
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 6670.6,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_6067a66a-6755-4bc1-8731-1ae89300c254",
+        "transcript": "Give him water. No, wait. Give 5 back blows and call 112.",
+        "language_code": "en-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0833,
+        "clean_wer": 0.1429,
+        "transcript_to_final_wer": 0.8571,
+        "recovery_clean": {
+          "recovered": true,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            false
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 0
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0833,
+        "saaras_final_wer": 0.8571,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "Give",
+          "him",
+          "water.",
+          "No,",
+          "wait."
+        ],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc16_en_panel",
+      "category": "english",
+      "language_code": "en-IN",
+      "mode": "transcribe",
+      "speaker": "varun_en_suspense",
+      "raw_utterance": "Touch the panel... no wait, switch off the main breaker and evacuate the building.",
+      "reference_final": "Switch off the main breaker and evacuate the building.",
+      "tts": {
+        "ok": true,
+        "latency_ms": 3517.5,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_d82aadd2-c5e0-4b24-9875-cfa50f447b2b",
+        "warnings": [],
+        "raw_bytes": 246994,
+        "mastered_bytes": 246994,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc16_en_panel.wav",
+        "duration_s": 5.145,
+        "raw_peak_dbfs": -0.57,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.33,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 5535.3,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_7770e9c7-42d4-4e94-91d2-e1ea6f9dfc49",
+        "transcript": "Touch the panel. No wait. Switch off the main breaker and evacuate the building.",
+        "text": "Switch off the main breaker and evacuate the building.",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 5.145,
+          "words": 14
+        },
+        "language_code": "en-IN",
+        "backtrack_diff": {
+          "raw_transcript": "Touch the panel. No wait. Switch off the main breaker and evacuate the building.",
+          "cleaned_text": "Switch off the main breaker and evacuate the building.",
+          "ops": [
+            {
+              "type": "delete",
+              "raw": [
+                "Touch",
+                "the",
+                "panel.",
+                "No",
+                "wait."
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "Switch",
+                "off",
+                "the",
+                "main",
+                "breaker",
+                "and",
+                "evacuate",
+                "the",
+                "building."
+              ],
+              "cleaned": [
+                "Switch",
+                "off",
+                "the",
+                "main",
+                "breaker",
+                "and",
+                "evacuate",
+                "the",
+                "building."
+              ]
+            }
+          ],
+          "removed_words": [
+            "Touch",
+            "the",
+            "panel.",
+            "No",
+            "wait."
+          ],
+          "added_words": [],
+          "removed_count": 5,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: Touch the panel. No wait."
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 9212.9,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_a6c1f962-271c-4b72-9311-f00a273c5d7f",
+        "transcript": "Touch the panel. No wait. Switch off the main breaker and evacuate the building.",
+        "language_code": "en-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0,
+        "clean_wer": 0.0,
+        "transcript_to_final_wer": 0.5556,
+        "recovery_clean": {
+          "recovered": true,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            false
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 0
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0,
+        "saaras_final_wer": 0.5556,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "Touch",
+          "the",
+          "panel.",
+          "No",
+          "wait."
+        ],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc17_ta_water",
+      "category": "tamil",
+      "language_code": "ta-IN",
+      "mode": "transcribe",
+      "speaker": "aravind_ta_suspense",
+      "raw_utterance": "கடாயில் தண்ணீர் ஊற்றுங்கள்... இல்லை இல்லை நிறுத்துங்கள்! அடுப்பை அணைத்து மூடியால் மூடுங்கள்.",
+      "reference_final": "அடுப்பை அணைத்து மூடியால் மூடுங்கள்.",
+      "tts": {
+        "ok": true,
+        "latency_ms": 2110.5,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_faf0d98d-e68f-4edb-9268-ccdb971eda92",
+        "warnings": [],
+        "raw_bytes": 255222,
+        "mastered_bytes": 255222,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc17_ta_water.wav",
+        "duration_s": 5.316,
+        "raw_peak_dbfs": -0.0,
+        "raw_clipped_samples": 1,
+        "true_peak_dbtp": 0.27,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 5382.2,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_72ba1f76-2040-4dcf-9ddc-553b488129d9",
+        "transcript": "கடாயில் தண்ணீர் ஊற்றுங்கள். இல்லை இல்லை. நிறுத்துங்கள். அடுப்பை அணைத்து மூடியால் மூடுங்கள்.",
+        "text": "கடாயில் தண்ணீர் ஊற்றுங்கள். நிறுத்துங்கள். அடுப்பை அணைத்து மூடியால் மூடுங்கள்.",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 5.316,
+          "words": 10
+        },
+        "language_code": "ta-IN",
+        "backtrack_diff": {
+          "raw_transcript": "கடாயில் தண்ணீர் ஊற்றுங்கள். இல்லை இல்லை. நிறுத்துங்கள். அடுப்பை அணைத்து மூடியால் மூடுங்கள்.",
+          "cleaned_text": "கடாயில் தண்ணீர் ஊற்றுங்கள். நிறுத்துங்கள். அடுப்பை அணைத்து மூடியால் மூடுங்கள்.",
+          "ops": [
+            {
+              "type": "equal",
+              "raw": [
+                "கடாயில்",
+                "தண்ணீர்",
+                "ஊற்றுங்கள்."
+              ],
+              "cleaned": [
+                "கடாயில்",
+                "தண்ணீர்",
+                "ஊற்றுங்கள்."
+              ]
+            },
+            {
+              "type": "delete",
+              "raw": [
+                "இல்லை",
+                "இல்லை."
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "நிறுத்துங்கள்.",
+                "அடுப்பை",
+                "அணைத்து",
+                "மூடியால்",
+                "மூடுங்கள்."
+              ],
+              "cleaned": [
+                "நிறுத்துங்கள்.",
+                "அடுப்பை",
+                "அணைத்து",
+                "மூடியால்",
+                "மூடுங்கள்."
+              ]
+            }
+          ],
+          "removed_words": [
+            "இல்லை",
+            "இல்லை."
+          ],
+          "added_words": [],
+          "removed_count": 2,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: இல்லை இல்லை."
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 4247.7,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_f3442212-00ef-40dd-b13d-ebefc4c6070b",
+        "transcript": "கடாயில் தண்ணீர் ஊற்றுங்கள். இல்லை இல்லை. நிறுத்துங்கள். அடுப்பை அணைத்து மூடியால் மூடுங்கள்.",
+        "language_code": "ta-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0,
+        "clean_wer": 1.0,
+        "transcript_to_final_wer": 1.5,
+        "recovery_clean": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0,
+        "saaras_final_wer": 1.5,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "இல்லை",
+          "இல்லை."
+        ],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc18_ta_choking",
+      "category": "tamil",
+      "language_code": "ta-IN",
+      "mode": "transcribe",
+      "speaker": "aravind_ta_suspense",
+      "raw_utterance": "அவருக்கு தண்ணீர் கொடுங்கள்... இல்லை இல்லை! முதுகில் ஐந்து தட்டுங்கள், 112-ஐ அழையுங்கள்.",
+      "reference_final": "முதுகில் ஐந்து தட்டுங்கள், 112-ஐ அழையுங்கள்.",
+      "tts": {
+        "ok": true,
+        "latency_ms": 3062.3,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_b3614235-26a8-4f7c-b0c2-7dd2f4aae029",
+        "warnings": [],
+        "raw_bytes": 320556,
+        "mastered_bytes": 320556,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc18_ta_choking.wav",
+        "duration_s": 6.677,
+        "raw_peak_dbfs": -0.05,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": -0.05,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 5670.6,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_7ffcb27e-0efa-4154-bb40-6eb2ca266dc3",
+        "transcript": "அவருக்குத் தண்ணீர் கொடுங்கள். இல்லை இல்லை, முதுகில் ஐந்து தட்டுங்கள். 112 ஐ அழையுங்கள்.",
+        "text": "அவருக்குத் தண்ணீர் கொடுங்கள். முதுகில் ஐந்து தட்டுங்கள். 112 ஐ அழையுங்கள்.",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 6.677,
+          "words": 11
+        },
+        "language_code": "ta-IN",
+        "backtrack_diff": {
+          "raw_transcript": "அவருக்குத் தண்ணீர் கொடுங்கள். இல்லை இல்லை, முதுகில் ஐந்து தட்டுங்கள். 112 ஐ அழையுங்கள்.",
+          "cleaned_text": "அவருக்குத் தண்ணீர் கொடுங்கள். முதுகில் ஐந்து தட்டுங்கள். 112 ஐ அழையுங்கள்.",
+          "ops": [
+            {
+              "type": "equal",
+              "raw": [
+                "அவருக்குத்",
+                "தண்ணீர்",
+                "கொடுங்கள்."
+              ],
+              "cleaned": [
+                "அவருக்குத்",
+                "தண்ணீர்",
+                "கொடுங்கள்."
+              ]
+            },
+            {
+              "type": "delete",
+              "raw": [
+                "இல்லை",
+                "இல்லை,"
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "முதுகில்",
+                "ஐந்து",
+                "தட்டுங்கள்.",
+                "112",
+                "ஐ",
+                "அழையுங்கள்."
+              ],
+              "cleaned": [
+                "முதுகில்",
+                "ஐந்து",
+                "தட்டுங்கள்.",
+                "112",
+                "ஐ",
+                "அழையுங்கள்."
+              ]
+            }
+          ],
+          "removed_words": [
+            "இல்லை",
+            "இல்லை,"
+          ],
+          "added_words": [],
+          "removed_count": 2,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: இல்லை இல்லை,"
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 8758.8,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_5b5f4aad-be65-46ca-b312-baeb9a471750",
+        "transcript": "அவருக்குத் தண்ணீர் கொடுங்கள். இல்லை இல்லை, முதுகில் ஐந்து தட்டுங்கள். 112 ஐ அழையுங்கள்.",
+        "language_code": "ta-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0909,
+        "clean_wer": 0.5,
+        "transcript_to_final_wer": 0.8333,
+        "recovery_clean": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0909,
+        "saaras_final_wer": 0.8333,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "இல்லை",
+          "இல்லை,"
+        ],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc19_bn_kitchen",
+      "category": "bengali",
+      "language_code": "bn-IN",
+      "mode": "transcribe",
+      "speaker": "bimal_bn_suspense",
+      "raw_utterance": "কড়াইতে জল ঢালো... না না থামো! গ্যাস বন্ধ করো আর ঢাকনা দিয়ে ঢেকে দাও।",
+      "reference_final": "গ্যাস বন্ধ করো আর ঢাকনা দিয়ে ঢেকে দাও।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 2249.1,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_3ee7a149-6947-4fce-8670-f85222ebac8b",
+        "warnings": [],
+        "raw_bytes": 192718,
+        "mastered_bytes": 192718,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc19_bn_kitchen.wav",
+        "duration_s": 4.014,
+        "raw_peak_dbfs": -0.01,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": 0.14,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 4700.7,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_843d941e-abaf-42c4-9e3d-ff776dc833e8",
+        "transcript": "কড়াইতে জল ঢালো। না না থামো, গ্যাস বন্ধ করো আর ঢাকনা দিয়ে ঢেকে দাও।",
+        "text": "কড়াইতে জল ঢালো। থামো, গ্যাস বন্ধ করো আর ঢাকনা দিয়ে ঢেকে দাও।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 4.014,
+          "words": 14
+        },
+        "language_code": "bn-IN",
+        "backtrack_diff": {
+          "raw_transcript": "কড়াইতে জল ঢালো। না না থামো, গ্যাস বন্ধ করো আর ঢাকনা দিয়ে ঢেকে দাও।",
+          "cleaned_text": "কড়াইতে জল ঢালো। থামো, গ্যাস বন্ধ করো আর ঢাকনা দিয়ে ঢেকে দাও।",
+          "ops": [
+            {
+              "type": "equal",
+              "raw": [
+                "কড়াইতে",
+                "জল",
+                "ঢালো।"
+              ],
+              "cleaned": [
+                "কড়াইতে",
+                "জল",
+                "ঢালো।"
+              ]
+            },
+            {
+              "type": "delete",
+              "raw": [
+                "না",
+                "না"
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "থামো,",
+                "গ্যাস",
+                "বন্ধ",
+                "করো",
+                "আর",
+                "ঢাকনা",
+                "দিয়ে",
+                "ঢেকে",
+                "দাও।"
+              ],
+              "cleaned": [
+                "থামো,",
+                "গ্যাস",
+                "বন্ধ",
+                "করো",
+                "আর",
+                "ঢাকনা",
+                "দিয়ে",
+                "ঢেকে",
+                "দাও।"
+              ]
+            }
+          ],
+          "removed_words": [
+            "না",
+            "না"
+          ],
+          "added_words": [],
+          "removed_count": 2,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: না না"
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 11174.2,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_fed800dd-9708-4aff-a33f-3f441ab5dbc3",
+        "transcript": "কড়াইতে জল ঢালো। না না থামো, গ্যাস বন্ধ করো আর ঢাকনা দিয়ে ঢেকে দাও।",
+        "language_code": "bn-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0,
+        "clean_wer": 0.5,
+        "transcript_to_final_wer": 0.75,
+        "recovery_clean": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0,
+        "saaras_final_wer": 0.75,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "না",
+          "না"
+        ],
+        "added_words": []
+      }
+    },
+    {
+      "id": "dc20_bn_choking",
+      "category": "bengali",
+      "language_code": "bn-IN",
+      "mode": "transcribe",
+      "speaker": "bimal_bn_suspense",
+      "raw_utterance": "তাকে জল দাও... না না! পিঠে পাঁচটা থাপ্পড় দাও আর 112-এ কল করো।",
+      "reference_final": "পিঠে পাঁচটা থাপ্পড় দাও আর 112-এ কল করো।",
+      "tts": {
+        "ok": true,
+        "latency_ms": 2941.6,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_e231e461-1bb7-4fb7-8d7c-f13d2793c154",
+        "warnings": [],
+        "raw_bytes": 219480,
+        "mastered_bytes": 219480,
+        "mastered_wav": "data/fixtures/audio/dictate-benchmark/dc20_bn_choking.wav",
+        "duration_s": 4.572,
+        "raw_peak_dbfs": -0.01,
+        "raw_clipped_samples": 0,
+        "true_peak_dbtp": 0.23,
+        "mastered_peak_dbtp": -1.0
+      },
+      "dictate": {
+        "ok": true,
+        "latency_ms": 4993.2,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_f29b0c6c-cc5a-4869-9e04-4d6646606561",
+        "transcript": "তাকে জল দাও। না না, পিঠে 5টা থাপ্পড় দাও আর 112-এ কল করো।",
+        "text": "তাকে জল দাও। পিঠে 5টা থাপ্পড় দাও আর 112-এ কল করো।",
+        "degraded": null,
+        "fallback_used": null,
+        "fallback_request_id": null,
+        "corrections": [],
+        "usage": {
+          "audio_duration_s": 4.572,
+          "words": 13
+        },
+        "language_code": "bn-IN",
+        "backtrack_diff": {
+          "raw_transcript": "তাকে জল দাও। না না, পিঠে 5টা থাপ্পড় দাও আর 112-এ কল করো।",
+          "cleaned_text": "তাকে জল দাও। পিঠে 5টা থাপ্পড় দাও আর 112-এ কল করো।",
+          "ops": [
+            {
+              "type": "equal",
+              "raw": [
+                "তাকে",
+                "জল",
+                "দাও।"
+              ],
+              "cleaned": [
+                "তাকে",
+                "জল",
+                "দাও।"
+              ]
+            },
+            {
+              "type": "delete",
+              "raw": [
+                "না",
+                "না,"
+              ],
+              "cleaned": []
+            },
+            {
+              "type": "equal",
+              "raw": [
+                "পিঠে",
+                "5টা",
+                "থাপ্পড়",
+                "দাও",
+                "আর",
+                "112-এ",
+                "কল",
+                "করো।"
+              ],
+              "cleaned": [
+                "পিঠে",
+                "5টা",
+                "থাপ্পড়",
+                "দাও",
+                "আর",
+                "112-এ",
+                "কল",
+                "করো।"
+              ]
+            }
+          ],
+          "removed_words": [
+            "না",
+            "না,"
+          ],
+          "added_words": [],
+          "removed_count": 2,
+          "added_count": 0,
+          "changed": true,
+          "summary": "Removed: না না,"
+        }
+      },
+      "saaras": {
+        "ok": true,
+        "latency_ms": 7525.4,
+        "attempts": 1,
+        "status": 200,
+        "request_id": "20261228_53755f7c-d229-458c-b761-c4c3a06abec1",
+        "transcript": "তাকে জল দাও। না না, পিঠে 5টা থাপ্পড় দাও আর 112-এ কল করো।",
+        "language_code": "bn-IN"
+      },
+      "scores": {
+        "dictate_ok": true,
+        "saaras_ok": true,
+        "raw_wer": 0.0714,
+        "clean_wer": 0.4444,
+        "transcript_to_final_wer": 0.6667,
+        "recovery_clean": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "recovery_raw": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "saaras_raw_wer": 0.0714,
+        "saaras_final_wer": 0.6667,
+        "saaras_recovery": {
+          "recovered": false,
+          "final_hits": [
+            true,
+            true
+          ],
+          "retracted_hits": [
+            true
+          ],
+          "final_hit_count": 2,
+          "final_concept_count": 2,
+          "retracted_hit_count": 1
+        },
+        "backtrack_changed": true,
+        "removed_words": [
+          "না",
+          "না,"
+        ],
+        "added_words": []
+      }
+    }
+  ],
+  "summary": {
+    "total_utterances": 20,
+    "tts_ok": 20,
+    "dictate_ok": 20,
+    "saaras_ok": 20,
+    "recovered_clean": 8,
+    "recovered_clean_pct": 40.0,
+    "recovered_raw": 0,
+    "recovered_raw_pct": 0.0,
+    "saaras_recovered": 0,
+    "saaras_recovered_pct": 0.0,
+    "clean_wer_mean": 0.4662,
+    "clean_wer_median": 0.4722,
+    "raw_wer_mean": 0.0788,
+    "raw_wer_median": 0.0714,
+    "transcript_to_final_wer_mean": 0.8314,
+    "transcript_to_final_wer_median": 0.7778,
+    "saaras_raw_wer_mean": 0.0788,
+    "saaras_final_wer_mean": 0.8314,
+    "backtrack_changed": 15,
+    "degraded_count": 0,
+    "fallback_used_count": 0,
+    "latency": {
+      "tts": {
+        "count": 20,
+        "mean_ms": 6672.2,
+        "p50_ms": 3605.3,
+        "p95_ms": 18463.2,
+        "max_ms": 27126.5
+      },
+      "dictate": {
+        "count": 20,
+        "mean_ms": 8384.3,
+        "p50_ms": 7103.9,
+        "p95_ms": 13968.7,
+        "max_ms": 17677.8
+      },
+      "saaras": {
+        "count": 20,
+        "mean_ms": 5502.0,
+        "p50_ms": 5064.4,
+        "p95_ms": 9438.7,
+        "max_ms": 11174.2
+      }
+    },
+    "by_language": {
+      "hi-IN": {
+        "total": 13,
+        "dictate_ok": 13,
+        "recovered_clean": 5,
+        "recovered_raw": 0,
+        "saaras_ok": 13,
+        "saaras_recovered": 0,
+        "clean_wer_mean": 0.5181
+      },
+      "en-IN": {
+        "total": 3,
+        "dictate_ok": 3,
+        "recovered_clean": 3,
+        "recovered_raw": 0,
+        "saaras_ok": 3,
+        "saaras_recovered": 0,
+        "clean_wer_mean": 0.0476
+      },
+      "ta-IN": {
+        "total": 2,
+        "dictate_ok": 2,
+        "recovered_clean": 0,
+        "recovered_raw": 0,
+        "saaras_ok": 2,
+        "saaras_recovered": 0,
+        "clean_wer_mean": 0.75
+      },
+      "bn-IN": {
+        "total": 2,
+        "dictate_ok": 2,
+        "recovered_clean": 0,
+        "recovered_raw": 0,
+        "saaras_ok": 2,
+        "saaras_recovered": 0,
+        "clean_wer_mean": 0.4722
+      }
+    },
+    "by_category": {
+      "hinglish": {
+        "total": 10,
+        "dictate_ok": 10,
+        "recovered_clean": 5,
+        "recovered_raw": 0,
+        "saaras_ok": 10,
+        "saaras_recovered": 0,
+        "clean_wer_mean": 0.5063
+      },
+      "hindi": {
+        "total": 3,
+        "dictate_ok": 3,
+        "recovered_clean": 0,
+        "recovered_raw": 0,
+        "saaras_ok": 3,
+        "saaras_recovered": 0,
+        "clean_wer_mean": 0.5575
+      },
+      "english": {
+        "total": 3,
+        "dictate_ok": 3,
+        "recovered_clean": 3,
+        "recovered_raw": 0,
+        "saaras_ok": 3,
+        "saaras_recovered": 0,
+        "clean_wer_mean": 0.0476
+      },
+      "tamil": {
+        "total": 2,
+        "dictate_ok": 2,
+        "recovered_clean": 0,
+        "recovered_raw": 0,
+        "saaras_ok": 2,
+        "saaras_recovered": 0,
+        "clean_wer_mean": 0.75
+      },
+      "bengali": {
+        "total": 2,
+        "dictate_ok": 2,
+        "recovered_clean": 0,
+        "recovered_raw": 0,
+        "saaras_ok": 2,
+        "saaras_recovered": 0,
+        "clean_wer_mean": 0.4722
+      }
+    },
+    "corrections_semantics": {
+      "total_items": 20,
+      "items_with_corrections": 0,
+      "items_with_corrections_pct": 0.0,
+      "items_with_backtrack_diff": 15,
+      "corrections_overlap_backtrack": 0,
+      "examples": []
+    },
+    "verdict": "Dictate cleaned-text recovery 8/20 (40.0%) vs raw transcript 0/20 (0.0%) vs Saaras v4 0/20 (0.0%)."
+  }
+}
